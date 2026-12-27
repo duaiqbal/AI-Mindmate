@@ -1,7 +1,10 @@
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it } from "vitest";
+import { http, HttpResponse } from "msw";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { AuthProvider } from "../auth/AuthProvider";
+import { server } from "../mocks/server";
 
 import AppShell from "../AppShell";
 import i18n from "./index";
@@ -10,17 +13,27 @@ async function renderConsented() {
   const qc = new QueryClient();
   render(
     <QueryClientProvider client={qc}>
-      <MemoryRouter>
-        <AppShell />
-      </MemoryRouter>
+      <AuthProvider client={null}>
+        <MemoryRouter>
+          <AppShell />
+        </MemoryRouter>
+      </AuthProvider>
     </QueryClientProvider>,
   );
-  fireEvent.click(screen.getByRole("button", { name: /agree|raazi/i }));
+  fireEvent.click(await screen.findByRole("button", { name: /agree|raazi/i }));
   await waitFor(() => screen.getByRole("navigation", { name: "Primary" }));
 }
 
 describe("language + direction (en + roman_ur, both LTR)", () => {
+  beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+  afterEach(() => server.resetHandlers());
+  afterAll(() => server.close());
   beforeEach(async () => {
+    server.use(
+      http.post("*/v1/chat/opener", () =>
+        HttpResponse.json({ opener: null, language: "en", seeds_version: "t", source: "none" }),
+      ),
+    );
     await i18n.changeLanguage("en");
   });
 

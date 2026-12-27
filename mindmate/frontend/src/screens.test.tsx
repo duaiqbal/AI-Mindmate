@@ -5,6 +5,7 @@ import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import AppShell from "./AppShell";
+import { AuthProvider } from "./auth/AuthProvider";
 import i18n from "./i18n";
 import { server } from "./mocks/server";
 
@@ -29,9 +30,11 @@ function renderApp() {
   const qc = new QueryClient();
   return render(
     <QueryClientProvider client={qc}>
+      <AuthProvider client={null}>
       <MemoryRouter initialEntries={["/"]}>
         <AppShell />
       </MemoryRouter>
+      </AuthProvider>
     </QueryClientProvider>,
   );
 }
@@ -41,8 +44,8 @@ describe("app screens", () => {
     await i18n.changeLanguage("en");
     renderApp();
     // consent visible, nav not yet
-    expect(screen.getByText("Before we begin")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "I understand and agree" }));
+    expect(await screen.findByText("Before we begin")).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "I understand and agree" }));
     // after consent, primary nav appears
     await waitFor(() =>
       expect(screen.getByRole("navigation", { name: "Primary" })).toBeInTheDocument(),
@@ -52,7 +55,7 @@ describe("app screens", () => {
   it("logs a mood via the mock API", async () => {
     await i18n.changeLanguage("en");
     renderApp();
-    fireEvent.click(screen.getByRole("button", { name: "I understand and agree" }));
+    fireEvent.click(await screen.findByRole("button", { name: "I understand and agree" }));
     fireEvent.click(await screen.findByText("Mood"));
     const five = await screen.findByRole("button", { name: "5" });
     fireEvent.click(five);

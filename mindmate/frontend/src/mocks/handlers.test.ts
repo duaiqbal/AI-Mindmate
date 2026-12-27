@@ -32,7 +32,11 @@ describe("v1 mock API handlers", () => {
       expect(await opener.json()).toEqual({ reply: "from-real-server" });
       expect(hits).toBe(2);
 
-      const mood = await fetch(`${origin}/v1/mood`, { method: "POST" });
+      const mood = await fetch(`${origin}/v1/mood`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mood: 3 }),
+      });
       expect(mood.status).toBe(201);
       expect(hits).toBe(2); // mood was answered by the mock, not the server
     } finally {
@@ -40,19 +44,26 @@ describe("v1 mock API handlers", () => {
     }
   });
 
-  it("POST /mood returns 201 with id + created_at", async () => {
-    const res = await fetch(`${BASE}/mood`, { method: "POST" });
+  const JSON_HEADERS = { "Content-Type": "application/json" };
+
+  it("POST /mood returns 201 with id, mood, note and created_at", async () => {
+    const res = await fetch(`${BASE}/mood`, {
+      method: "POST",
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ mood: 4 }),
+    });
     expect(res.status).toBe(201);
     const body = await res.json();
-    expect(body).toHaveProperty("id");
-    expect(body).toHaveProperty("created_at");
+    expect(Object.keys(body).sort()).toEqual(["created_at", "id", "mood", "note"]);
+    expect(body.mood).toBe(4);
+    expect(body.note).toBeNull();
   });
 
-  it("GET /mood/trends returns window + points array", async () => {
-    const res = await fetch(`${BASE}/mood/trends`);
+  it("GET /mood/trends returns window_days + points array", async () => {
+    const res = await fetch(`${BASE}/mood/trends?window_days=7`);
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body).toHaveProperty("window");
+    expect(body.window_days).toBe(7);
     expect(Array.isArray(body.points)).toBe(true);
   });
 
@@ -63,30 +74,58 @@ describe("v1 mock API handlers", () => {
     expect(Array.isArray(body.items)).toBe(true);
   });
 
-  it("PATCH /memory returns the updated item", async () => {
-    const res = await fetch(`${BASE}/memory`, { method: "PATCH" });
-    expect(res.status).toBe(200);
+  it("POST /memory returns 201 with the item", async () => {
+    const res = await fetch(`${BASE}/memory`, {
+      method: "POST",
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ content: "likes tea" }),
+    });
+    expect(res.status).toBe(201);
     const body = await res.json();
-    expect(body).toHaveProperty("item");
+    expect(Object.keys(body).sort()).toEqual(["content", "created_at", "id", "updated_at"]);
+    expect(body.content).toBe("likes tea");
   });
 
-  it("DELETE /memory returns 204", async () => {
-    const res = await fetch(`${BASE}/memory`, { method: "DELETE" });
+  it("PATCH /memory/:id returns the updated item", async () => {
+    const res = await fetch(`${BASE}/memory/abc`, {
+      method: "PATCH",
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ content: "new text" }),
+    });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.id).toBe("abc");
+    expect(body.content).toBe("new text");
+  });
+
+  it("DELETE /memory/:id returns 204", async () => {
+    const res = await fetch(`${BASE}/memory/abc`, { method: "DELETE" });
     expect(res.status).toBe(204);
   });
 
-  it("GET /export returns a placeholder reference", async () => {
+  it("GET /export returns the export bundle shape", async () => {
     const res = await fetch(`${BASE}/export`);
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body).toHaveProperty("url");
+    expect(Object.keys(body).sort()).toEqual(
+      [
+        "analyses",
+        "consents",
+        "conversations",
+        "exported_at",
+        "memory",
+        "messages",
+        "moods",
+        "profile",
+        "user_id",
+      ].sort(),
+    );
   });
 
   it("DELETE /account returns 204", async () => {
     const res = await fetch(`${BASE}/account`, { method: "DELETE" });
     expect(res.status).toBe(204);
   });
-
   it("GET /crisis-resources returns placeholders with NO invented phone numbers", async () => {
     const res = await fetch(`${BASE}/crisis-resources`);
     expect(res.status).toBe(200);

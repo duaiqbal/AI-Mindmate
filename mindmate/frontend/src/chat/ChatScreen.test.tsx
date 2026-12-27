@@ -137,6 +137,57 @@ describe("ChatScreen", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  it("sends conversation_id on the second message after the first reply returned one", async () => {
+    const bodies: Array<{ conversation_id?: string }> = [];
+    server.use(
+      openerHandler(null),
+      http.post("*/v1/chat", async ({ request }) => {
+        bodies.push((await request.json()) as (typeof bodies)[number]);
+        return HttpResponse.json({
+          ...chatReply(`reply ${bodies.length}`, null),
+          conversation_id: "conv-1",
+        });
+      }),
+    );
+    renderChat();
+    await screen.findByText(/Start with anything/);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "one" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await screen.findByText("reply 1");
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "two" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await screen.findByText("reply 2");
+    expect(bodies[0].conversation_id).toBeUndefined();
+    expect(bodies[1].conversation_id).toBe("conv-1");
+  });
+
+  it("shows the rate-limit message on 429, keeps the text, and allows Try again", async () => {
+    let calls = 0;
+    server.use(
+      openerHandler(null),
+      http.post("*/v1/chat", () => {
+        calls += 1;
+        if (calls === 1) {
+          return HttpResponse.json(
+            { detail: "rate_limited" },
+            { status: 429, headers: { "Retry-After": "12" } },
+          );
+        }
+        return HttpResponse.json(chatReply("back again", null));
+      }),
+    );
+    renderChat();
+    await screen.findByText(/Start with anything/);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "please answer" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("about 12 seconds");
+    expect(alert).not.toHaveTextContent("could not reach MindMate");
+    expect(screen.getByText("please answer")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("back again")).toBeInTheDocument();
+  });
+
   it("Enter sends, Shift+Enter does not, and send is disabled when empty", async () => {
     let posts = 0;
     server.use(

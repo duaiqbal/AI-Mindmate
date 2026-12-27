@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router-dom";
 
 import AppShell from "./AppShell";
+import { AuthProvider } from "./auth/AuthProvider";
 import "./i18n";
 import "./index.css";
 
@@ -20,9 +21,11 @@ void enableMocksInDev().then(() => {
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <AppShell />
-        </BrowserRouter>
+        <AuthProvider>
+          <BrowserRouter>
+            <AppShell />
+          </BrowserRouter>
+        </AuthProvider>
       </QueryClientProvider>
     </StrictMode>,
   );

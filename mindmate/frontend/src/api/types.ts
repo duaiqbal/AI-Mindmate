@@ -10,6 +10,7 @@ export interface ChatRequest {
   message: string;
   history: HistoryTurnOut[];
   dismissed_insights?: string[];
+  conversation_id?: string | null;
 }
 export interface Insight {
   key: string;
@@ -27,6 +28,7 @@ export interface ChatReply {
   nuances: string[];
   insights: Insight[];
   dialogue_act: string | null;
+  conversation_id?: string | null;
 }
 export interface OpenerRequest {
   language: UiLanguage;
@@ -39,23 +41,48 @@ export interface OpenerReply {
   seeds_version: string;
   source: "seed" | "none";
 }
+export interface MoodEntry {
+  id: string;
+  mood: number;
+  note: string | null;
+  created_at: string;
+}
 export interface MoodTrendPoint {
-  day?: string;
-  average_mood?: number;
-  count?: number;
+  day: string;
+  average_mood: number;
+  count: number;
 }
 export interface MoodTrends {
-  window?: string;
-  window_days?: number;
+  window_days: number;
   points: MoodTrendPoint[];
 }
 export interface MemoryItem {
   id: string;
   content: string;
+  created_at: string;
+  updated_at: string;
 }
 export interface MemoryList {
   items: MemoryItem[];
 }
+export interface ExportBundle {
+  user_id: string;
+  exported_at: string;
+  profile: unknown;
+  consents: unknown[];
+  conversations: unknown[];
+  messages: unknown[];
+  analyses: unknown[];
+  moods: unknown[];
+  memory: unknown[];
+}
+export interface ConsentRecord {
+  id: string;
+  consent_type: string;
+  granted_at: string;
+  revoked_at: string | null;
+}
+
 export interface CrisisResource {
   id: string;
   name: string;

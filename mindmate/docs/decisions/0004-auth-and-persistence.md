@@ -42,6 +42,7 @@ Both new runtime libraries are pinned exactly in `backend/pyproject.toml`. Confi
 | cryptography | 51.0.1 | runtime | Needed by `PyJWT[crypto]`; pinned because every direct dependency is pinned | wheel `cp311-abi3-win_amd64` (works on cp312) |
 | psycopg (`binary` extra) | 3.3.8 | runtime | Postgres driver for RLS-scoped queries; same version already used by the tests | `psycopg` `py3-none-any`; `psycopg-binary` 3.3.8 `cp312-win_amd64` |
 | pgserver | 0.1.4 | dev | Ephemeral Postgres for the RLS tests, so CI can run them | wheel `cp312-win_amd64` |
+| @supabase/supabase-js | 2.121.0 | frontend runtime | Official client for email/password login and session handling in the browser (publishable URL + anon key only) | `npm view @supabase/supabase-js@2.121.0 version` returned `2.121.0`; pinned exactly (no caret) in `frontend/package.json` |
 
 Notes:
 

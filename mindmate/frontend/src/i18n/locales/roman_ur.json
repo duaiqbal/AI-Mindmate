@@ -5,11 +5,29 @@
     "title": "Shuru karne se pehle",
     "body": "MindMate aik wellness saathi hai, doctor nahi. Ye kabhi diagnosis ya dawai ka mashwara nahi deta. Aap apna data kabhi bhi export ya delete kar sakte hain.",
     "agree": "Main samajhta/samajhti hoon aur raazi hoon",
-    "required": "Jari rakhne ke liye raazi hona zaroori hai."
+    "required": "Jari rakhne ke liye raazi hona zaroori hai.",
+    "error": "Aap ka intikhab save nahi ho saka. Dobara koshish karein.",
+    "checking": "Aap ki settings check ho rahi hain..."
   },
-  "chat": { "title": "Baat cheet", "placeholder": "Apna paigham likhein…", "send": "Bhejein", "disclaimer": "Baatein sawal ke taur par di jaati hain, aap kabhi bhi keh sakte hain ke wo ghalat hain.", "error": "Abhi MindMate se rabta nahi ho saka. Thori der baad dobara koshish karein.", "thinking": "MindMate soch raha hai…", "retry": "Dobara koshish karein", "empty": "Jo bhi zehen mein ho wahan se shuru karein: koi khayal, koi sawal, ya aap ke din ki koi baat.", "counter": "{{used}} / {{max}} huroof", "you": "Aap", "mindmate": "MindMate", "log": "Guftagu", "inputLabel": "Aap ka paigham" },
-  "mood": { "title": "Mood", "prompt": "Is waqt aap ka mood kaisa hai?", "logged": "Mood save ho gaya", "log": "Mood save karein" },
-  "dashboard": { "title": "Dashboard", "trend": "Aap ka mood trend", "empty": "Abhi koi mood entry nahi." },
-  "memory": { "title": "Yaaddasht", "empty": "Abhi kuch save nahi.", "delete": "Delete" },
-  "settings": { "title": "Settings", "language": "Zaban", "export": "Mera data export karein", "deleteAccount": "Mera account delete karein" }
+  "auth": {
+    "signInTitle": "Sign in karein",
+    "signUpTitle": "Apna account banayein",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "createAccount": "Account banayein",
+    "switchToSignUp": "Account banayein",
+    "switchToSignIn": "Sign in",
+    "errorSignIn": "Sign in nahi ho saka. Apna email aur password check karke dobara koshish karein.",
+    "errorSignUp": "Account nahi ban saka. Apni tafseelat check karke dobara koshish karein.",
+    "confirmEmail": "Account ban gaya. Agar email confirm karni ho to apna inbox dekhein, phir sign in karein.",
+    "logout": "Log out",
+    "loading": "Load ho raha hai...",
+    "devBanner": "Development mode: login nahi hai"
+  },
+  "chat": { "title": "Baat cheet", "placeholder": "Apna paigham likhein…", "send": "Bhejein", "disclaimer": "Baatein sawal ke taur par di jaati hain, aap kabhi bhi keh sakte hain ke wo ghalat hain.", "error": "Abhi MindMate se rabta nahi ho saka. Thori der baad dobara koshish karein.", "thinking": "MindMate soch raha hai…", "retry": "Dobara koshish karein", "empty": "Jo bhi zehen mein ho wahan se shuru karein: koi khayal, koi sawal, ya aap ke din ki koi baat.", "counter": "{{used}} / {{max}} huroof", "you": "Aap", "mindmate": "MindMate", "log": "Guftagu", "inputLabel": "Aap ka paigham", "rateLimited": "Aap bohat tezi se paigham bhej rahe hain. Thora intezar karein, phir dobara koshish karein. Aap ka paigham mehfooz hai.", "rateLimitedWait": "Aap bohat tezi se paigham bhej rahe hain. Taqreeban {{seconds}} second intezar karein, phir dobara koshish karein. Aap ka paigham mehfooz hai." },
+  "mood": { "title": "Mood", "prompt": "Is waqt aap ka mood kaisa hai?", "logged": "Mood save ho gaya", "log": "Mood save karein", "noteLabel": "Note likhein (zaroori nahi)", "error": "Aap ka mood save nahi ho saka. Dobara koshish karein." },
+  "dashboard": { "title": "Dashboard", "trend": "Aap ka mood trend", "empty": "Abhi koi mood entry nahi.", "loading": "Aap ka mood trend load ho raha hai...", "error": "Mood trend load nahi ho saka. Dobara koshish karein.", "window": "Pichhle {{days}} din", "pointSummary": "{{day}}: ausat mood {{average}} ({{count}} entries)" },
+  "memory": { "title": "Yaaddasht", "empty": "Abhi kuch save nahi.", "delete": "Delete", "loading": "Aap ki save ki hui cheezein load ho rahi hain...", "loadError": "Save ki hui cheezein load nahi ho sakin. Dobara koshish karein.", "error": "Ye nahi ho saka. Dobara koshish karein.", "addLabel": "Koi baat likhein jo MindMate yaad rakhe", "add": "Shamil karein", "edit": "Tabdeel karein", "editLabel": "Save ki hui cheez tabdeel karein", "save": "Save karein", "cancel": "Cancel", "confirmDelete": "Kya ye save ki hui cheez delete karni hai?", "confirmDeleteYes": "Haan, delete karein" },
+  "settings": { "title": "Settings", "language": "Zaban", "export": "Mera data export karein", "deleteAccount": "Mera account delete karein", "exportDone": "Aap ka data file download ho gayi.", "exportError": "Aap ka data export nahi ho saka. Dobara koshish karein.", "deleteDialogTitle": "Kya apna account delete karna hai?", "deleteDialogBody": "Is se aap ka account aur tamam save kiya hua data hamesha ke liye delete ho jaye ga. Ise wapas nahi liya ja sakta.", "deleteCancel": "Cancel", "deleteConfirm": "Haan, mera account delete karein", "deleteFailed": "Abhi aap ka account delete nahi ho saka. Baad mein dobara koshish karein.", "deleteUnavailable": "Account delete karna abhi mumkin nahi. Baad mein dobara koshish karein." }
 }

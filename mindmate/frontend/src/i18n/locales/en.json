@@ -5,11 +5,29 @@
     "title": "Before we begin",
     "body": "MindMate is a wellness companion, not a clinician. It never diagnoses or gives medical advice. You can export or delete your data anytime.",
     "agree": "I understand and agree",
-    "required": "Please agree to continue."
+    "required": "Please agree to continue.",
+    "error": "We could not save your choice. Please try again.",
+    "checking": "Checking your settings..."
   },
-  "chat": { "title": "Chat", "placeholder": "Write a message…", "send": "Send", "disclaimer": "Reflections are offered as questions, and you can always say they're wrong.", "error": "I could not reach MindMate right now. Please try again in a moment.", "thinking": "MindMate is thinking…", "retry": "Try again", "empty": "Start with anything on your mind: an idea, a question, something from your day.", "counter": "{{used}} of {{max}} characters", "you": "You", "mindmate": "MindMate", "log": "Conversation", "inputLabel": "Your message" },
-  "mood": { "title": "Mood", "prompt": "How is your mood right now?", "logged": "Mood logged", "log": "Log mood" },
-  "dashboard": { "title": "Dashboard", "trend": "Your mood trend", "empty": "No mood entries yet." },
-  "memory": { "title": "Memory", "empty": "Nothing saved yet.", "delete": "Delete" },
-  "settings": { "title": "Settings", "language": "Language", "export": "Export my data", "deleteAccount": "Delete my account" }
+  "auth": {
+    "signInTitle": "Sign in",
+    "signUpTitle": "Create your account",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "createAccount": "Create account",
+    "switchToSignUp": "Create account",
+    "switchToSignIn": "Sign in",
+    "errorSignIn": "We could not sign you in. Check your email and password and try again.",
+    "errorSignUp": "We could not create the account. Check your details and try again.",
+    "confirmEmail": "Account created. If your email needs confirming, check your inbox, then sign in.",
+    "logout": "Log out",
+    "loading": "Loading...",
+    "devBanner": "Development mode: no login"
+  },
+  "chat": { "title": "Chat", "placeholder": "Write a message…", "send": "Send", "disclaimer": "Reflections are offered as questions, and you can always say they're wrong.", "error": "I could not reach MindMate right now. Please try again in a moment.", "thinking": "MindMate is thinking…", "retry": "Try again", "empty": "Start with anything on your mind: an idea, a question, something from your day.", "counter": "{{used}} of {{max}} characters", "you": "You", "mindmate": "MindMate", "log": "Conversation", "inputLabel": "Your message", "rateLimited": "You are sending messages quickly. Please wait a little, then try again. Your message is kept.", "rateLimitedWait": "You are sending messages quickly. Please wait about {{seconds}} seconds, then try again. Your message is kept." },
+  "mood": { "title": "Mood", "prompt": "How is your mood right now?", "logged": "Mood logged", "log": "Log mood", "noteLabel": "Add a note (optional)", "error": "We could not save your mood. Please try again." },
+  "dashboard": { "title": "Dashboard", "trend": "Your mood trend", "empty": "No mood entries yet.", "loading": "Loading your mood trend...", "error": "We could not load your mood trend. Please try again.", "window": "Last {{days}} days", "pointSummary": "{{day}}: average mood {{average}} ({{count}} entries)" },
+  "memory": { "title": "Memory", "empty": "Nothing saved yet.", "delete": "Delete", "loading": "Loading your saved items...", "loadError": "We could not load your saved items. Please try again.", "error": "That did not work. Please try again.", "addLabel": "Add something for MindMate to remember", "add": "Add", "edit": "Edit", "editLabel": "Edit saved item", "save": "Save", "cancel": "Cancel", "confirmDelete": "Delete this saved item?", "confirmDeleteYes": "Yes, delete" },
+  "settings": { "title": "Settings", "language": "Language", "export": "Export my data", "deleteAccount": "Delete my account", "exportDone": "Your data file was downloaded.", "exportError": "We could not export your data. Please try again.", "deleteDialogTitle": "Delete your account?", "deleteDialogBody": "This permanently deletes your account and all your saved data. This cannot be undone.", "deleteCancel": "Cancel", "deleteConfirm": "Yes, delete my account", "deleteFailed": "We could not delete your account right now. Please try again later.", "deleteUnavailable": "Account deletion is not available right now. Please try again later." }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ApiError } from "../api/client";
 import { useOpener, useSendChat } from "../api/hooks";
 import type { HistoryTurnOut, UiLanguage } from "../api/types";
 import { Composer, MAX_CHARS } from "./Composer";
@@ -18,6 +19,8 @@ interface Turn {
 interface Failed {
   message: string;
   history: HistoryTurnOut[];
+  rateLimited: boolean;
+  retryAfter?: number;
 }
 
 function toHistory(turns: Turn[]): HistoryTurnOut[] {
@@ -46,6 +49,8 @@ export function ChatScreen() {
   const [frozenOpener, setFrozenOpener] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [failed, setFailed] = useState<Failed | null>(null);
+  // Server-issued id, taken from the first reply and sent with every later message.
+  const [conversationId, setConversationId] = useState<string | null>(null);
   const nextId = useRef(1);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const logRef = useRef<HTMLDivElement | null>(null);
@@ -64,9 +69,10 @@ export function ChatScreen() {
   const submit = (message: string, history: HistoryTurnOut[]) => {
     setFailed(null);
     send.mutate(
-      { message, history },
+      { message, history, conversation_id: conversationId },
       {
-        onSuccess: (reply) =>
+        onSuccess: (reply) => {
+          if (reply.conversation_id) setConversationId(reply.conversation_id);
           setTurns((l) => [
             ...l,
             {
@@ -75,8 +81,15 @@ export function ChatScreen() {
               text: reply.reply,
               act: reply.dialogue_act ?? null,
             },
-          ]),
-        onError: () => setFailed({ message, history }),
+          ]);
+        },
+        onError: (err) =>
+          setFailed({
+            message,
+            history,
+            rateLimited: err instanceof ApiError && err.status === 429,
+            retryAfter: err instanceof ApiError ? err.retryAfter : undefined,
+          }),
       },
     );
   };
@@ -158,7 +171,11 @@ export function ChatScreen() {
                   <span aria-hidden="true" className="font-bold">
                     ! 
                   </span>
-                  {t("chat.error")}
+                  {failed.rateLimited
+                    ? failed.retryAfter
+                      ? t("chat.rateLimitedWait", { seconds: failed.retryAfter })
+                      : t("chat.rateLimited")
+                    : t("chat.error")}
                 </p>
                 <button
                   type="button"

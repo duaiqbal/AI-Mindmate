@@ -59,7 +59,7 @@ Replace the in-memory, unauthenticated backend with verified Supabase login, RLS
   - Verification: full backend pytest and ruff.
   - Requirements: PB5
 
-- [ ] 6. Frontend login and real API wiring
+- [x] 6. Frontend login and real API wiring
   - Add `@supabase/supabase-js` (exact version confirmed on npm, with a one-line reason in decision 0004) using `npm install --save-exact` with the npm cache on D:. Login and sign-up screen (email and password), session handling, logout; attach `Authorization: Bearer` in `src/api/client.ts`; consent screen calls `POST /v1/consent` and is skipped when consent exists; chat keeps `conversation_id`; mood, memory, dashboard, export (real file download) and delete (with confirmation) use the real API; MSW handlers updated so tests cover both logged-in and logged-out states.
   - Tests (Vitest + MSW): logged-out user sees login; token is sent; consent stored once; 401 returns to login; delete asks for confirmation.
   - Verification: `node_modules\.bin\vitest.cmd run`, `node_modules\.bin\eslint.cmd --no-cache .`, `node_modules\.bin\tsc.cmd -p tsconfig.app.json --noEmit`.
