@@ -72,6 +72,23 @@ class AuthSettings(BaseSettings):
         return self.auth_mode == "dev-anonymous" and self.app_env == "development"
 
 
+class DbSettings(BaseSettings):
+    """Database settings. The DSN is a secret: optional, never logged."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    app_env: str = Field(default="development")
+    supabase_db_url: SecretStr | None = Field(default=None)
+
+    def db_url(self) -> str | None:
+        """The DSN as plain text, or None when unset or blank."""
+        if self.supabase_db_url is None:
+            return None
+        return self.supabase_db_url.get_secret_value().strip() or None
+
+
 class CorsSettings(BaseSettings):
     """Browser origins allowed to call the API (non-secret).
 

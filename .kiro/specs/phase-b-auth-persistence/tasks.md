@@ -35,7 +35,7 @@ Replace the in-memory, unauthenticated backend with verified Supabase login, RLS
   - Verification: full backend pytest and ruff.
   - Requirements: PB2
 
-- [ ] 3. Postgres repository with RLS context
+- [x] 3. Postgres repository with RLS context
   - Add `mindmate/backend/app/db/postgres.py: PostgresRepository(dsn)` implementing every method of the existing `Repository` protocol (`add_mood`, `list_moods`, `add_memory`, `list_memory`, `update_memory`, `delete_memory`, `add_consent`, `list_consents`, `export_all`, `delete_all`). Each call opens a transaction, runs `SET LOCAL ROLE authenticated`, sets `request.jwt.claim.sub` and `request.jwt.claims` (JSON with `sub` and `role`) with `set_config(..., true)`, and uses parameterised SQL only. Return the same dict shapes as `InMemoryRepository`.
   - Wire `get_repository()` to use `PostgresRepository` when `SUPABASE_DB_URL` is set, otherwise the in-memory repository (development only; log a startup warning without secrets).
   - Tests (`tests/test_postgres_repository.py`) on pgserver with the real migration and the auth shim from `tests/conftest.py`: every method works for one user; a second user cannot read, update or delete the first user's rows through the repository; `delete_all` removes only the caller's rows; SQL injection attempts in content are stored as plain text.

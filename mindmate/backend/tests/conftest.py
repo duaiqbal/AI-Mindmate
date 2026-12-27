@@ -101,6 +101,7 @@ def _no_real_llm(monkeypatch):
 def _isolated_auth_env(monkeypatch):
     """Auth settings never come from the developer's real backend/.env."""
     monkeypatch.setenv("SUPABASE_URL", "")
+    monkeypatch.setenv("SUPABASE_DB_URL", "")
     monkeypatch.setenv("APP_ENV", "development")
     monkeypatch.setenv("AUTH_MODE", "jwt")
 

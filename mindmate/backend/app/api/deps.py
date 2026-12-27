@@ -7,19 +7,44 @@ arrives in a later task; the in-memory one is the default for now.
 
 from __future__ import annotations
 
+import logging
 from functools import lru_cache
 
 from fastapi import Depends, Header, HTTPException
 
 from app.auth import DEV_USER_ID, AuthError, JwksVerifier
-from app.config import AuthSettings
+from app.config import AuthSettings, DbSettings
+from app.db.postgres import PostgresRepository
 from app.db.repository import InMemoryRepository, Repository
 
-# A single in-memory repo instance as the default (dev/test).
+logger = logging.getLogger(__name__)
+
+# A single in-memory repo instance as the dev fallback.
 _default_repo = InMemoryRepository()
+_pg_repos: dict[str, PostgresRepository] = {}
+_warned_in_memory = False
 
 
 def get_repository() -> Repository:
+    """Postgres (RLS) when SUPABASE_DB_URL is set, else in-memory (dev only)."""
+    global _warned_in_memory
+    settings = DbSettings()
+    dsn = settings.db_url()
+    if dsn:
+        repo = _pg_repos.get(dsn)
+        if repo is None:
+            repo = _pg_repos[dsn] = PostgresRepository(dsn)
+        return repo
+    if settings.app_env != "development":
+        raise RuntimeError(
+            "SUPABASE_DB_URL is required unless APP_ENV=development"
+        )
+    if not _warned_in_memory:
+        _warned_in_memory = True
+        logger.warning(
+            "SUPABASE_DB_URL not set: using in-memory repository "
+            "(development only; data is lost on restart)"
+        )
     return _default_repo
 
 
