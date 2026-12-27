@@ -113,3 +113,17 @@ def get_current_user_id(
         return verifier.verify(token).user_id
     except AuthError:
         raise _unauthorized("invalid_token") from None
+
+
+CONSENT_TYPE = "data_processing"
+
+
+def require_consent(
+    user_id: str = Depends(get_current_user_id),
+    repo: Repository = Depends(get_repository),
+) -> str:
+    """403 ``consent_required`` unless the user's latest data_processing
+    consent is unrevoked. Returns the user id."""
+    if not repo.has_consent(user_id, CONSENT_TYPE):
+        raise HTTPException(status_code=403, detail="consent_required")
+    return user_id

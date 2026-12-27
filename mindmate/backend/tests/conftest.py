@@ -20,9 +20,7 @@ except Exception:  # pragma: no cover - environment-dependent
     HAS_PG = False
 
 BACKEND = Path(__file__).resolve().parent.parent
-MIGRATION = (
-    BACKEND.parent / "supabase" / "migrations" / "20250101000000_init_schema.sql"
-)
+MIGRATIONS = sorted((BACKEND.parent / "supabase" / "migrations").glob("*.sql"))
 
 AUTH_SHIM = """
 create schema if not exists auth;
@@ -62,7 +60,8 @@ def pg_dsn():
         with psycopg.connect(dsn, autocommit=True) as conn:
             cur = conn.cursor()
             cur.execute(AUTH_SHIM)
-            cur.execute(MIGRATION.read_text(encoding="utf-8"))
+            for migration in MIGRATIONS:  # name order = apply order
+                cur.execute(migration.read_text(encoding="utf-8"))
             cur.execute(GRANTS)
         yield dsn
     finally:
@@ -104,6 +103,36 @@ def _isolated_auth_env(monkeypatch):
     monkeypatch.setenv("SUPABASE_DB_URL", "")
     monkeypatch.setenv("APP_ENV", "development")
     monkeypatch.setenv("AUTH_MODE", "jwt")
+
+
+@pytest.fixture(autouse=True)
+def _fresh_rate_limiter():
+    from app.api import ratelimit
+
+    ratelimit.reset_limiter()
+    yield
+    ratelimit.reset_limiter()
+
+
+@pytest.fixture
+def consented_dev_user(monkeypatch):
+    """Requests without a token act as the dev user, who has given consent.
+
+    For tests of /v1/chat (and friends) that are not about auth: they keep
+    calling the endpoint without a header. Uses a fresh in-memory repo so
+    nothing leaks between tests. Returns that repo.
+    """
+    from app.api import deps
+    from app.auth import DEV_USER_ID
+    from app.config import AuthSettings
+    from app.db.repository import InMemoryRepository
+
+    repo = InMemoryRepository()
+    repo.add_consent(DEV_USER_ID, deps.CONSENT_TYPE)
+    monkeypatch.setattr(deps, "_default_repo", repo)
+    dev = AuthSettings(_env_file=None, app_env="development", auth_mode="dev-anonymous")
+    monkeypatch.setattr(deps, "_cached_auth_settings", lambda: dev)
+    return repo
 
 
 @pytest.fixture

@@ -1,5 +1,6 @@
 """Pipeline tests: history patterns flow into the reply as hedged questions."""
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.api.chat import get_gateway
@@ -8,6 +9,9 @@ from app.emotion.classifier import EmotionPrediction
 from app.llm.gateway import GatewayConfig, LlmGateway
 from app.longitudinal.patterns import Turn
 from app.main import create_app
+
+# /v1/chat now needs a verified user with consent: act as the consented dev user.
+pytestmark = pytest.mark.usefixtures("consented_dev_user")
 
 
 class StubClassifier:

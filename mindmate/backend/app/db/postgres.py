@@ -24,13 +24,26 @@ import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime
+from typing import Any
 
 import psycopg
 from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+
+from app.db.repository import ANALYSIS_VERSION_FIELDS, attach_acts
 
 _MOOD_COLS = "id::text as id, mood, note, created_at"
 _MEMORY_COLS = "id::text as id, content, created_at, updated_at"
 _CONSENT_COLS = "id::text as id, consent_type, granted_at, revoked_at"
+_MESSAGE_COLS = (
+    "id::text as id, conversation_id::text as conversation_id, role, content, "
+    "language, created_at"
+)
+_ANALYSIS_COLS = (
+    "id::text as id, message_id::text as message_id, emotion_label, confidence, "
+    "strategy, lexicon_version, threshold_version, rule_table_version, "
+    "model_version, dialogue_act, provenance, created_at"
+)
 
 # Child tables first so each DELETE's rowcount is the rows actually removed
 # (deleting a parent first would cascade silently and under-count).
@@ -167,6 +180,132 @@ class PostgresRepository:
                 (uid,),
             )
             return cur.fetchall()
+
+    def has_consent(self, user_id: str, consent_type: str) -> bool:
+        """True when the latest record of this type is not revoked."""
+        uid = _valid_user_id(user_id)
+        with self._session(uid) as cur:
+            cur.execute(
+                "select revoked_at is null as granted from consents "
+                "where user_id = %s and consent_type = %s "
+                "order by granted_at desc, id limit 1",
+                (uid, consent_type),
+            )
+            row = cur.fetchone()
+            return bool(row and row["granted"])
+
+    # --- chat storage ---
+    def get_or_create_conversation(
+        self, user_id: str, conversation_id: str | None
+    ) -> str | None:
+        uid = _valid_user_id(user_id)
+        with self._session(uid) as cur:
+            if conversation_id is None:
+                cur.execute(
+                    "insert into conversations (user_id) values (%s) returning id::text as id",
+                    (uid,),
+                )
+                return cur.fetchone()["id"]
+            cid = _valid_item_id(conversation_id)
+            if cid is None:
+                return None
+            cur.execute(
+                "select id::text as id from conversations where id = %s and user_id = %s",
+                (cid, uid),
+            )
+            row = cur.fetchone()
+            return row["id"] if row else None
+
+    def add_message(
+        self,
+        user_id: str,
+        conversation_id: str,
+        role: str,
+        content: str,
+        language: str | None,
+    ) -> dict:
+        uid = _valid_user_id(user_id)
+        cid = _valid_item_id(conversation_id)
+        if cid is None:
+            raise LookupError("conversation not found")
+        with self._session(uid) as cur:
+            # The EXISTS guard stops a message being filed under someone
+            # else's conversation (RLS alone only checks messages.user_id).
+            cur.execute(
+                "insert into messages (user_id, conversation_id, role, content, "
+                "language, created_at) "
+                "select %s, %s, %s, %s, %s, clock_timestamp() "
+                "where exists (select 1 from conversations where id = %s and user_id = %s) "
+                f"returning {_MESSAGE_COLS}",
+                (uid, cid, role, content, language, cid, uid),
+            )
+            row = cur.fetchone()
+            if row is None:
+                raise LookupError("conversation not found")
+            return row
+
+    def add_analysis(
+        self,
+        user_id: str,
+        message_id: str,
+        *,
+        emotion_label: str | None,
+        confidence: float | None,
+        strategy: str | None,
+        dialogue_act: str | None,
+        provenance: dict[str, Any],
+    ) -> dict:
+        uid = _valid_user_id(user_id)
+        mid = _valid_item_id(message_id)
+        if mid is None:
+            raise LookupError("message not found")
+        versions = [provenance.get(name) for name in ANALYSIS_VERSION_FIELDS]
+        with self._session(uid) as cur:
+            cur.execute(
+                "insert into analyses (user_id, message_id, emotion_label, confidence, "
+                "strategy, lexicon_version, threshold_version, rule_table_version, "
+                "model_version, dialogue_act, provenance) "
+                "select %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s "
+                "where exists (select 1 from messages where id = %s and user_id = %s) "
+                f"returning {_ANALYSIS_COLS}",
+                (
+                    uid,
+                    mid,
+                    emotion_label,
+                    confidence,
+                    strategy,
+                    *versions,
+                    dialogue_act,
+                    Jsonb(provenance),
+                    mid,
+                    uid,
+                ),
+            )
+            row = cur.fetchone()
+            if row is None:
+                raise LookupError("message not found")
+            return row
+
+    def list_recent_turns(
+        self, user_id: str, conversation_id: str, limit: int
+    ) -> list[dict]:
+        uid = _valid_user_id(user_id)
+        cid = _valid_item_id(conversation_id)
+        if cid is None:
+            return []
+        with self._session(uid) as cur:
+            cur.execute(
+                "select m.role, m.content, m.language, "
+                "a.emotion_label, a.dialogue_act "
+                "from messages m left join analyses a "
+                "on a.message_id = m.id and a.user_id = m.user_id "
+                "where m.user_id = %s and m.conversation_id = %s "
+                "order by m.created_at desc, m.id desc limit %s",
+                (uid, cid, limit),
+            )
+            rows = cur.fetchall()
+        rows.reverse()
+        return attach_acts(rows)
 
     # --- data rights ---
     def export_all(self, user_id: str) -> dict:

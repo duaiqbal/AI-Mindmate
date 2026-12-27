@@ -1,4 +1,4 @@
-﻿"""JWT verification and the get_current_user_id dependency (no network)."""
+"""JWT verification and the get_current_user_id dependency (no network)."""
 
 import json
 import time
@@ -236,7 +236,7 @@ def test_non_bearer_scheme_401(monkeypatch, jwks):
 
 def test_protected_route_with_valid_token(monkeypatch, jwks):
     c = make_client(monkeypatch, jwks)
-    assert c.get("/v1/memory", headers=bearer(token())).status_code == 200
+    assert c.get("/v1/consent", headers=bearer(token())).status_code == 200
 
 
 @pytest.mark.parametrize(
@@ -261,7 +261,7 @@ def test_bad_tokens_401(monkeypatch, jwks, t):
 def test_jwks_fetched_once_across_requests(monkeypatch, jwks):
     c = make_client(monkeypatch, jwks)
     for _ in range(4):
-        assert c.get("/v1/memory", headers=bearer(token())).status_code == 200
+        assert c.get("/v1/consent", headers=bearer(token())).status_code == 200
     assert jwks.hits == 1
 
 
@@ -276,7 +276,7 @@ def test_auth_not_configured_401(monkeypatch):
 
 def test_dev_mode_no_header_uses_dev_user(monkeypatch):
     c = make_client(monkeypatch, app_env="development", auth_mode="dev-anonymous")
-    assert c.get("/v1/memory").status_code == 200
+    assert c.get("/v1/consent").status_code == 200
     s = AuthSettings(_env_file=None, auth_mode="dev-anonymous")
     assert get_current_user_id(None, s) == DEV_USER_ID
 

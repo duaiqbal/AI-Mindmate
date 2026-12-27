@@ -89,6 +89,16 @@ class DbSettings(BaseSettings):
         return self.supabase_db_url.get_secret_value().strip() or None
 
 
+class RateLimitSettings(BaseSettings):
+    """Per-user limit on /v1/chat (non-secret; per process)."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    chat_rate_limit_per_minute: int = Field(default=20, ge=1)
+
+
 class CorsSettings(BaseSettings):
     """Browser origins allowed to call the API (non-secret).
 

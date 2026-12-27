@@ -42,7 +42,7 @@ Replace the in-memory, unauthenticated backend with verified Supabase login, RLS
   - Verification: full backend pytest (RLS tests included) and ruff.
   - Requirements: PB3
 
-- [ ] 4. Chat persistence, consent gate, rate limit
+- [x] 4. Chat persistence, consent gate, rate limit
   - Add repository methods (protocol + both implementations) to create or reuse a conversation, append user and assistant messages, store an analysis row per user message (emotion label, confidence, strategy, lexicon, threshold, rule-table and model versions; put dialogue act and the full provenance dictionary in a new nullable `analyses.provenance jsonb` column via a NEW migration file with its RLS unchanged), and read the last N turns for a conversation.
   - `/v1/chat` requires a verified user (or dev mode); accepts an optional `conversation_id`; when the server has stored turns it uses them instead of client-sent history (client history still accepted in dev mode); stores the turn after the reply; returns `conversation_id`.
   - Consent gate as in requirements.md (HTTP 403, error code `consent_required`) for chat, mood, memory and trends.

@@ -98,6 +98,8 @@ class ChatRequest(BaseModel):
     history: list[HistoryTurn] = Field(default_factory=list, max_length=200)
     # Insight keys the user said were wrong; they are never shown again.
     dismissed_insights: list[str] = Field(default_factory=list, max_length=100)
+    # Continue a stored conversation; omitted => a new one is created.
+    conversation_id: str | None = Field(default=None, max_length=64)
 
 
 class InsightOut(BaseModel):
@@ -119,6 +121,8 @@ class ChatResponse(BaseModel):
     nuances: list[str] = []
     insights: list[InsightOut] = []
     dialogue_act: str | None = None
+    conversation_id: str | None = None
+
 
 # ---- Opener ----
 class OpenerRequest(BaseModel):

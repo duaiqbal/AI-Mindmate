@@ -121,6 +121,7 @@ def test_provider_failure_falls_back_to_template_and_logs_model():
     assert res.provenance["llm_model"] == "m-test"
 
 
+@pytest.mark.usefixtures("consented_dev_user")  # /v1/chat needs a consented user
 def test_endpoint_uses_real_provider_reply():
     reply = "I'm here for you. What's on your mind?"
     gw = LlmGateway(

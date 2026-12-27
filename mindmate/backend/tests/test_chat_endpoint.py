@@ -1,10 +1,14 @@
 """Tests for the /v1/chat endpoint (uses safe-fallback gateway by default)."""
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.api.chat import get_gateway
 from app.llm.gateway import GatewayConfig, LlmGateway
 from app.main import create_app
+
+# /v1/chat now needs a verified user with consent: act as the consented dev user.
+pytestmark = pytest.mark.usefixtures("consented_dev_user")
 
 
 def test_chat_endpoint_without_provider_returns_safe_reply():

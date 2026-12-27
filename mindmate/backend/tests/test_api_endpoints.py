@@ -15,7 +15,10 @@ def client_for():
     not rebind the first client's identity."""
     repo = InMemoryRepository()
 
-    def _make(user_id: str) -> TestClient:
+    def _make(user_id: str, consent: bool = True) -> TestClient:
+        # mood/memory require a data_processing consent (see test_chat_persistence).
+        if consent and not repo.has_consent(user_id, "data_processing"):
+            repo.add_consent(user_id, "data_processing")
         app = create_app()
         app.dependency_overrides[get_repository] = lambda: repo
         app.dependency_overrides[get_current_user_id] = lambda: user_id
@@ -69,7 +72,7 @@ def test_memory_update_missing_is_404(client_for):
 
 
 def test_consent_grant_and_list(client_for):
-    c = client_for("user-1")
+    c = client_for("user-1", consent=False)
     r = c.post("/v1/consent", json={"consent_type": "data_processing"})
     assert r.status_code == 201
     assert r.json()["consent_type"] == "data_processing"

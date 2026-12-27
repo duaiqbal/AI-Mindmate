@@ -10,8 +10,10 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
+from app.api.deps import get_repository
+from app.api.ratelimit import enforce_chat_rate_limit
 from app.api.schemas import (
     ChatRequest,
     ChatResponse,
@@ -22,7 +24,9 @@ from app.api.schemas import (
 )
 from app.chat import respond
 from app.chat.opener import choose_opener
-from app.config import LlmSettings
+from app.chat.orchestrator import ChatResult
+from app.config import DbSettings, LlmSettings
+from app.db.repository import Repository
 from app.emotion.classifier import EmotionClassifier, get_classifier
 from app.llm.chain import make_chain_provider
 from app.llm.cloudflare import make_cloudflare_provider
@@ -31,6 +35,11 @@ from app.llm.openrouter import make_openrouter_provider
 from app.longitudinal.patterns import Turn
 
 router = APIRouter(prefix="/v1", tags=["chat"])
+
+# Stored messages read back per request (same cap as the frontend's history).
+STORED_TURNS = 10
+# Values allowed by messages.language that the pipeline can produce.
+_STORED_LANGUAGES = frozenset({"en", "roman_ur"})
 
 
 def get_gateway() -> LlmGateway | None:
@@ -94,13 +103,70 @@ def split_history(
     return user_turns, recent_turns, recent_acts
 
 
+def split_stored(
+    turns: Sequence[dict],
+) -> tuple[list[Turn], list[tuple[str, str]], list[str]]:
+    """Same split as ``split_history`` for turns read from the database."""
+    user_turns = [
+        Turn(t["text"], t["emotion"], t["language"]) for t in turns if t["role"] == "user"
+    ]
+    recent_turns = [(t["role"], t["text"]) for t in turns]
+    recent_acts = [t["act"] for t in turns if t["role"] == "assistant" and t["act"]]
+    return user_turns, recent_turns, recent_acts
+
+
+def _store_turn(
+    repo: Repository,
+    user_id: str,
+    conversation_id: str | None,
+    user_text: str,
+    result: ChatResult,
+) -> str:
+    """Persist the user message, its analysis and the assistant reply.
+
+    Provenance holds versions and model names only (no keys, no message text).
+    A crisis reply is the fixed pre-written response, stored as an ordinary
+    assistant message with strategy ``crisis_response``; it has no ``llm_model``.
+    """
+    if conversation_id is None:
+        conversation_id = repo.get_or_create_conversation(user_id, None)
+    assert conversation_id is not None
+    language = result.language if result.language in _STORED_LANGUAGES else None
+    user_msg = repo.add_message(user_id, conversation_id, "user", user_text, language)
+    repo.add_analysis(
+        user_id,
+        user_msg["id"],
+        emotion_label=result.emotion,
+        confidence=result.confidence,
+        strategy=result.strategy,
+        dialogue_act=result.dialogue_act,
+        provenance=result.provenance,
+    )
+    repo.add_message(user_id, conversation_id, "assistant", result.reply, language)
+    return conversation_id
+
+
 @router.post("/chat", response_model=ChatResponse)
 def chat(
     body: ChatRequest,
+    user_id: str = Depends(enforce_chat_rate_limit),
+    repo: Repository = Depends(get_repository),
     gateway: LlmGateway | None = Depends(get_gateway),
     classifier: EmotionClassifier = Depends(get_classifier),
 ) -> ChatResponse:
-    user_turns, recent_turns, recent_acts = split_history(body.history)
+    conversation_id = body.conversation_id
+    stored: list[dict] = []
+    if conversation_id is not None:
+        # Unknown and other users' ids look the same: never leak existence.
+        if repo.get_or_create_conversation(user_id, conversation_id) is None:
+            raise HTTPException(status_code=404, detail="conversation_not_found")
+        stored = repo.list_recent_turns(user_id, conversation_id, STORED_TURNS)
+    if stored:
+        user_turns, recent_turns, recent_acts = split_stored(stored)
+    elif DbSettings().app_env == "development":
+        user_turns, recent_turns, recent_acts = split_history(body.history)
+    else:
+        user_turns, recent_turns, recent_acts = [], [], []
     result = respond(
         body.message,
         gateway=gateway,
@@ -110,7 +176,9 @@ def chat(
         recent_acts=recent_acts,
         dismissed_insights=set(body.dismissed_insights),
     )
+    conversation_id = _store_turn(repo, user_id, conversation_id, body.message, result)
     return ChatResponse(
+        conversation_id=conversation_id,
         reply=result.reply,
         language=result.language,
         strategy=result.strategy,

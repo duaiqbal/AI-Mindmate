@@ -1,5 +1,6 @@
 """CORS: only configured frontend origins may call the API from a browser."""
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.config import CorsSettings
@@ -32,6 +33,7 @@ def test_unknown_origin_is_not_allowed():
     assert "access-control-allow-origin" not in r.headers
 
 
+@pytest.mark.usefixtures("consented_dev_user")  # /v1/chat needs a consented user
 def test_actual_chat_request_carries_cors_header():
     client = TestClient(create_app(CorsSettings(cors_allow_origins=ALLOWED)))
     r = client.post("/v1/chat", json={"message": "hi"}, headers={"Origin": ALLOWED})

@@ -18,9 +18,7 @@ import pgserver
 import psycopg
 
 BACKEND = Path(__file__).resolve().parents[1]
-MIGRATION = (
-    BACKEND.parent / "supabase" / "migrations" / "20250101000000_init_schema.sql"
-)
+MIGRATIONS = sorted((BACKEND.parent / "supabase" / "migrations").glob("*.sql"))
 
 USER_TABLES = [
     "profiles", "consents", "conversations", "messages", "analyses",
@@ -55,7 +53,8 @@ def main() -> int:
         with psycopg.connect(dsn, autocommit=True) as conn:
             cur = conn.cursor()
             cur.execute(AUTH_SHIM)
-            cur.execute(MIGRATION.read_text(encoding="utf-8"))
+            for migration in MIGRATIONS:  # name order = apply order
+                cur.execute(migration.read_text(encoding="utf-8"))
             # Supabase grants these to the authenticated role by default; on bare
             # Postgres we grant them so RLS (not a missing GRANT) governs access.
             cur.execute(

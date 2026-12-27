@@ -1,5 +1,6 @@
 """API contract for assistant turns and dialogue act (CI5)."""
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.api.chat import get_gateway, split_history
@@ -7,6 +8,9 @@ from app.api.schemas import HistoryTurn
 from app.chat.acts import VALID_ACTS
 from app.llm.gateway import GatewayConfig, LlmGateway
 from app.main import create_app
+
+# /v1/chat now needs a verified user with consent: act as the consented dev user.
+pytestmark = pytest.mark.usefixtures("consented_dev_user")
 
 
 def _client(prompts: list[str] | None = None) -> TestClient:

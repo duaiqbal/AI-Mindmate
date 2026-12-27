@@ -97,6 +97,20 @@ def test_crisis_resources_has_no_auth_users_fk() -> None:
     )
 
 
+PROVENANCE_MIGRATION = MIGRATION.parent / "20261227000000_analyses_provenance.sql"
+
+
+def test_provenance_migration_adds_nullable_columns_only() -> None:
+    sql = PROVENANCE_MIGRATION.read_text(encoding="utf-8")
+    assert sqlglot.parse(sql, read="postgres")
+    low = sql.lower()
+    assert "alter table public.analyses add column provenance jsonb;" in low
+    assert "alter table public.analyses add column dialogue_act text;" in low
+    assert "not null" not in low
+    # RLS stays as defined by the init migration: no policy changes here.
+    assert "policy" not in low and "row level security" not in low
+
+
 def test_no_invented_phone_numbers() -> None:
     """No helpline phone numbers are hard-coded in the migration."""
     sql = _sql()
