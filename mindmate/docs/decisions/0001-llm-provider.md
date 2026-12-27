@@ -2,6 +2,8 @@
 
 Status: accepted. Date: 2026-11-21.
 
+Superseded in part by 0003 (free providers, 2026-12-27): Cloudflare Workers AI is now the primary provider; OpenRouter free models remain as fallback; ERNIE was removed.
+
 ## Decision
 
 Replies are generated through OpenRouter (`https://openrouter.ai/api/v1`) with

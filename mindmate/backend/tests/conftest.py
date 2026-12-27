@@ -93,6 +93,8 @@ def _no_real_llm(monkeypatch):
     An empty env var overrides the .env file; LlmSettings treats it as unset.
     """
     monkeypatch.setenv("OPENROUTER_API_KEY", "")
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "")
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "")
 
 
 @pytest.fixture

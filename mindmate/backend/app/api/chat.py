@@ -24,7 +24,9 @@ from app.chat import respond
 from app.chat.opener import choose_opener
 from app.config import LlmSettings
 from app.emotion.classifier import EmotionClassifier, get_classifier
-from app.llm.gateway import GatewayConfig, LlmGateway
+from app.llm.chain import make_chain_provider
+from app.llm.cloudflare import make_cloudflare_provider
+from app.llm.gateway import GatewayConfig, LlmGateway, Provider
 from app.llm.openrouter import make_openrouter_provider
 from app.longitudinal.patterns import Turn
 
@@ -38,18 +40,42 @@ def get_gateway() -> LlmGateway | None:
     effect without restarting the server.
     """
     settings = LlmSettings()
+    entries: list[tuple[str, Provider, str]] = []
+    account, token = settings.cloudflare_account(), settings.cloudflare_token()
+    if account and token:
+        entries.append(
+            (
+                "cloudflare",
+                make_cloudflare_provider(
+                    account_id=account,
+                    api_token=token,
+                    timeout_seconds=settings.llm_timeout_seconds,
+                ),
+                settings.cloudflare_llm_model,
+            )
+        )
     key = settings.api_key()
-    if key is None:
+    if key is not None:
+        entries.append(
+            (
+                "openrouter",
+                make_openrouter_provider(
+                    api_key=key,
+                    base_url=settings.llm_base_url,
+                    timeout_seconds=settings.llm_timeout_seconds,
+                    fallback_models=settings.fallbacks(),
+                ),
+                settings.llm_model_name,
+            )
+        )
+    if not entries:
         return None
-    provider = make_openrouter_provider(
-        api_key=key,
-        base_url=settings.llm_base_url,
-        timeout_seconds=settings.llm_timeout_seconds,
-        fallback_models=settings.fallbacks(),
-    )
+    # The chain ignores the gateway's model name; it is only a label (the
+    # first provider's model). The answering provider is in last_model_used.
+    provider = make_chain_provider(entries)
     return LlmGateway(
         GatewayConfig(
-            model_name=settings.llm_model_name,
+            model_name=entries[0][2],
             timeout_seconds=settings.llm_timeout_seconds,
             max_retries=settings.llm_max_retries,
         ),

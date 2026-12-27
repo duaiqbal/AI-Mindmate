@@ -38,6 +38,17 @@ class ProviderError(RuntimeError):
     """The provider returned an error or an unusable response."""
 
 
+class RetryableProviderError(ProviderError):
+    """Temporary failure (busy, rate-limited, timeout): another provider may work.
+
+    ``status_code`` is the HTTP status when there was one (never any content).
+    """
+
+    def __init__(self, message: str, status_code: int | None = None):
+        super().__init__(message)
+        self.status_code = status_code
+
+
 def make_openrouter_provider(
     *,
     api_key: str,
@@ -86,7 +97,10 @@ def make_openrouter_provider(
                     raise ProviderError("OpenRouter returned an empty reply")
                 provider.last_model = candidate  # type: ignore[attr-defined]
                 return content.strip()
-        raise ProviderError("All models unavailable: " + "; ".join(errors))
+        # Retryable: every model was merely busy, so a later provider may work.
+        raise RetryableProviderError(
+            "All models unavailable: " + "; ".join(errors), status_code=429
+        )
 
     provider.last_model = None  # type: ignore[attr-defined]
     return provider

@@ -84,14 +84,30 @@ class LlmSettings(BaseSettings):
     openrouter_api_key: SecretStr | None = Field(default=None)
     llm_model_name: str = Field(default="google/gemma-4-31b-it:free")
     llm_timeout_seconds: float = Field(default=30.0, gt=0, le=120)
-    # Tried in order when the primary model is busy. The ERNIE model's license
-    # is UNVERIFIED (see docs/decisions/0001-llm-provider.md).
+    # Tried in order when the primary model is busy (ERNIE was delisted).
     llm_fallback_models: str = Field(
-        default="google/gemma-4-26b-a4b-it:free,baidu/ernie-5.5-flash-preview:free"
+        default="google/gemma-4-26b-a4b-it:free,z-ai/glm-5.3:free"
     )
     # Each retry re-runs the whole chain; keep it low to save the free quota.
     llm_max_retries: int = Field(default=1, ge=0, le=5)
     llm_base_url: str = Field(default="https://openrouter.ai/api/v1")
+
+    # Cloudflare Workers AI (primary when both id and token are set).
+    cloudflare_account_id: str | None = Field(default=None)
+    cloudflare_api_token: SecretStr | None = Field(default=None)
+    cloudflare_llm_model: str = Field(default="@cf/google/gemma-4-26b-a4b-it")
+
+    def cloudflare_account(self) -> str | None:
+        """The account id, or None when unset or blank."""
+        value = (self.cloudflare_account_id or "").strip()
+        return value or None
+
+    def cloudflare_token(self) -> str | None:
+        """The token as plain text, or None when unset or blank."""
+        if self.cloudflare_api_token is None:
+            return None
+        value = self.cloudflare_api_token.get_secret_value().strip()
+        return value or None
 
     def fallbacks(self) -> list[str]:
         """Fallback model ids, in order, without blanks or duplicates."""

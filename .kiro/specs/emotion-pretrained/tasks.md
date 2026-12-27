@@ -41,7 +41,7 @@ Replace the never-run training plan with verified pre-trained models. One task p
   - Verification: full backend suite, ruff, and one in-process English sample through `respond` with the LLM gateway set to None (no network) showing emotion, confidence and strategy.
   - Requirements: EP3
 
-- [ ] 4. Roman Urdu conversion notebook (owner runs it in Colab)
+- [x] 4. Roman Urdu conversion notebook (owner runs it in Colab)
   - Read `modeling_emotion.py` and `config.json` of `Inferencelab/roman-urdu-emotion-xlmr-v2` at revision `6edee71a6596b8e65de1eecca936c2b6da9675b1` and summarise what the custom head does before writing any code (no code execution from the repo on the laptop).
   - Create `mindmate/ml/notebooks/roman_urdu_onnx_export.ipynb` for Colab: pinned installs, load at the pinned revision with `trust_remote_code=True`, export logits-only ONNX (opset 17, dynamic batch and sequence), dynamic int8 quantization, parity check (argmax agreement and max logit difference on 200 validation rows), file size, and a zip with `model_int8.onnx`, `tokenizer.json`, `config.json`, `SHA256SUMS.txt`. Validate the notebook JSON with the standard library (no installs).
   - Verification: notebook structure check output; instructions for the owner.
