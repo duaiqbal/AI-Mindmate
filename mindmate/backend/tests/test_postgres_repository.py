@@ -52,7 +52,10 @@ def test_consents_and_export_shape(repo, users):
     repo.add_mood(a, 3, None)
     repo.add_memory(a, "m")
     data = repo.export_all(a)
-    assert set(data) == {"user_id", "moods", "memory", "consents"}
+    assert set(data) == {
+        "user_id", "exported_at", "profile", "consents", "conversations",
+        "messages", "analyses", "moods", "memory",
+    }
     assert data["user_id"] == a
     assert (len(data["moods"]), len(data["memory"]), len(data["consents"])) == (1, 1, 1)
     assert repo.list_consents(a) == data["consents"]

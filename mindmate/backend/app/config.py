@@ -89,6 +89,27 @@ class DbSettings(BaseSettings):
         return self.supabase_db_url.get_secret_value().strip() or None
 
 
+class AdminSettings(BaseSettings):
+    """Supabase Admin API settings. The service-role key is a server-only secret."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    app_env: str = Field(default="development")
+    supabase_url: str | None = Field(default=None)
+    supabase_service_role_key: SecretStr | None = Field(default=None)
+
+    def project_url(self) -> str | None:
+        value = (self.supabase_url or "").strip().rstrip("/")
+        return value or None
+
+    def service_role_key(self) -> str | None:
+        if self.supabase_service_role_key is None:
+            return None
+        return self.supabase_service_role_key.get_secret_value().strip() or None
+
+
 class RateLimitSettings(BaseSettings):
     """Per-user limit on /v1/chat (non-secret; per process)."""
 

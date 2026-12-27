@@ -52,7 +52,7 @@ Replace the in-memory, unauthenticated backend with verified Supabase login, RLS
   - Verification: full backend pytest and ruff.
   - Requirements: PB4
 
-- [ ] 5. Data rights through the database and Admin API
+- [x] 5. Data rights through the database and Admin API
   - `GET /v1/export` returns the caller's profile, consents, conversations, messages, analyses, mood logs and memory items from Postgres (JSON, ISO dates).
   - `DELETE /v1/account` calls the Supabase Admin API `DELETE <SUPABASE_URL>/auth/v1/admin/users/<user_id>` with the service-role key (server-only) so all rows cascade; in dev mode it deletes the in-memory data. Never log the key.
   - Tests: export contains only the caller's rows; delete calls the Admin API once with the right URL (mocked transport), then the user's rows are gone on pgserver (simulate the cascade by deleting from the shim's `auth.users`); failures return 502 without leaking details.

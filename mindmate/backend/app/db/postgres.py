@@ -23,7 +23,7 @@ import json
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 import psycopg
@@ -312,6 +312,36 @@ class PostgresRepository:
         uid = _valid_user_id(user_id)
         with self._session(uid) as cur:  # one transaction: a consistent snapshot
             cur.execute(
+                "select id::text as id, display_name, locale, created_at, updated_at "
+                "from profiles where id = %s",
+                (uid,),
+            )
+            profile = cur.fetchone()
+            cur.execute(
+                f"select {_CONSENT_COLS} from consents where user_id = %s "
+                "order by granted_at, id",
+                (uid,),
+            )
+            consents = cur.fetchall()
+            cur.execute(
+                "select id::text as id, title, created_at from conversations "
+                "where user_id = %s order by created_at, id",
+                (uid,),
+            )
+            conversations = cur.fetchall()
+            cur.execute(
+                f"select {_MESSAGE_COLS} from messages where user_id = %s "
+                "order by created_at, id",
+                (uid,),
+            )
+            messages = cur.fetchall()
+            cur.execute(
+                f"select {_ANALYSIS_COLS} from analyses where user_id = %s "
+                "order by created_at, id",
+                (uid,),
+            )
+            analyses = cur.fetchall()
+            cur.execute(
                 f"select {_MOOD_COLS} from mood_logs where user_id = %s "
                 "order by created_at, id",
                 (uid,),
@@ -323,13 +353,18 @@ class PostgresRepository:
                 (uid,),
             )
             memory = cur.fetchall()
-            cur.execute(
-                f"select {_CONSENT_COLS} from consents where user_id = %s "
-                "order by granted_at, id",
-                (uid,),
-            )
-            consents = cur.fetchall()
-        return {"user_id": uid, "moods": moods, "memory": memory, "consents": consents}
+            exported_at = datetime.now(UTC)
+        return {
+            "user_id": uid,
+            "exported_at": exported_at,
+            "profile": profile,
+            "consents": consents,
+            "conversations": conversations,
+            "messages": messages,
+            "analyses": analyses,
+            "moods": moods,
+            "memory": memory,
+        }
 
     def delete_all(self, user_id: str) -> int:
         uid = _valid_user_id(user_id)

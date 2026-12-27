@@ -245,19 +245,27 @@ class InMemoryRepository:
         """Return all of a user's data as a portable dict (data-rights)."""
         return {
             "user_id": user_id,
-            "moods": list(self._moods[user_id]),
-            "memory": list(self._memory[user_id]),
-            "consents": list(self._consents[user_id]),
+            "exported_at": _now(),
+            "profile": None,  # the in-memory repo has no profile rows
+            "consents": [dict(r) for r in self._consents[user_id]],
+            "conversations": [dict(r) for r in self._conversations[user_id]],
+            "messages": [dict(r) for r in self._messages[user_id]],
+            "analyses": [dict(r) for r in self._analyses[user_id]],
+            "moods": [dict(r) for r in self._moods[user_id]],
+            "memory": [dict(r) for r in self._memory[user_id]],
         }
 
     def delete_all(self, user_id: str) -> int:
         """Delete all of a user's data; return the number of rows removed."""
-        count = (
-            len(self._moods[user_id])
-            + len(self._memory[user_id])
-            + len(self._consents[user_id])
-        )
-        self._moods.pop(user_id, None)
-        self._memory.pop(user_id, None)
-        self._consents.pop(user_id, None)
+        count = 0
+        for store in (
+            self._analyses,
+            self._messages,
+            self._conversations,
+            self._consents,
+            self._moods,
+            self._memory,
+        ):
+            count += len(store.get(user_id, ()))
+            store.pop(user_id, None)
         return count
