@@ -17,6 +17,9 @@ dependencies = [
     "pydantic-settings==2.7.0",# env-driven settings (Pydantic v2 split this out)
     "pyyaml==6.0.2",           # load the auditable reasoning decision table
     "httpx==0.28.1",           # HTTP client for the LLM provider API (also TestClient transport)
+    "PyJWT[crypto]==2.15.1",   # verify Supabase access tokens (ES256/RS256 via JWKS)
+    "cryptography==51.0.1",    # pulled in by PyJWT[crypto]; pinned because every direct dep is pinned
+    "psycopg[binary]==3.3.8",  # Postgres driver for RLS-scoped queries (binary wheel, no libpq build)
 ]
 
 [project.optional-dependencies]
@@ -24,6 +27,7 @@ dev = [
     "pytest==9.0.3",           # test runner (PYSEC-2026-1845 fix)
     "ruff==0.8.4",             # linter
     "sqlglot==26.0.1",         # parse/validate SQL migrations without a live DB
+    "pgserver==0.1.4",         # ephemeral Postgres for the RLS tests (also runs in CI)
 ]
 # Emotion-model inference deps. See docs/decisions/0002-emotion-inference-deps.md
 # (no torch, no transformers, no CUDA).

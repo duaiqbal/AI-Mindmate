@@ -97,6 +97,14 @@ def _no_real_llm(monkeypatch):
     monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "")
 
 
+@pytest.fixture(autouse=True)
+def _isolated_auth_env(monkeypatch):
+    """Auth settings never come from the developer's real backend/.env."""
+    monkeypatch.setenv("SUPABASE_URL", "")
+    monkeypatch.setenv("APP_ENV", "development")
+    monkeypatch.setenv("AUTH_MODE", "jwt")
+
+
 @pytest.fixture
 def no_model_classifier(tmp_path):
     """A classifier whose export/models dirs do not exist: always ModelNotAvailable.

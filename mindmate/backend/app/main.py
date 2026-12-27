@@ -11,11 +11,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import chat, consent, data_rights, health, memory, mood
-from app.config import CorsSettings
+from app.api.deps import check_auth_settings
+from app.config import AuthSettings, CorsSettings
 
 
 def create_app(cors: CorsSettings | None = None) -> FastAPI:
     """Build and configure the FastAPI application."""
+    check_auth_settings(AuthSettings())  # fail closed on unsafe AUTH_MODE
     app = FastAPI(title="MindMate AI", version="0.0.0")
     app.add_middleware(
         CORSMiddleware,

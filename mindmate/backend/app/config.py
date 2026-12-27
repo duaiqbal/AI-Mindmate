@@ -8,6 +8,7 @@ Rules (see .kiro/steering/tech.md):
 """
 
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -49,6 +50,26 @@ def get_settings() -> Settings:
     environment variable is missing.
     """
     return Settings()
+
+
+class AuthSettings(BaseSettings):
+    """Auth settings. No secrets, so the app (and /health) starts without any."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    app_env: str = Field(default="development")
+    auth_mode: Literal["jwt", "dev-anonymous"] = Field(default="jwt")
+    supabase_url: str | None = Field(default=None)
+
+    def project_url(self) -> str | None:
+        """SUPABASE_URL without blanks or trailing slash, or None when unset."""
+        value = (self.supabase_url or "").strip().rstrip("/")
+        return value or None
+
+    def dev_anonymous_allowed(self) -> bool:
+        return self.auth_mode == "dev-anonymous" and self.app_env == "development"
 
 
 class CorsSettings(BaseSettings):
