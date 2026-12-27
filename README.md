@@ -1,43 +1,41 @@
-﻿# MindMate AI
+# MindMate AI
 
-A non-diagnostic, multilingual (English, Urdu script, Roman Urdu) well-being
-chat web app. Final Year Project, University of Haripur.
+A non-diagnostic, multilingual (English and Roman Urdu) well-being chat web app.
+Final Year Project, University of Haripur. Urdu script is out of scope.
 
 > MindMate is a wellness support tool. It never diagnoses, never labels a user
 > with a condition, and never gives medication or treatment advice. See
-> `.product.md` for the full product rules.
+> `.kiro/steering/product.md` for the full product rules.
 
 ## Repository layout
 
 ```
 mindmate/
-  backend/    FastAPI app, config, lexicons, tests
-  ml/         data, notebooks, eval, ONNX export
-  frontend/   Vite + React + TS app
-  supabase/   SQL migrations
-  docs/       decisions, eval reports, data manifest
+  backend/    FastAPI app, YAML config, lexicons, tests, tools
+  ml/         data, models (fetch scripts + manifests), eval, export (model files, gitignored), notebooks
+  frontend/   Vite + React + TypeScript app
+  supabase/   SQL migrations (schema + Row Level Security)
+  docs/       master plan, decisions, eval reports, data manifest, defense/
 ```
 
-See `.kiro/steering/structure.md` for the full tree.
+See `.kiro/steering/structure.md` for the full tree, and
+`mindmate/docs/defense/MindMate_AI_Master_Technical_Documentation.md` for the
+complete technical description and current status.
 
 ## Prerequisites
 
-- Python 3.11+
-- Node.js (LTS) and npm
-- Supabase CLI (for local DB + migrations)
+- Python 3.11 or newer (CI uses 3.11; development uses 3.12)
+- Node.js 22 and npm (the version used in CI)
 - Git
-
-Note: the exact Node version is UNVERIFIED and will be pinned in the frontend task.
+- Supabase CLI, only for the local database (the app does not connect to it yet)
 
 ## Setup
 
 ### 1. Environment variables
 
-```
-cp .env.example .env
-```
-
-Fill in real values. NEVER commit .env.
+Copy `.env.example` to `mindmate/backend/.env` and fill in real values.
+Never commit `.env`. Without `OPENROUTER_API_KEY` the chat answers with safe
+template replies.
 
 ### 2. Backend
 
@@ -46,28 +44,52 @@ cd mindmate/backend
 python -m venv .venv
 # Windows:      .venv\Scripts\activate
 # macOS/Linux:  source .venv/bin/activate
-pip install -e .
+pip install -e ".[dev,ml]"
 pytest
+uvicorn app.main:app --reload
 ```
 
-(pip installs from pyproject.toml, added in Task 2.)
+The `ml` extra installs the CPU-only emotion inference packages
+(`onnxruntime`, `tokenizers`). See `mindmate/docs/decisions/0002-emotion-inference-deps.md`.
 
-### 3. Frontend
+### 3. Emotion model files (not stored in git)
+
+```
+cd mindmate
+python ml/models/fetch_models.py
+python ml/models/check_model.py
+```
+
+This downloads the pinned English model (about 125 MB) into `mindmate/ml/export/en/`
+and checks it. Without these files the chat still runs, and every message is
+treated as low confidence ("clarify").
+
+### 4. Frontend
 
 ```
 cd mindmate/frontend
 npm install
-npm run build
+npm run dev      # http://localhost:5173
+npm run test
 ```
 
-The Vite dev-server and vitest scripts are defined in package.json (added in Task 5).
-
-### 4. Database (Supabase)
+### 5. Database (optional for now)
 
 ```
 cd mindmate
 supabase start
 supabase db reset
+```
+
+### If drive C: is full (Windows)
+
+npm, pip and Python write caches and temporary files to C: by default. To use
+another drive for the current terminal session:
+
+```
+$env:TEMP = "D:\mm-dev\tmp"; $env:TMP = "D:\mm-dev\tmp"
+$env:npm_config_cache = "D:\mm-dev\npm-cache"
+$env:PIP_CACHE_DIR = "D:\mm-dev\pip-cache"
 ```
 
 ## Safety and honesty rules (summary)
@@ -78,10 +100,9 @@ supabase db reset
   crisis path. Helplines come from the `crisis_resources` table and are never
   hard-coded or invented.
 - Unknowns (datasets, licenses, helplines, free-tier limits) are marked
-  UNVERIFIED in `docs/data_manifest.md`.
+  UNVERIFIED in `mindmate/docs/data_manifest.md`.
 
 ## Development workflow
 
 Spec-driven, one task at a time. See `.kiro/specs/` for phase specs and
-`.kiro/steering/` for product/tech/structure guidance.
-
+`.kiro/steering/` for product, tech and structure guidance.

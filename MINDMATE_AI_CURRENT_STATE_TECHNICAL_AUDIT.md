@@ -43,14 +43,13 @@ MVP status (evidence-based): the pipeline code path runs end to end only in its 
 
 ## 3. Repository and folder structure
 
-Git: 5 commits (`git log`), branch has uncommitted modifications to `backend/app/chat/orchestrator.py`, `backend/app/emotion/classifier.py`, `backend/tools/verify_migration_live.py`, and untracked `ml/notebooks/train_emotion.{ipynb,py}`, `ml/notebooks/_build_notebook.py`, `.kiro/specs/emotion-model/`, `bazaarlink/`, `.vscode/`.
+Git: 5 commits (`git log`), branch has uncommitted modifications to `backend/app/chat/orchestrator.py`, `backend/app/emotion/classifier.py`, `backend/tools/verify_migration_live.py`, and untracked `ml/notebooks/train_emotion.{ipynb,py}`, `ml/notebooks/_build_notebook.py`, `.kiro/specs/emotion-model/`, `.vscode/`.
 
 ```
 d:\MindMate FYP Project\
   README.md  .env.example  .gitignore  dsm5.pdf (ignored by .gitignore)  MindMate_AI_FYP_Proposal_Updated (1).pdf
   .github/workflows/ci.yml        ruff, pytest, pip-audit, eslint, vitest, build, npm audit, gitleaks
   .kiro/                          specs + steering (tooling, not product code)
-  bazaarlink/                     UNRELATED project (referral platform for Haripur market); untracked; not audited
   mindmate/
     backend/
       app/  api/ chat/ db/ emotion/ language/ llm/ longitudinal/ reasoning/ safety/ validator/  config.py main.py

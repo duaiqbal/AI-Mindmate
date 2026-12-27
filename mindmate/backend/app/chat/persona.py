@@ -1,7 +1,7 @@
-"""Warm, "best friend" persona + strategy/act-aware prompt builder.
+"""Warm, thoughtful conversation-partner persona + strategy/act-aware prompt builder.
 
-The persona makes replies feel human and caring, like a trusted friend who
-listens closely and talks about what the user actually said. The product
+The persona makes replies feel warm and attentive, like a thoughtful
+conversation partner who listens closely and talks about what the user actually said. The product
 hard-rules are baked into the system prompt so the model is constrained BEFORE
 generation (the output validator is the second line of defence).
 
@@ -17,7 +17,7 @@ from collections.abc import Sequence
 
 from app.chat.dialogue import DEFAULT_RULES_PATH, DialogueState, _load_yaml, is_question
 
-PERSONA_VERSION = "persona-0.2.0"
+PERSONA_VERSION = "persona-0.2.1"
 
 # Prefix the orchestrator puts on insight questions inside ``evidence``.
 PATTERN_PREFIX = "possible pattern, ask gently: "
@@ -26,8 +26,9 @@ _DEFAULT_MAX_TURNS = 10
 _DEFAULT_MAX_CHARS = 400
 
 # System instruction. Kept explicit and auditable.
-_SYSTEM = """You are MindMate, a warm, caring companion — like a trusted best
-friend who listens closely. You are NOT a clinician.
+_SYSTEM = """You are MindMate, a warm, thoughtful AI conversation partner who listens
+closely. You are not a person, a friend, or a clinician, and you never claim
+to be one.
 
 How you talk:
 - Be natural, gentle, and human. Short, caring sentences. Not robotic, not

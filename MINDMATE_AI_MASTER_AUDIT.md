@@ -1,6 +1,6 @@
 # MindMate AI - Master Technical Audit
 
-Scope: the existing repository at `d:\MindMate FYP Project\mindmate` (backend, frontend, ml, supabase, docs). `bazaarlink/` is an unrelated, untracked project and was not audited. This report supersedes the numbers in `MINDMATE_AI_CURRENT_STATE_TECHNICAL_AUDIT*.md` where they differ (test totals, `.env.example` drift); everything else in those files still holds.
+Scope: the existing repository at `d:\MindMate FYP Project\mindmate` (backend, frontend, ml, supabase, docs). This report supersedes the numbers in `MINDMATE_AI_CURRENT_STATE_TECHNICAL_AUDIT*.md` where they differ (test totals, `.env.example` drift); everything else in those files still holds.
 
 ## Method and what I actually ran
 - Read source, config, SQL, notebooks, docs and tests. No source file, config or dependency was changed. The only file created is this report.
@@ -31,7 +31,6 @@ d:\MindMate FYP Project\
   README.md  .env.example  .gitignore  .github/workflows/ci.yml
   dsm5.pdf (gitignored)  proposal PDF (gitignored)
   .kiro/specs/{phase-0-foundation, emotion-model}  .kiro/steering (tooling)
-  bazaarlink/            unrelated project, untracked
   mindmate/
     backend/  app/{api,chat,db,emotion,language,llm,longitudinal,reasoning,safety,validator}  config.py  main.py
               config/{reasoning_rules,thresholds,emotion_taxonomy,pattern_topics}.yaml
@@ -43,7 +42,7 @@ d:\MindMate FYP Project\
 ```
 Empty by design but required by the project: `lexicons/`, `ml/export/`, `ml/eval/`, `docs/eval_reports/`. Not present at all: any Dockerfile, deployment manifest, `infra/` for MindMate, thesis files.
 
-Git: 5 commits. Modified and uncommitted: `.env.example`, `.kiro/specs/phase-0-foundation/tasks.md`, `backend/app/chat/orchestrator.py`, `backend/app/emotion/classifier.py`, `backend/tools/verify_migration_live.py`. Untracked: `ml/notebooks/train_emotion.{py,ipynb}`, `_build_notebook.py`, `.kiro/specs/emotion-model/`, both earlier audit reports, `.vscode/`, `bazaarlink/`. Leftover: `ml/.venv` (empty virtualenv from an aborted agent run; unused).
+Git: 5 commits. Modified and uncommitted: `.env.example`, `.kiro/specs/phase-0-foundation/tasks.md`, `backend/app/chat/orchestrator.py`, `backend/app/emotion/classifier.py`, `backend/tools/verify_migration_live.py`. Untracked: `ml/notebooks/train_emotion.{py,ipynb}`, `_build_notebook.py`, `.kiro/specs/emotion-model/`, both earlier audit reports, `.vscode/`. Leftover: `ml/.venv` (empty virtualenv from an aborted agent run; unused).
 
 ---
 

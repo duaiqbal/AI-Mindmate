@@ -284,7 +284,7 @@ UNVERIFIED (and why)
 - Frontend test results and CI results (not executed / not available).
 - Package versions in `pyproject.toml` and `package.json` against registries (not checked; `fastapi 0.162.0`, `vite 8.3.6`, etc. are taken as written).
 - Contents of `backend/.env` and `frontend/.env.local` beyond variable names (deliberately not read).
-- `bazaarlink/` (unrelated project, untracked) and `.kiro/` were not audited as product code.
+- `.kiro/` was not audited as product code.
 - Supabase encryption-at-rest and retention behaviour.
 
 ---
@@ -322,4 +322,4 @@ UNVERIFIED (and why)
 | `.github/workflows/ci.yml` | inspected |
 | `README.md`, `.gitignore`, `.env.example` | inspected |
 | `dsm5.pdf`, `MindMate_AI_FYP_Proposal_Updated (1).pdf` | not opened (binary); the markdown proposal in `docs/proposal/` was used instead |
-| `bazaarlink/`, `.kiro/`, `.vscode/` | out of scope / not audited |
+| `.kiro/`, `.vscode/` | out of scope / not audited |
