@@ -3,12 +3,17 @@
 Loaded from config/pattern_policy.yaml. All values are placeholders until the
 owner and supervisor approve them. A missing or invalid file yields None and
 callers surface no insights.
+
+``unit`` and ``multiplicity`` are required: a file without them (a 0.1.0 file,
+for example) is invalid, so it gives no insights instead of silently counting
+days without a correction.
 """
 
 from __future__ import annotations
 
 import logging
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -16,6 +21,14 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 logger = logging.getLogger(__name__)
 
 _CONFIG_DIR = Path(__file__).resolve().parents[2] / "config"
+
+# What the recurrence posterior counts: Topic_Days against the user's other
+# days, or Topic_Messages against the user's other messages.
+Unit = Literal["day", "message"]
+# Threshold for both Pi values: pi_0 ("none") or 1 - (1 - pi_0) / m
+# ("bonferroni"), m = the history's (topic, emotion) pairs that pass the
+# spread gates.
+Multiplicity = Literal["none", "bonferroni"]
 
 
 class Priors(BaseModel):
@@ -30,6 +43,8 @@ class PatternPolicy(BaseModel):
 
     version: str = Field(min_length=1)
     pi_0: float = Field(gt=0, lt=1)
+    unit: Unit
+    multiplicity: Multiplicity
     min_topic_days: int = Field(ge=1)
     min_span_days: int = Field(ge=0)
     min_non_topic_days: int = Field(ge=0)

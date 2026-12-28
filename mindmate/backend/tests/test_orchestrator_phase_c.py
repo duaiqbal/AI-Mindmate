@@ -118,6 +118,11 @@ def test_grounded_pattern_reply_passes_in_one_call_and_is_traced():
     (pattern,) = trace.patterns
     assert pattern["key"] == "study:sadness" and pattern["surfaced"] is True
     assert pattern["pi_primary"] >= 0.9 and pattern["pi_jeffreys"] >= 0.9
+    # Requirement 4.19, shipped policy (message, bonferroni): four study days
+    # (three stored plus this message); only study passes the spread gates, so
+    # m = 3 and the threshold is 1 - (1 - 0.90) / 3.
+    assert (pattern["unit"], pattern["topic_days"], pattern["m"]) == ("message", 4, 3)
+    assert pattern["threshold"] == pytest.approx(1 - (1 - 0.90) / 3)
     assert trace.evidence_ids == ["e0", "e1", "e2", CURRENT_MESSAGE_ID]
     assert trace.concern is not None and trace.concern["ranking"]
     assert trace.trend is not None and trace.trend["label"] == "not_enough_evidence"

@@ -24,7 +24,12 @@ def _write(tmp_path: Path, doc: dict) -> Path:
 def test_shipped_file_loads_with_placeholder_values():
     p = load_policy()
     assert isinstance(p, PatternPolicy)
-    assert p.version == "pattern-policy-0.1.0"
+    # 0.2.0 (task 5.5): message-level counts and a Bonferroni-style correction.
+    # Every other value is the 0.1.0 value (checked against the recorded 0.1.0
+    # file in test_insights_unit_multiplicity.py).
+    assert p.version == "pattern-policy-0.2.0"
+    assert p.unit == "message"
+    assert p.multiplicity == "bonferroni"
     assert p.pi_0 == 0.90
     assert p.min_topic_days == 3
     assert p.min_span_days == 14
@@ -66,6 +71,12 @@ def test_invalid_yaml_returns_none(tmp_path):
         ("credible_level", 1),
         ("observation_max_chars", 0),
         ("version", ""),
+        ("unit", "days"),
+        ("unit", "Message"),
+        ("unit", None),
+        ("multiplicity", "holm"),
+        ("multiplicity", "Bonferroni"),
+        ("multiplicity", None),
     ],
 )
 def test_out_of_range_value_rejected(tmp_path, key, value):
@@ -80,10 +91,30 @@ def test_non_positive_prior_rejected(tmp_path):
     assert load_policy(_write(tmp_path, doc)) is None
 
 
-def test_missing_key_rejected(tmp_path):
+@pytest.mark.parametrize("key", ["pi_0", "unit", "multiplicity"])
+def test_missing_key_rejected(tmp_path, key):
     doc = _doc()
-    del doc["pi_0"]
+    del doc[key]
     assert load_policy(_write(tmp_path, doc)) is None
+
+
+def test_0_1_0_file_without_unit_and_multiplicity_rejected(tmp_path):
+    # Fails safe: an old file gives no insights instead of day counts without
+    # a correction.
+    doc = _doc()
+    del doc["unit"], doc["multiplicity"]
+    doc["version"] = "pattern-policy-0.1.0"
+    assert load_policy(_write(tmp_path, doc)) is None
+
+
+@pytest.mark.parametrize("unit", ["day", "message"])
+@pytest.mark.parametrize("multiplicity", ["none", "bonferroni"])
+def test_every_unit_and_multiplicity_accepted(tmp_path, unit, multiplicity):
+    doc = _doc()
+    doc.update(unit=unit, multiplicity=multiplicity)
+    p = load_policy(_write(tmp_path, doc))
+    assert p is not None
+    assert (p.unit, p.multiplicity) == (unit, multiplicity)
 
 
 def test_boundary_values_accepted(tmp_path):

@@ -1,12 +1,28 @@
 # Pattern policy for the Phase C reasoning engine.
 # PLACEHOLDER VALUES awaiting owner + supervisor approval (see docs/decisions).
 # Every number below is a placeholder, not a tuned or validated value.
-version: "pattern-policy-0.1.0"
-pi_0: 0.90                     # PLACEHOLDER: min P(theta_t > theta_i)
+#
+# 0.2.0 differs from 0.1.0 only in `version`, `unit` and `multiplicity`; the
+# owner approved both settings (decision 0006,
+# docs/decisions/0006-phase-c-reasoning-engine.md).
+# `unit: message` compares the emotion rate among the user's messages that
+# contain a topic with the rate among the user's other messages; `unit: day`
+# compares topic-days with the other days. `multiplicity: bonferroni` raises
+# the threshold to 1 - (1 - pi_0) / m, where m is the number of (topic,
+# emotion) pairs that pass the spread gates; `none` keeps pi_0.
+# `unit: day` with `multiplicity: none` is the 0.1.0 detector.
+# `bonferroni` is a Bonferroni-style approximation: it treats Pi, a posterior
+# probability of direction, like one minus a one-sided p-value, so no
+# family-wise error rate is guaranteed. Task 10.5 evaluates the settings on
+# synthetic data; real-user performance is unmeasured.
+version: "pattern-policy-0.2.0"
+pi_0: 0.90                     # PLACEHOLDER: min P(theta_t > theta_i) before the multiplicity correction
+unit: message                  # day | message; approach approved by the owner (decision 0006)
+multiplicity: bonferroni       # none | bonferroni; approach approved by the owner (decision 0006)
 min_topic_days: 3              # PLACEHOLDER
 min_span_days: 14              # PLACEHOLDER
 min_non_topic_days: 3          # PLACEHOLDER; design assumption, owner to confirm
-require_prior_robust: true     # Jeffreys Pi must also reach pi_0
+require_prior_robust: true     # Jeffreys Pi must also reach the corrected threshold
 priors:
   primary: 1.0                 # PLACEHOLDER
   jeffreys: 0.5                # PLACEHOLDER

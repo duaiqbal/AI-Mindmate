@@ -267,7 +267,8 @@ def _build_trace(
     if analysis is not None:
         patterns = [
             {
-                "key": c.key, "n": c.n, "k": c.k, "n_i": c.n_i, "k_i": c.k_i,
+                "key": c.key, "unit": c.unit, "n": c.n, "k": c.k, "n_i": c.n_i, "k_i": c.k_i,
+                "topic_days": c.topic_days, "m": c.m, "threshold": c.threshold,
                 "pi_primary": c.pi_primary, "pi_jeffreys": c.pi_jeffreys,
                 "surfaced": c.key in shown,
             }

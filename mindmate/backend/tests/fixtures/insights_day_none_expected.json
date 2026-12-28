@@ -1,0 +1,997 @@
+{
+  "description": "Output of the pattern-policy-0.1.0 recurrence detector (day-level counts, no multiplicity correction), captured before task 5.5 changed any code. Policy: the 0.1.0 file below with mc_samples replaced by 2000. Pi values are recorded only for candidates that pass the spread gates (the only ones select_insights reads).",
+  "source_commit": "b8c7794",
+  "topic_cues_version": "pattern-topics-0.1.0",
+  "thresholds": {
+    "clarify": 0.55
+  },
+  "mc_samples": 2000,
+  "pi_0_values": [0.9, 0.99],
+  "policy_0_1_0": {
+    "version": "pattern-policy-0.1.0",
+    "pi_0": 0.9,
+    "min_topic_days": 3,
+    "min_span_days": 14,
+    "min_non_topic_days": 3,
+    "require_prior_robust": true,
+    "priors": {
+      "primary": 1.0,
+      "jeffreys": 0.5
+    },
+    "mk_min_n": 7,
+    "mk_alpha": 0.05,
+    "mk_window_days": 30,
+    "min_concern_days": 3,
+    "credible_level": 0.95,
+    "mc_samples": 20000,
+    "seed": 20260101,
+    "observation_max_chars": 120
+  },
+  "cases": [
+    {
+      "name": "good",
+      "source": "hand",
+      "items": [
+        {"id": "e0", "message_id": "m0", "day": "2026-01-01", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e1", "message_id": "m1", "day": "2026-01-06", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e2", "message_id": "m2", "day": "2026-01-11", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e3", "message_id": "m3", "day": "2026-01-16", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e4", "message_id": "m4", "day": "2026-01-21", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e5", "message_id": "m5", "day": "2026-01-02", "language": "en", "topics": [], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e6", "message_id": "m6", "day": "2026-01-03", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e7", "message_id": "m7", "day": "2026-01-04", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e8", "message_id": "m8", "day": "2026-01-05", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e9", "message_id": "m9", "day": "2026-01-07", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e10", "message_id": "m10", "day": "2026-01-08", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null}
+      ],
+      "candidates": [
+        {"key": "family:sadness", "topic": "family", "emotion": "sadness", "n": 0, "k": 0, "n_i": 11, "k_i": 6, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "family:fear_anxiety", "topic": "family", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "family:anger", "topic": "family", "emotion": "anger", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:sadness", "topic": "friends", "emotion": "sadness", "n": 0, "k": 0, "n_i": 11, "k_i": 6, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:fear_anxiety", "topic": "friends", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:anger", "topic": "friends", "emotion": "anger", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:sadness", "topic": "money", "emotion": "sadness", "n": 0, "k": 0, "n_i": 11, "k_i": 6, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:fear_anxiety", "topic": "money", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:anger", "topic": "money", "emotion": "anger", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:sadness", "topic": "sleep", "emotion": "sadness", "n": 0, "k": 0, "n_i": 11, "k_i": 6, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:fear_anxiety", "topic": "sleep", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:sadness", "topic": "study", "emotion": "sadness", "n": 0, "k": 0, "n_i": 11, "k_i": 6, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:fear_anxiety", "topic": "study", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:anger", "topic": "study", "emotion": "anger", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "work:sadness", "topic": "work", "emotion": "sadness", "n": 5, "k": 5, "n_i": 6, "k_i": 1, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": ["e0", "e1", "e2", "e3", "e4"], "question": "I've noticed work came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.9955, "pi_jeffreys": 0.9995},
+        {"key": "work:fear_anxiety", "topic": "work", "emotion": "fear_anxiety", "n": 5, "k": 0, "n_i": 6, "k_i": 0, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.533, "pi_jeffreys": 0.5525},
+        {"key": "work:anger", "topic": "work", "emotion": "anger", "n": 5, "k": 0, "n_i": 6, "k_i": 0, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.533, "pi_jeffreys": 0.5525}
+      ],
+      "selections": [
+        {
+          "pi_0": 0.9,
+          "rejected_keys": [],
+          "insights": [
+            {"key": "work:sadness", "topic": "work", "emotion": "sadness", "pi_primary": 0.9955, "pi_jeffreys": 0.9995, "n": 5, "k": 5, "n_i": 6, "k_i": 1, "evidence_ids": ["e0", "e1", "e2", "e3", "e4"], "question": "I've noticed work came up more than once when you felt low. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": [],
+          "insights": [
+            {"key": "work:sadness", "topic": "work", "emotion": "sadness", "pi_primary": 0.9955, "pi_jeffreys": 0.9995, "n": 5, "k": 5, "n_i": 6, "k_i": 1, "evidence_ids": ["e0", "e1", "e2", "e3", "e4"], "question": "I've noticed work came up more than once when you felt low. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.9,
+          "rejected_keys": ["work:sadness"],
+          "insights": []
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": ["work:sadness"],
+          "insights": []
+        }
+      ]
+    },
+    {
+      "name": "good_roman_ur",
+      "source": "hand",
+      "items": [
+        {"id": "e0", "message_id": "m0", "day": "2026-01-01", "language": "roman_ur", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e1", "message_id": "m1", "day": "2026-01-06", "language": "roman_ur", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e2", "message_id": "m2", "day": "2026-01-11", "language": "roman_ur", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e3", "message_id": "m3", "day": "2026-01-16", "language": "roman_ur", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e4", "message_id": "m4", "day": "2026-01-21", "language": "roman_ur", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e5", "message_id": "m5", "day": "2026-01-02", "language": "roman_ur", "topics": [], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e6", "message_id": "m6", "day": "2026-01-03", "language": "roman_ur", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e7", "message_id": "m7", "day": "2026-01-04", "language": "roman_ur", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e8", "message_id": "m8", "day": "2026-01-05", "language": "roman_ur", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e9", "message_id": "m9", "day": "2026-01-07", "language": "roman_ur", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e10", "message_id": "m10", "day": "2026-01-08", "language": "roman_ur", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null}
+      ],
+      "candidates": [
+        {"key": "family:sadness", "topic": "family", "emotion": "sadness", "n": 0, "k": 0, "n_i": 11, "k_i": 6, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "family:fear_anxiety", "topic": "family", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "family:anger", "topic": "family", "emotion": "anger", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:sadness", "topic": "friends", "emotion": "sadness", "n": 0, "k": 0, "n_i": 11, "k_i": 6, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:fear_anxiety", "topic": "friends", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:anger", "topic": "friends", "emotion": "anger", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:sadness", "topic": "money", "emotion": "sadness", "n": 0, "k": 0, "n_i": 11, "k_i": 6, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:fear_anxiety", "topic": "money", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:anger", "topic": "money", "emotion": "anger", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:sadness", "topic": "sleep", "emotion": "sadness", "n": 0, "k": 0, "n_i": 11, "k_i": 6, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:fear_anxiety", "topic": "sleep", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:sadness", "topic": "study", "emotion": "sadness", "n": 0, "k": 0, "n_i": 11, "k_i": 6, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:fear_anxiety", "topic": "study", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:anger", "topic": "study", "emotion": "anger", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "work:sadness", "topic": "work", "emotion": "sadness", "n": 5, "k": 5, "n_i": 6, "k_i": 1, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": ["e0", "e1", "e2", "e3", "e4"], "question": "Maine notice kiya ke jab aap udaas the, to kaam ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.9955, "pi_jeffreys": 0.9995},
+        {"key": "work:fear_anxiety", "topic": "work", "emotion": "fear_anxiety", "n": 5, "k": 0, "n_i": 6, "k_i": 0, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.533, "pi_jeffreys": 0.5525},
+        {"key": "work:anger", "topic": "work", "emotion": "anger", "n": 5, "k": 0, "n_i": 6, "k_i": 0, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.533, "pi_jeffreys": 0.5525}
+      ],
+      "selections": [
+        {
+          "pi_0": 0.9,
+          "rejected_keys": [],
+          "insights": [
+            {"key": "work:sadness", "topic": "work", "emotion": "sadness", "pi_primary": 0.9955, "pi_jeffreys": 0.9995, "n": 5, "k": 5, "n_i": 6, "k_i": 1, "evidence_ids": ["e0", "e1", "e2", "e3", "e4"], "question": "Maine notice kiya ke jab aap udaas the, to kaam ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": [],
+          "insights": [
+            {"key": "work:sadness", "topic": "work", "emotion": "sadness", "pi_primary": 0.9955, "pi_jeffreys": 0.9995, "n": 5, "k": 5, "n_i": 6, "k_i": 1, "evidence_ids": ["e0", "e1", "e2", "e3", "e4"], "question": "Maine notice kiya ke jab aap udaas the, to kaam ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.9,
+          "rejected_keys": ["work:sadness"],
+          "insights": []
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": ["work:sadness"],
+          "insights": []
+        }
+      ]
+    },
+    {
+      "name": "two_topic_days",
+      "source": "hand",
+      "items": [
+        {"id": "e0", "message_id": "m0", "day": "2026-01-01", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e1", "message_id": "m1", "day": "2026-01-21", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e2", "message_id": "m2", "day": "2026-01-02", "language": "en", "topics": [], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e3", "message_id": "m3", "day": "2026-01-03", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e4", "message_id": "m4", "day": "2026-01-04", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e5", "message_id": "m5", "day": "2026-01-05", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e6", "message_id": "m6", "day": "2026-01-07", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e7", "message_id": "m7", "day": "2026-01-08", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null}
+      ],
+      "candidates": [
+        {"key": "family:sadness", "topic": "family", "emotion": "sadness", "n": 0, "k": 0, "n_i": 8, "k_i": 3, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "family:fear_anxiety", "topic": "family", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 8, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "family:anger", "topic": "family", "emotion": "anger", "n": 0, "k": 0, "n_i": 8, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:sadness", "topic": "friends", "emotion": "sadness", "n": 0, "k": 0, "n_i": 8, "k_i": 3, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:fear_anxiety", "topic": "friends", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 8, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:anger", "topic": "friends", "emotion": "anger", "n": 0, "k": 0, "n_i": 8, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:sadness", "topic": "money", "emotion": "sadness", "n": 0, "k": 0, "n_i": 8, "k_i": 3, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:fear_anxiety", "topic": "money", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 8, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:anger", "topic": "money", "emotion": "anger", "n": 0, "k": 0, "n_i": 8, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:sadness", "topic": "sleep", "emotion": "sadness", "n": 0, "k": 0, "n_i": 8, "k_i": 3, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:fear_anxiety", "topic": "sleep", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 8, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "n": 0, "k": 0, "n_i": 8, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:sadness", "topic": "study", "emotion": "sadness", "n": 0, "k": 0, "n_i": 8, "k_i": 3, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:fear_anxiety", "topic": "study", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 8, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:anger", "topic": "study", "emotion": "anger", "n": 0, "k": 0, "n_i": 8, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "work:sadness", "topic": "work", "emotion": "sadness", "n": 2, "k": 2, "n_i": 6, "k_i": 1, "span_days": 20, "non_pi_gates_pass": false, "evidence_ids": ["e0", "e1"], "question": "I've noticed work came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "work:fear_anxiety", "topic": "work", "emotion": "fear_anxiety", "n": 2, "k": 0, "n_i": 6, "k_i": 0, "span_days": 20, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "work:anger", "topic": "work", "emotion": "anger", "n": 2, "k": 0, "n_i": 6, "k_i": 0, "span_days": 20, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null}
+      ],
+      "selections": [
+        {"pi_0": 0.9, "rejected_keys": [], "insights": []},
+        {"pi_0": 0.99, "rejected_keys": [], "insights": []}
+      ]
+    },
+    {
+      "name": "span_12_days",
+      "source": "hand",
+      "items": [
+        {"id": "e0", "message_id": "m0", "day": "2026-01-01", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e1", "message_id": "m1", "day": "2026-01-04", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e2", "message_id": "m2", "day": "2026-01-07", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e3", "message_id": "m3", "day": "2026-01-10", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e4", "message_id": "m4", "day": "2026-01-13", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e5", "message_id": "m5", "day": "2026-01-02", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e6", "message_id": "m6", "day": "2026-01-03", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e7", "message_id": "m7", "day": "2026-01-05", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e8", "message_id": "m8", "day": "2026-01-06", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e9", "message_id": "m9", "day": "2026-01-08", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e10", "message_id": "m10", "day": "2026-01-09", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null}
+      ],
+      "candidates": [
+        {"key": "family:sadness", "topic": "family", "emotion": "sadness", "n": 0, "k": 0, "n_i": 11, "k_i": 5, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "family:fear_anxiety", "topic": "family", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "family:anger", "topic": "family", "emotion": "anger", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:sadness", "topic": "friends", "emotion": "sadness", "n": 0, "k": 0, "n_i": 11, "k_i": 5, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:fear_anxiety", "topic": "friends", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:anger", "topic": "friends", "emotion": "anger", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:sadness", "topic": "money", "emotion": "sadness", "n": 0, "k": 0, "n_i": 11, "k_i": 5, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:fear_anxiety", "topic": "money", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:anger", "topic": "money", "emotion": "anger", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:sadness", "topic": "sleep", "emotion": "sadness", "n": 0, "k": 0, "n_i": 11, "k_i": 5, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:fear_anxiety", "topic": "sleep", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:sadness", "topic": "study", "emotion": "sadness", "n": 0, "k": 0, "n_i": 11, "k_i": 5, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:fear_anxiety", "topic": "study", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:anger", "topic": "study", "emotion": "anger", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "work:sadness", "topic": "work", "emotion": "sadness", "n": 5, "k": 5, "n_i": 6, "k_i": 0, "span_days": 12, "non_pi_gates_pass": false, "evidence_ids": ["e0", "e1", "e2", "e3", "e4"], "question": "I've noticed work came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "work:fear_anxiety", "topic": "work", "emotion": "fear_anxiety", "n": 5, "k": 0, "n_i": 6, "k_i": 0, "span_days": 12, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "work:anger", "topic": "work", "emotion": "anger", "n": 5, "k": 0, "n_i": 6, "k_i": 0, "span_days": 12, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null}
+      ],
+      "selections": [
+        {"pi_0": 0.9, "rejected_keys": [], "insights": []},
+        {"pi_0": 0.99, "rejected_keys": [], "insights": []}
+      ]
+    },
+    {
+      "name": "few_non_topic_days",
+      "source": "hand",
+      "items": [
+        {"id": "e0", "message_id": "m0", "day": "2026-01-01", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e1", "message_id": "m1", "day": "2026-01-06", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e2", "message_id": "m2", "day": "2026-01-11", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e3", "message_id": "m3", "day": "2026-01-16", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e4", "message_id": "m4", "day": "2026-01-21", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e5", "message_id": "m5", "day": "2026-01-02", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e6", "message_id": "m6", "day": "2026-01-03", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null}
+      ],
+      "candidates": [
+        {"key": "family:sadness", "topic": "family", "emotion": "sadness", "n": 0, "k": 0, "n_i": 7, "k_i": 5, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "family:fear_anxiety", "topic": "family", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 7, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "family:anger", "topic": "family", "emotion": "anger", "n": 0, "k": 0, "n_i": 7, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:sadness", "topic": "friends", "emotion": "sadness", "n": 0, "k": 0, "n_i": 7, "k_i": 5, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:fear_anxiety", "topic": "friends", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 7, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:anger", "topic": "friends", "emotion": "anger", "n": 0, "k": 0, "n_i": 7, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:sadness", "topic": "money", "emotion": "sadness", "n": 0, "k": 0, "n_i": 7, "k_i": 5, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:fear_anxiety", "topic": "money", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 7, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:anger", "topic": "money", "emotion": "anger", "n": 0, "k": 0, "n_i": 7, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:sadness", "topic": "sleep", "emotion": "sadness", "n": 0, "k": 0, "n_i": 7, "k_i": 5, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:fear_anxiety", "topic": "sleep", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 7, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "n": 0, "k": 0, "n_i": 7, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:sadness", "topic": "study", "emotion": "sadness", "n": 0, "k": 0, "n_i": 7, "k_i": 5, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:fear_anxiety", "topic": "study", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 7, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:anger", "topic": "study", "emotion": "anger", "n": 0, "k": 0, "n_i": 7, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "work:sadness", "topic": "work", "emotion": "sadness", "n": 5, "k": 5, "n_i": 2, "k_i": 0, "span_days": 20, "non_pi_gates_pass": false, "evidence_ids": ["e0", "e1", "e2", "e3", "e4"], "question": "I've noticed work came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "work:fear_anxiety", "topic": "work", "emotion": "fear_anxiety", "n": 5, "k": 0, "n_i": 2, "k_i": 0, "span_days": 20, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "work:anger", "topic": "work", "emotion": "anger", "n": 5, "k": 0, "n_i": 2, "k_i": 0, "span_days": 20, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null}
+      ],
+      "selections": [
+        {"pi_0": 0.9, "rejected_keys": [], "insights": []},
+        {"pi_0": 0.99, "rejected_keys": [], "insights": []}
+      ]
+    },
+    {
+      "name": "pi_below",
+      "source": "hand",
+      "items": [
+        {"id": "e100", "message_id": "m100", "day": "2026-01-01", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e1", "message_id": "m1", "day": "2026-01-06", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e2", "message_id": "m2", "day": "2026-01-11", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e3", "message_id": "m3", "day": "2026-01-02", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e4", "message_id": "m4", "day": "2026-01-03", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e5", "message_id": "m5", "day": "2026-01-04", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e6", "message_id": "m6", "day": "2026-01-05", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e7", "message_id": "m7", "day": "2026-01-07", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e8", "message_id": "m8", "day": "2026-01-08", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e9", "message_id": "m9", "day": "2026-01-09", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e10", "message_id": "m10", "day": "2026-01-10", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e11", "message_id": "m11", "day": "2026-01-12", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e12", "message_id": "m12", "day": "2026-01-13", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e213", "message_id": "m213", "day": "2026-01-14", "language": "en", "topics": [], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e214", "message_id": "m214", "day": "2026-01-15", "language": "en", "topics": [], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e215", "message_id": "m215", "day": "2026-01-16", "language": "en", "topics": [], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e216", "message_id": "m216", "day": "2026-01-17", "language": "en", "topics": [], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e217", "message_id": "m217", "day": "2026-01-18", "language": "en", "topics": [], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null}
+      ],
+      "candidates": [
+        {"key": "family:sadness", "topic": "family", "emotion": "sadness", "n": 0, "k": 0, "n_i": 18, "k_i": 7, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "family:fear_anxiety", "topic": "family", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 18, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "family:anger", "topic": "family", "emotion": "anger", "n": 0, "k": 0, "n_i": 18, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:sadness", "topic": "friends", "emotion": "sadness", "n": 0, "k": 0, "n_i": 18, "k_i": 7, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:fear_anxiety", "topic": "friends", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 18, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:anger", "topic": "friends", "emotion": "anger", "n": 0, "k": 0, "n_i": 18, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:sadness", "topic": "money", "emotion": "sadness", "n": 0, "k": 0, "n_i": 18, "k_i": 7, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:fear_anxiety", "topic": "money", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 18, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:anger", "topic": "money", "emotion": "anger", "n": 0, "k": 0, "n_i": 18, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:sadness", "topic": "sleep", "emotion": "sadness", "n": 0, "k": 0, "n_i": 18, "k_i": 7, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:fear_anxiety", "topic": "sleep", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 18, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "n": 0, "k": 0, "n_i": 18, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:sadness", "topic": "study", "emotion": "sadness", "n": 0, "k": 0, "n_i": 18, "k_i": 7, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:fear_anxiety", "topic": "study", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 18, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:anger", "topic": "study", "emotion": "anger", "n": 0, "k": 0, "n_i": 18, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "work:sadness", "topic": "work", "emotion": "sadness", "n": 3, "k": 2, "n_i": 15, "k_i": 5, "span_days": 10, "non_pi_gates_pass": false, "evidence_ids": ["e1", "e2"], "question": "I've noticed work came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "work:fear_anxiety", "topic": "work", "emotion": "fear_anxiety", "n": 3, "k": 0, "n_i": 15, "k_i": 0, "span_days": 10, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "work:anger", "topic": "work", "emotion": "anger", "n": 3, "k": 0, "n_i": 15, "k_i": 0, "span_days": 10, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null}
+      ],
+      "selections": [
+        {"pi_0": 0.9, "rejected_keys": [], "insights": []},
+        {"pi_0": 0.99, "rejected_keys": [], "insights": []}
+      ]
+    },
+    {
+      "name": "low_confidence",
+      "source": "hand",
+      "items": [
+        {"id": "e0", "message_id": "m0", "day": "2026-01-01", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.4, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.38}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e1", "message_id": "m1", "day": "2026-01-06", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.4, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.38}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e2", "message_id": "m2", "day": "2026-01-11", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.4, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.38}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e3", "message_id": "m3", "day": "2026-01-16", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.4, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.38}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e4", "message_id": "m4", "day": "2026-01-21", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.4, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.38}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e51", "message_id": "m51", "day": "2026-01-02", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e52", "message_id": "m52", "day": "2026-01-03", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e53", "message_id": "m53", "day": "2026-01-04", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e54", "message_id": "m54", "day": "2026-01-05", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null}
+      ],
+      "candidates": [
+        {"key": "family:sadness", "topic": "family", "emotion": "sadness", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "family:fear_anxiety", "topic": "family", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "family:anger", "topic": "family", "emotion": "anger", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:sadness", "topic": "friends", "emotion": "sadness", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:fear_anxiety", "topic": "friends", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:anger", "topic": "friends", "emotion": "anger", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:sadness", "topic": "money", "emotion": "sadness", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:fear_anxiety", "topic": "money", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:anger", "topic": "money", "emotion": "anger", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:sadness", "topic": "sleep", "emotion": "sadness", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:fear_anxiety", "topic": "sleep", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:sadness", "topic": "study", "emotion": "sadness", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:fear_anxiety", "topic": "study", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:anger", "topic": "study", "emotion": "anger", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "work:sadness", "topic": "work", "emotion": "sadness", "n": 5, "k": 0, "n_i": 4, "k_i": 0, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.4595, "pi_jeffreys": 0.493},
+        {"key": "work:fear_anxiety", "topic": "work", "emotion": "fear_anxiety", "n": 5, "k": 0, "n_i": 4, "k_i": 0, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.4595, "pi_jeffreys": 0.493},
+        {"key": "work:anger", "topic": "work", "emotion": "anger", "n": 5, "k": 0, "n_i": 4, "k_i": 0, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.4595, "pi_jeffreys": 0.493}
+      ],
+      "selections": [
+        {"pi_0": 0.9, "rejected_keys": [], "insights": []},
+        {"pi_0": 0.99, "rejected_keys": [], "insights": []}
+      ]
+    },
+    {
+      "name": "joy_only",
+      "source": "hand",
+      "items": [
+        {"id": "e0", "message_id": "m0", "day": "2026-01-01", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.9, "sadness": 0.02, "fear_anxiety": 0.02, "anger": 0.02, "neutral": 0.04}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e1", "message_id": "m1", "day": "2026-01-06", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.9, "sadness": 0.02, "fear_anxiety": 0.02, "anger": 0.02, "neutral": 0.04}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e2", "message_id": "m2", "day": "2026-01-11", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.9, "sadness": 0.02, "fear_anxiety": 0.02, "anger": 0.02, "neutral": 0.04}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e3", "message_id": "m3", "day": "2026-01-16", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.9, "sadness": 0.02, "fear_anxiety": 0.02, "anger": 0.02, "neutral": 0.04}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e4", "message_id": "m4", "day": "2026-01-21", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.9, "sadness": 0.02, "fear_anxiety": 0.02, "anger": 0.02, "neutral": 0.04}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e51", "message_id": "m51", "day": "2026-01-02", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e52", "message_id": "m52", "day": "2026-01-03", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e53", "message_id": "m53", "day": "2026-01-04", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e54", "message_id": "m54", "day": "2026-01-05", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null}
+      ],
+      "candidates": [
+        {"key": "family:sadness", "topic": "family", "emotion": "sadness", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "family:fear_anxiety", "topic": "family", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "family:anger", "topic": "family", "emotion": "anger", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:sadness", "topic": "friends", "emotion": "sadness", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:fear_anxiety", "topic": "friends", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:anger", "topic": "friends", "emotion": "anger", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:sadness", "topic": "money", "emotion": "sadness", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:fear_anxiety", "topic": "money", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:anger", "topic": "money", "emotion": "anger", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:sadness", "topic": "sleep", "emotion": "sadness", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:fear_anxiety", "topic": "sleep", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:sadness", "topic": "study", "emotion": "sadness", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:fear_anxiety", "topic": "study", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:anger", "topic": "study", "emotion": "anger", "n": 0, "k": 0, "n_i": 9, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "work:sadness", "topic": "work", "emotion": "sadness", "n": 5, "k": 0, "n_i": 4, "k_i": 0, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.4595, "pi_jeffreys": 0.493},
+        {"key": "work:fear_anxiety", "topic": "work", "emotion": "fear_anxiety", "n": 5, "k": 0, "n_i": 4, "k_i": 0, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.4595, "pi_jeffreys": 0.493},
+        {"key": "work:anger", "topic": "work", "emotion": "anger", "n": 5, "k": 0, "n_i": 4, "k_i": 0, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.4595, "pi_jeffreys": 0.493}
+      ],
+      "selections": [
+        {"pi_0": 0.9, "rejected_keys": [], "insights": []},
+        {"pi_0": 0.99, "rejected_keys": [], "insights": []}
+      ]
+    },
+    {
+      "name": "three_topics_same_days",
+      "source": "hand",
+      "items": [
+        {"id": "e0", "message_id": "m0", "day": "2026-01-01", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e1", "message_id": "m1", "day": "2026-01-06", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e2", "message_id": "m2", "day": "2026-01-11", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e3", "message_id": "m3", "day": "2026-01-16", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e4", "message_id": "m4", "day": "2026-01-21", "language": "en", "topics": ["work"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e5", "message_id": "m5", "day": "2026-01-02", "language": "en", "topics": [], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e6", "message_id": "m6", "day": "2026-01-03", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e7", "message_id": "m7", "day": "2026-01-04", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e8", "message_id": "m8", "day": "2026-01-05", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e9", "message_id": "m9", "day": "2026-01-07", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e10", "message_id": "m10", "day": "2026-01-08", "language": "en", "topics": [], "emotion_probs": {"joy": 0.05, "sadness": 0.05, "fear_anxiety": 0.05, "anger": 0.05, "neutral": 0.8}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e300", "message_id": "m300", "day": "2026-01-01", "language": "en", "topics": ["study"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e400", "message_id": "m400", "day": "2026-01-01", "language": "en", "topics": ["money"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e301", "message_id": "m301", "day": "2026-01-06", "language": "en", "topics": ["study"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e401", "message_id": "m401", "day": "2026-01-06", "language": "en", "topics": ["money"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e302", "message_id": "m302", "day": "2026-01-11", "language": "en", "topics": ["study"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e402", "message_id": "m402", "day": "2026-01-11", "language": "en", "topics": ["money"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e303", "message_id": "m303", "day": "2026-01-16", "language": "en", "topics": ["study"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e403", "message_id": "m403", "day": "2026-01-16", "language": "en", "topics": ["money"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e304", "message_id": "m304", "day": "2026-01-21", "language": "en", "topics": ["study"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null},
+        {"id": "e404", "message_id": "m404", "day": "2026-01-21", "language": "en", "topics": ["money"], "emotion_probs": {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}, "topic_cues_version": "t", "model_version": null}
+      ],
+      "candidates": [
+        {"key": "family:sadness", "topic": "family", "emotion": "sadness", "n": 0, "k": 0, "n_i": 11, "k_i": 6, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "family:fear_anxiety", "topic": "family", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "family:anger", "topic": "family", "emotion": "anger", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:sadness", "topic": "friends", "emotion": "sadness", "n": 0, "k": 0, "n_i": 11, "k_i": 6, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:fear_anxiety", "topic": "friends", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "friends:anger", "topic": "friends", "emotion": "anger", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "money:sadness", "topic": "money", "emotion": "sadness", "n": 5, "k": 5, "n_i": 6, "k_i": 1, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": ["e303", "e403", "e304", "e4", "e404"], "question": "I've noticed money came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.9955, "pi_jeffreys": 0.9995},
+        {"key": "money:fear_anxiety", "topic": "money", "emotion": "fear_anxiety", "n": 5, "k": 0, "n_i": 6, "k_i": 0, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.533, "pi_jeffreys": 0.5525},
+        {"key": "money:anger", "topic": "money", "emotion": "anger", "n": 5, "k": 0, "n_i": 6, "k_i": 0, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.533, "pi_jeffreys": 0.5525},
+        {"key": "sleep:sadness", "topic": "sleep", "emotion": "sadness", "n": 0, "k": 0, "n_i": 11, "k_i": 6, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:fear_anxiety", "topic": "sleep", "emotion": "fear_anxiety", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "n": 0, "k": 0, "n_i": 11, "k_i": 0, "span_days": 0, "non_pi_gates_pass": false, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": null, "pi_jeffreys": null},
+        {"key": "study:sadness", "topic": "study", "emotion": "sadness", "n": 5, "k": 5, "n_i": 6, "k_i": 1, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": ["e303", "e403", "e304", "e4", "e404"], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.9955, "pi_jeffreys": 0.9995},
+        {"key": "study:fear_anxiety", "topic": "study", "emotion": "fear_anxiety", "n": 5, "k": 0, "n_i": 6, "k_i": 0, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.533, "pi_jeffreys": 0.5525},
+        {"key": "study:anger", "topic": "study", "emotion": "anger", "n": 5, "k": 0, "n_i": 6, "k_i": 0, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.533, "pi_jeffreys": 0.5525},
+        {"key": "work:sadness", "topic": "work", "emotion": "sadness", "n": 5, "k": 5, "n_i": 6, "k_i": 1, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": ["e303", "e403", "e304", "e4", "e404"], "question": "I've noticed work came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.9955, "pi_jeffreys": 0.9995},
+        {"key": "work:fear_anxiety", "topic": "work", "emotion": "fear_anxiety", "n": 5, "k": 0, "n_i": 6, "k_i": 0, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.533, "pi_jeffreys": 0.5525},
+        {"key": "work:anger", "topic": "work", "emotion": "anger", "n": 5, "k": 0, "n_i": 6, "k_i": 0, "span_days": 20, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.533, "pi_jeffreys": 0.5525}
+      ],
+      "selections": [
+        {
+          "pi_0": 0.9,
+          "rejected_keys": [],
+          "insights": [
+            {"key": "money:sadness", "topic": "money", "emotion": "sadness", "pi_primary": 0.9955, "pi_jeffreys": 0.9995, "n": 5, "k": 5, "n_i": 6, "k_i": 1, "evidence_ids": ["e303", "e403", "e304", "e4", "e404"], "question": "I've noticed money came up more than once when you felt low. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"},
+            {"key": "study:sadness", "topic": "study", "emotion": "sadness", "pi_primary": 0.9955, "pi_jeffreys": 0.9995, "n": 5, "k": 5, "n_i": 6, "k_i": 1, "evidence_ids": ["e303", "e403", "e304", "e4", "e404"], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": [],
+          "insights": [
+            {"key": "money:sadness", "topic": "money", "emotion": "sadness", "pi_primary": 0.9955, "pi_jeffreys": 0.9995, "n": 5, "k": 5, "n_i": 6, "k_i": 1, "evidence_ids": ["e303", "e403", "e304", "e4", "e404"], "question": "I've noticed money came up more than once when you felt low. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"},
+            {"key": "study:sadness", "topic": "study", "emotion": "sadness", "pi_primary": 0.9955, "pi_jeffreys": 0.9995, "n": 5, "k": 5, "n_i": 6, "k_i": 1, "evidence_ids": ["e303", "e403", "e304", "e4", "e404"], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.9,
+          "rejected_keys": ["money:sadness"],
+          "insights": [
+            {"key": "study:sadness", "topic": "study", "emotion": "sadness", "pi_primary": 0.9955, "pi_jeffreys": 0.9995, "n": 5, "k": 5, "n_i": 6, "k_i": 1, "evidence_ids": ["e303", "e403", "e304", "e4", "e404"], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"},
+            {"key": "work:sadness", "topic": "work", "emotion": "sadness", "pi_primary": 0.9955, "pi_jeffreys": 0.9995, "n": 5, "k": 5, "n_i": 6, "k_i": 1, "evidence_ids": ["e303", "e403", "e304", "e4", "e404"], "question": "I've noticed work came up more than once when you felt low. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": ["money:sadness"],
+          "insights": [
+            {"key": "study:sadness", "topic": "study", "emotion": "sadness", "pi_primary": 0.9955, "pi_jeffreys": 0.9995, "n": 5, "k": 5, "n_i": 6, "k_i": 1, "evidence_ids": ["e303", "e403", "e304", "e4", "e404"], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"},
+            {"key": "work:sadness", "topic": "work", "emotion": "sadness", "pi_primary": 0.9955, "pi_jeffreys": 0.9995, "n": 5, "k": 5, "n_i": 6, "k_i": 1, "evidence_ids": ["e303", "e403", "e304", "e4", "e404"], "question": "I've noticed work came up more than once when you felt low. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "synthetic-en-inj-0",
+      "source": "synthetic",
+      "generator": {
+        "seed": 7,
+        "language": "en",
+        "n_injected": 2,
+        "n_controls": 2,
+        "position": 0,
+        "user_id": "synthetic-en-inj-0",
+        "injected_pairs": [["friends", "anger"]],
+        "n_items": 128,
+        "items_sha256": "b697fb5fa4f6673bd1b7ab44533c59bb5642bb1564fabaf0dc37cb69bc48c17a"
+      },
+      "candidates": [
+        {"key": "family:sadness", "topic": "family", "emotion": "sadness", "n": 35, "k": 6, "n_i": 29, "k_i": 6, "span_days": 84, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-0-d32-m2", "synthetic-en-inj-0-d40-m0", "synthetic-en-inj-0-d40-m1", "synthetic-en-inj-0-d43-m0", "synthetic-en-inj-0-d43-m1"], "question": "I've noticed family came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.351, "pi_jeffreys": 0.3405},
+        {"key": "family:fear_anxiety", "topic": "family", "emotion": "fear_anxiety", "n": 35, "k": 2, "n_i": 29, "k_i": 1, "span_days": 84, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-0-d36-m0", "synthetic-en-inj-0-d36-m1", "synthetic-en-inj-0-d76-m0", "synthetic-en-inj-0-d76-m1", "synthetic-en-inj-0-d76-m2"], "question": "I've noticed family came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.638, "pi_jeffreys": 0.666},
+        {"key": "family:anger", "topic": "family", "emotion": "anger", "n": 35, "k": 14, "n_i": 29, "k_i": 13, "span_days": 84, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-0-d79-m1", "synthetic-en-inj-0-d79-m2", "synthetic-en-inj-0-d82-m0", "synthetic-en-inj-0-d82-m1", "synthetic-en-inj-0-d82-m2"], "question": "I've noticed family came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.347, "pi_jeffreys": 0.351},
+        {"key": "friends:sadness", "topic": "friends", "emotion": "sadness", "n": 28, "k": 3, "n_i": 36, "k_i": 9, "span_days": 83, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-0-d57-m0", "synthetic-en-inj-0-d57-m1", "synthetic-en-inj-0-d57-m2", "synthetic-en-inj-0-d63-m0", "synthetic-en-inj-0-d63-m1"], "question": "I've noticed friends came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.0955, "pi_jeffreys": 0.082},
+        {"key": "friends:fear_anxiety", "topic": "friends", "emotion": "fear_anxiety", "n": 28, "k": 2, "n_i": 36, "k_i": 1, "span_days": 83, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-0-d8-m1", "synthetic-en-inj-0-d8-m2", "synthetic-en-inj-0-d76-m0", "synthetic-en-inj-0-d76-m1", "synthetic-en-inj-0-d76-m2"], "question": "I've noticed friends came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.784, "pi_jeffreys": 0.8025},
+        {"key": "friends:anger", "topic": "friends", "emotion": "anger", "n": 28, "k": 23, "n_i": 36, "k_i": 4, "span_days": 83, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-0-d82-m2", "synthetic-en-inj-0-d85-m0", "synthetic-en-inj-0-d85-m1", "synthetic-en-inj-0-d86-m0", "synthetic-en-inj-0-d86-m1"], "question": "I've noticed friends came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 1.0, "pi_jeffreys": 1.0},
+        {"key": "money:sadness", "topic": "money", "emotion": "sadness", "n": 25, "k": 4, "n_i": 39, "k_i": 8, "span_days": 82, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-0-d40-m0", "synthetic-en-inj-0-d40-m1", "synthetic-en-inj-0-d57-m0", "synthetic-en-inj-0-d57-m1", "synthetic-en-inj-0-d57-m2"], "question": "I've noticed money came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.37, "pi_jeffreys": 0.3285},
+        {"key": "money:fear_anxiety", "topic": "money", "emotion": "fear_anxiety", "n": 25, "k": 1, "n_i": 39, "k_i": 2, "span_days": 82, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-0-d76-m0", "synthetic-en-inj-0-d76-m1", "synthetic-en-inj-0-d76-m2"], "question": "I've noticed money came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.473, "pi_jeffreys": 0.427},
+        {"key": "money:anger", "topic": "money", "emotion": "anger", "n": 25, "k": 9, "n_i": 39, "k_i": 18, "span_days": 82, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-0-d82-m0", "synthetic-en-inj-0-d82-m1", "synthetic-en-inj-0-d82-m2", "synthetic-en-inj-0-d86-m0", "synthetic-en-inj-0-d86-m1"], "question": "I've noticed money came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.237, "pi_jeffreys": 0.2255},
+        {"key": "sleep:sadness", "topic": "sleep", "emotion": "sadness", "n": 25, "k": 5, "n_i": 39, "k_i": 7, "span_days": 83, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-0-d57-m0", "synthetic-en-inj-0-d57-m1", "synthetic-en-inj-0-d57-m2", "synthetic-en-inj-0-d63-m0", "synthetic-en-inj-0-d63-m1"], "question": "I've noticed sleep came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.624, "pi_jeffreys": 0.6005},
+        {"key": "sleep:fear_anxiety", "topic": "sleep", "emotion": "fear_anxiety", "n": 25, "k": 1, "n_i": 39, "k_i": 2, "span_days": 83, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-0-d8-m0", "synthetic-en-inj-0-d8-m1", "synthetic-en-inj-0-d8-m2"], "question": "I've noticed sleep came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.473, "pi_jeffreys": 0.427},
+        {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "n": 25, "k": 16, "n_i": 39, "k_i": 11, "span_days": 83, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-0-d79-m2", "synthetic-en-inj-0-d85-m0", "synthetic-en-inj-0-d85-m1", "synthetic-en-inj-0-d86-m0", "synthetic-en-inj-0-d86-m1"], "question": "I've noticed sleep came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.9975, "pi_jeffreys": 0.9975},
+        {"key": "study:sadness", "topic": "study", "emotion": "sadness", "n": 33, "k": 7, "n_i": 31, "k_i": 5, "span_days": 86, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-0-d57-m0", "synthetic-en-inj-0-d57-m1", "synthetic-en-inj-0-d57-m2", "synthetic-en-inj-0-d63-m0", "synthetic-en-inj-0-d63-m1"], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.689, "pi_jeffreys": 0.6935},
+        {"key": "study:fear_anxiety", "topic": "study", "emotion": "fear_anxiety", "n": 33, "k": 3, "n_i": 31, "k_i": 0, "span_days": 86, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-0-d36-m0", "synthetic-en-inj-0-d36-m1", "synthetic-en-inj-0-d76-m0", "synthetic-en-inj-0-d76-m1", "synthetic-en-inj-0-d76-m2"], "question": "I've noticed studies came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.9255, "pi_jeffreys": 0.9605},
+        {"key": "study:anger", "topic": "study", "emotion": "anger", "n": 33, "k": 14, "n_i": 31, "k_i": 13, "span_days": 86, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-0-d76-m0", "synthetic-en-inj-0-d76-m1", "synthetic-en-inj-0-d76-m2", "synthetic-en-inj-0-d86-m0", "synthetic-en-inj-0-d86-m1"], "question": "I've noticed studies came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.522, "pi_jeffreys": 0.524},
+        {"key": "work:sadness", "topic": "work", "emotion": "sadness", "n": 27, "k": 5, "n_i": 37, "k_i": 7, "span_days": 81, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-0-d57-m1", "synthetic-en-inj-0-d57-m2", "synthetic-en-inj-0-d63-m0", "synthetic-en-inj-0-d63-m1", "synthetic-en-inj-0-d78-m0"], "question": "I've noticed work came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.5135, "pi_jeffreys": 0.49},
+        {"key": "work:fear_anxiety", "topic": "work", "emotion": "fear_anxiety", "n": 27, "k": 3, "n_i": 37, "k_i": 0, "span_days": 81, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-0-d36-m0", "synthetic-en-inj-0-d36-m1", "synthetic-en-inj-0-d76-m0", "synthetic-en-inj-0-d76-m1", "synthetic-en-inj-0-d76-m2"], "question": "I've noticed work came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.9655, "pi_jeffreys": 0.987},
+        {"key": "work:anger", "topic": "work", "emotion": "anger", "n": 27, "k": 14, "n_i": 37, "k_i": 13, "span_days": 81, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-0-d82-m0", "synthetic-en-inj-0-d82-m1", "synthetic-en-inj-0-d82-m2", "synthetic-en-inj-0-d85-m0", "synthetic-en-inj-0-d85-m1"], "question": "I've noticed work came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.9055, "pi_jeffreys": 0.9055}
+      ],
+      "selections": [
+        {
+          "pi_0": 0.9,
+          "rejected_keys": [],
+          "insights": [
+            {"key": "friends:anger", "topic": "friends", "emotion": "anger", "pi_primary": 1.0, "pi_jeffreys": 1.0, "n": 28, "k": 23, "n_i": 36, "k_i": 4, "evidence_ids": ["synthetic-en-inj-0-d82-m2", "synthetic-en-inj-0-d85-m0", "synthetic-en-inj-0-d85-m1", "synthetic-en-inj-0-d86-m0", "synthetic-en-inj-0-d86-m1"], "question": "I've noticed friends came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"},
+            {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "pi_primary": 0.9975, "pi_jeffreys": 0.9975, "n": 25, "k": 16, "n_i": 39, "k_i": 11, "evidence_ids": ["synthetic-en-inj-0-d79-m2", "synthetic-en-inj-0-d85-m0", "synthetic-en-inj-0-d85-m1", "synthetic-en-inj-0-d86-m0", "synthetic-en-inj-0-d86-m1"], "question": "I've noticed sleep came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": [],
+          "insights": [
+            {"key": "friends:anger", "topic": "friends", "emotion": "anger", "pi_primary": 1.0, "pi_jeffreys": 1.0, "n": 28, "k": 23, "n_i": 36, "k_i": 4, "evidence_ids": ["synthetic-en-inj-0-d82-m2", "synthetic-en-inj-0-d85-m0", "synthetic-en-inj-0-d85-m1", "synthetic-en-inj-0-d86-m0", "synthetic-en-inj-0-d86-m1"], "question": "I've noticed friends came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"},
+            {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "pi_primary": 0.9975, "pi_jeffreys": 0.9975, "n": 25, "k": 16, "n_i": 39, "k_i": 11, "evidence_ids": ["synthetic-en-inj-0-d79-m2", "synthetic-en-inj-0-d85-m0", "synthetic-en-inj-0-d85-m1", "synthetic-en-inj-0-d86-m0", "synthetic-en-inj-0-d86-m1"], "question": "I've noticed sleep came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.9,
+          "rejected_keys": ["friends:anger"],
+          "insights": [
+            {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "pi_primary": 0.9975, "pi_jeffreys": 0.9975, "n": 25, "k": 16, "n_i": 39, "k_i": 11, "evidence_ids": ["synthetic-en-inj-0-d79-m2", "synthetic-en-inj-0-d85-m0", "synthetic-en-inj-0-d85-m1", "synthetic-en-inj-0-d86-m0", "synthetic-en-inj-0-d86-m1"], "question": "I've noticed sleep came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"},
+            {"key": "work:fear_anxiety", "topic": "work", "emotion": "fear_anxiety", "pi_primary": 0.9655, "pi_jeffreys": 0.987, "n": 27, "k": 3, "n_i": 37, "k_i": 0, "evidence_ids": ["synthetic-en-inj-0-d36-m0", "synthetic-en-inj-0-d36-m1", "synthetic-en-inj-0-d76-m0", "synthetic-en-inj-0-d76-m1", "synthetic-en-inj-0-d76-m2"], "question": "I've noticed work came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": ["friends:anger"],
+          "insights": [
+            {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "pi_primary": 0.9975, "pi_jeffreys": 0.9975, "n": 25, "k": 16, "n_i": 39, "k_i": 11, "evidence_ids": ["synthetic-en-inj-0-d79-m2", "synthetic-en-inj-0-d85-m0", "synthetic-en-inj-0-d85-m1", "synthetic-en-inj-0-d86-m0", "synthetic-en-inj-0-d86-m1"], "question": "I've noticed sleep came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "synthetic-en-inj-1",
+      "source": "synthetic",
+      "generator": {
+        "seed": 7,
+        "language": "en",
+        "n_injected": 2,
+        "n_controls": 2,
+        "position": 1,
+        "user_id": "synthetic-en-inj-1",
+        "injected_pairs": [["sleep", "sadness"]],
+        "n_items": 89,
+        "items_sha256": "fadb11f48850635b5dc7416361a73c918ec3ce2c5468a24eba9f215e7e244c14"
+      },
+      "candidates": [
+        {"key": "family:sadness", "topic": "family", "emotion": "sadness", "n": 20, "k": 10, "n_i": 29, "k_i": 12, "span_days": 70, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-1-d57-m0", "synthetic-en-inj-1-d57-m1", "synthetic-en-inj-1-d57-m2", "synthetic-en-inj-1-d71-m0", "synthetic-en-inj-1-d71-m1"], "question": "I've noticed family came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.7065, "pi_jeffreys": 0.713},
+        {"key": "family:fear_anxiety", "topic": "family", "emotion": "fear_anxiety", "n": 20, "k": 2, "n_i": 29, "k_i": 3, "span_days": 70, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-1-d1-m0", "synthetic-en-inj-1-d1-m1", "synthetic-en-inj-1-d1-m2", "synthetic-en-inj-1-d9-m0", "synthetic-en-inj-1-d9-m1"], "question": "I've noticed family came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.529, "pi_jeffreys": 0.502},
+        {"key": "family:anger", "topic": "family", "emotion": "anger", "n": 20, "k": 0, "n_i": 29, "k_i": 1, "span_days": 70, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.336, "pi_jeffreys": 0.2465},
+        {"key": "friends:sadness", "topic": "friends", "emotion": "sadness", "n": 18, "k": 6, "n_i": 31, "k_i": 16, "span_days": 61, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-1-d57-m1", "synthetic-en-inj-1-d57-m2", "synthetic-en-inj-1-d60-m0", "synthetic-en-inj-1-d60-m1", "synthetic-en-inj-1-d60-m2"], "question": "I've noticed friends came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.115, "pi_jeffreys": 0.1155},
+        {"key": "friends:fear_anxiety", "topic": "friends", "emotion": "fear_anxiety", "n": 18, "k": 0, "n_i": 31, "k_i": 5, "span_days": 61, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.0505, "pi_jeffreys": 0.023},
+        {"key": "friends:anger", "topic": "friends", "emotion": "anger", "n": 18, "k": 0, "n_i": 31, "k_i": 1, "span_days": 61, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed friends came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.3795, "pi_jeffreys": 0.274},
+        {"key": "money:sadness", "topic": "money", "emotion": "sadness", "n": 17, "k": 9, "n_i": 32, "k_i": 13, "span_days": 65, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-1-d57-m0", "synthetic-en-inj-1-d57-m1", "synthetic-en-inj-1-d57-m2", "synthetic-en-inj-1-d71-m0", "synthetic-en-inj-1-d71-m1"], "question": "I've noticed money came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.785, "pi_jeffreys": 0.8015},
+        {"key": "money:fear_anxiety", "topic": "money", "emotion": "fear_anxiety", "n": 17, "k": 4, "n_i": 32, "k_i": 1, "span_days": 65, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-1-d39-m0", "synthetic-en-inj-1-d39-m1", "synthetic-en-inj-1-d46-m0", "synthetic-en-inj-1-d46-m1", "synthetic-en-inj-1-d46-m2"], "question": "I've noticed money came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.9825, "pi_jeffreys": 0.986},
+        {"key": "money:anger", "topic": "money", "emotion": "anger", "n": 17, "k": 0, "n_i": 32, "k_i": 1, "span_days": 65, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.407, "pi_jeffreys": 0.2935},
+        {"key": "sleep:sadness", "topic": "sleep", "emotion": "sadness", "n": 19, "k": 16, "n_i": 30, "k_i": 6, "span_days": 69, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-1-d59-m0", "synthetic-en-inj-1-d59-m1", "synthetic-en-inj-1-d59-m2", "synthetic-en-inj-1-d71-m0", "synthetic-en-inj-1-d71-m1"], "question": "I've noticed sleep came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 1.0, "pi_jeffreys": 1.0},
+        {"key": "sleep:fear_anxiety", "topic": "sleep", "emotion": "fear_anxiety", "n": 19, "k": 2, "n_i": 30, "k_i": 3, "span_days": 69, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-1-d39-m0", "synthetic-en-inj-1-d39-m1", "synthetic-en-inj-1-d46-m0", "synthetic-en-inj-1-d46-m1", "synthetic-en-inj-1-d46-m2"], "question": "I've noticed sleep came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.5765, "pi_jeffreys": 0.5405},
+        {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "n": 19, "k": 0, "n_i": 30, "k_i": 1, "span_days": 69, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed sleep came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.354, "pi_jeffreys": 0.26},
+        {"key": "study:sadness", "topic": "study", "emotion": "sadness", "n": 26, "k": 17, "n_i": 23, "k_i": 5, "span_days": 70, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-1-d60-m1", "synthetic-en-inj-1-d60-m2", "synthetic-en-inj-1-d65-m0", "synthetic-en-inj-1-d71-m0", "synthetic-en-inj-1-d71-m1"], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.999, "pi_jeffreys": 0.999},
+        {"key": "study:fear_anxiety", "topic": "study", "emotion": "fear_anxiety", "n": 26, "k": 3, "n_i": 23, "k_i": 2, "span_days": 70, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-1-d9-m0", "synthetic-en-inj-1-d9-m1", "synthetic-en-inj-1-d46-m0", "synthetic-en-inj-1-d46-m1", "synthetic-en-inj-1-d46-m2"], "question": "I've noticed studies came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.6205, "pi_jeffreys": 0.6235},
+        {"key": "study:anger", "topic": "study", "emotion": "anger", "n": 26, "k": 1, "n_i": 23, "k_i": 0, "span_days": 70, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-1-d53-m0"], "question": "I've noticed studies came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.7395, "pi_jeffreys": 0.8075},
+        {"key": "work:sadness", "topic": "work", "emotion": "sadness", "n": 17, "k": 7, "n_i": 32, "k_i": 15, "span_days": 60, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-1-d46-m0", "synthetic-en-inj-1-d46-m1", "synthetic-en-inj-1-d46-m2", "synthetic-en-inj-1-d52-m0", "synthetic-en-inj-1-d65-m0"], "question": "I've noticed work came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.36, "pi_jeffreys": 0.3495},
+        {"key": "work:fear_anxiety", "topic": "work", "emotion": "fear_anxiety", "n": 17, "k": 2, "n_i": 32, "k_i": 3, "span_days": 60, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-inj-1-d9-m0", "synthetic-en-inj-1-d9-m1", "synthetic-en-inj-1-d46-m0", "synthetic-en-inj-1-d46-m1", "synthetic-en-inj-1-d46-m2"], "question": "I've noticed work came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.659, "pi_jeffreys": 0.628},
+        {"key": "work:anger", "topic": "work", "emotion": "anger", "n": 17, "k": 0, "n_i": 32, "k_i": 1, "span_days": 60, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.407, "pi_jeffreys": 0.2935}
+      ],
+      "selections": [
+        {
+          "pi_0": 0.9,
+          "rejected_keys": [],
+          "insights": [
+            {"key": "sleep:sadness", "topic": "sleep", "emotion": "sadness", "pi_primary": 1.0, "pi_jeffreys": 1.0, "n": 19, "k": 16, "n_i": 30, "k_i": 6, "evidence_ids": ["synthetic-en-inj-1-d59-m0", "synthetic-en-inj-1-d59-m1", "synthetic-en-inj-1-d59-m2", "synthetic-en-inj-1-d71-m0", "synthetic-en-inj-1-d71-m1"], "question": "I've noticed sleep came up more than once when you felt low. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"},
+            {"key": "study:sadness", "topic": "study", "emotion": "sadness", "pi_primary": 0.999, "pi_jeffreys": 0.999, "n": 26, "k": 17, "n_i": 23, "k_i": 5, "evidence_ids": ["synthetic-en-inj-1-d60-m1", "synthetic-en-inj-1-d60-m2", "synthetic-en-inj-1-d65-m0", "synthetic-en-inj-1-d71-m0", "synthetic-en-inj-1-d71-m1"], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": [],
+          "insights": [
+            {"key": "sleep:sadness", "topic": "sleep", "emotion": "sadness", "pi_primary": 1.0, "pi_jeffreys": 1.0, "n": 19, "k": 16, "n_i": 30, "k_i": 6, "evidence_ids": ["synthetic-en-inj-1-d59-m0", "synthetic-en-inj-1-d59-m1", "synthetic-en-inj-1-d59-m2", "synthetic-en-inj-1-d71-m0", "synthetic-en-inj-1-d71-m1"], "question": "I've noticed sleep came up more than once when you felt low. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"},
+            {"key": "study:sadness", "topic": "study", "emotion": "sadness", "pi_primary": 0.999, "pi_jeffreys": 0.999, "n": 26, "k": 17, "n_i": 23, "k_i": 5, "evidence_ids": ["synthetic-en-inj-1-d60-m1", "synthetic-en-inj-1-d60-m2", "synthetic-en-inj-1-d65-m0", "synthetic-en-inj-1-d71-m0", "synthetic-en-inj-1-d71-m1"], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.9,
+          "rejected_keys": ["sleep:sadness"],
+          "insights": [
+            {"key": "study:sadness", "topic": "study", "emotion": "sadness", "pi_primary": 0.999, "pi_jeffreys": 0.999, "n": 26, "k": 17, "n_i": 23, "k_i": 5, "evidence_ids": ["synthetic-en-inj-1-d60-m1", "synthetic-en-inj-1-d60-m2", "synthetic-en-inj-1-d65-m0", "synthetic-en-inj-1-d71-m0", "synthetic-en-inj-1-d71-m1"], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"},
+            {"key": "money:fear_anxiety", "topic": "money", "emotion": "fear_anxiety", "pi_primary": 0.9825, "pi_jeffreys": 0.986, "n": 17, "k": 4, "n_i": 32, "k_i": 1, "evidence_ids": ["synthetic-en-inj-1-d39-m0", "synthetic-en-inj-1-d39-m1", "synthetic-en-inj-1-d46-m0", "synthetic-en-inj-1-d46-m1", "synthetic-en-inj-1-d46-m2"], "question": "I've noticed money came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": ["sleep:sadness"],
+          "insights": [
+            {"key": "study:sadness", "topic": "study", "emotion": "sadness", "pi_primary": 0.999, "pi_jeffreys": 0.999, "n": 26, "k": 17, "n_i": 23, "k_i": 5, "evidence_ids": ["synthetic-en-inj-1-d60-m1", "synthetic-en-inj-1-d60-m2", "synthetic-en-inj-1-d65-m0", "synthetic-en-inj-1-d71-m0", "synthetic-en-inj-1-d71-m1"], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "synthetic-en-ctl-0",
+      "source": "synthetic",
+      "generator": {
+        "seed": 7,
+        "language": "en",
+        "n_injected": 2,
+        "n_controls": 2,
+        "position": 2,
+        "user_id": "synthetic-en-ctl-0",
+        "injected_pairs": [],
+        "n_items": 130,
+        "items_sha256": "2a51583513c7a2bc6b2f07b26f745dd55a1f0564297a94ea11492a22196cb9a9"
+      },
+      "candidates": [
+        {"key": "family:sadness", "topic": "family", "emotion": "sadness", "n": 24, "k": 5, "n_i": 42, "k_i": 9, "span_days": 82, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-0-d58-m1", "synthetic-en-ctl-0-d58-m2", "synthetic-en-ctl-0-d67-m0", "synthetic-en-ctl-0-d67-m1", "synthetic-en-ctl-0-d67-m2"], "question": "I've noticed family came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.5355, "pi_jeffreys": 0.519},
+        {"key": "family:fear_anxiety", "topic": "family", "emotion": "fear_anxiety", "n": 24, "k": 8, "n_i": 42, "k_i": 7, "span_days": 82, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-0-d74-m0", "synthetic-en-ctl-0-d74-m1", "synthetic-en-ctl-0-d83-m0", "synthetic-en-ctl-0-d83-m1", "synthetic-en-ctl-0-d83-m2"], "question": "I've noticed family came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.9295, "pi_jeffreys": 0.9325},
+        {"key": "family:anger", "topic": "family", "emotion": "anger", "n": 24, "k": 0, "n_i": 42, "k_i": 2, "span_days": 82, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed family came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.25, "pi_jeffreys": 0.1485},
+        {"key": "friends:sadness", "topic": "friends", "emotion": "sadness", "n": 22, "k": 6, "n_i": 44, "k_i": 8, "span_days": 73, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-0-d66-m1", "synthetic-en-ctl-0-d66-m2", "synthetic-en-ctl-0-d67-m0", "synthetic-en-ctl-0-d67-m1", "synthetic-en-ctl-0-d67-m2"], "question": "I've noticed friends came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.809, "pi_jeffreys": 0.805},
+        {"key": "friends:fear_anxiety", "topic": "friends", "emotion": "fear_anxiety", "n": 22, "k": 4, "n_i": 44, "k_i": 11, "span_days": 73, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-0-d67-m0", "synthetic-en-ctl-0-d67-m1", "synthetic-en-ctl-0-d67-m2", "synthetic-en-ctl-0-d70-m0", "synthetic-en-ctl-0-d70-m1"], "question": "I've noticed friends came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.3085, "pi_jeffreys": 0.2745},
+        {"key": "friends:anger", "topic": "friends", "emotion": "anger", "n": 22, "k": 1, "n_i": 44, "k_i": 1, "span_days": 73, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-0-d71-m0", "synthetic-en-ctl-0-d71-m1"], "question": "I've noticed friends came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.7225, "pi_jeffreys": 0.712},
+        {"key": "money:sadness", "topic": "money", "emotion": "sadness", "n": 29, "k": 8, "n_i": 37, "k_i": 6, "span_days": 83, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-0-d58-m1", "synthetic-en-ctl-0-d58-m2", "synthetic-en-ctl-0-d66-m0", "synthetic-en-ctl-0-d66-m1", "synthetic-en-ctl-0-d66-m2"], "question": "I've noticed money came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.8675, "pi_jeffreys": 0.876},
+        {"key": "money:fear_anxiety", "topic": "money", "emotion": "fear_anxiety", "n": 29, "k": 7, "n_i": 37, "k_i": 8, "span_days": 83, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-0-d74-m0", "synthetic-en-ctl-0-d74-m1", "synthetic-en-ctl-0-d83-m0", "synthetic-en-ctl-0-d83-m1", "synthetic-en-ctl-0-d83-m2"], "question": "I've noticed money came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.6185, "pi_jeffreys": 0.616},
+        {"key": "money:anger", "topic": "money", "emotion": "anger", "n": 29, "k": 1, "n_i": 37, "k_i": 1, "span_days": 83, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-0-d54-m0"], "question": "I've noticed money came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.5935, "pi_jeffreys": 0.583},
+        {"key": "sleep:sadness", "topic": "sleep", "emotion": "sadness", "n": 30, "k": 8, "n_i": 36, "k_i": 6, "span_days": 82, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-0-d36-m1", "synthetic-en-ctl-0-d36-m2", "synthetic-en-ctl-0-d61-m0", "synthetic-en-ctl-0-d81-m0", "synthetic-en-ctl-0-d81-m1"], "question": "I've noticed sleep came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.8355, "pi_jeffreys": 0.8435},
+        {"key": "sleep:fear_anxiety", "topic": "sleep", "emotion": "fear_anxiety", "n": 30, "k": 8, "n_i": 36, "k_i": 7, "span_days": 82, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-0-d74-m1", "synthetic-en-ctl-0-d75-m0", "synthetic-en-ctl-0-d83-m0", "synthetic-en-ctl-0-d83-m1", "synthetic-en-ctl-0-d83-m2"], "question": "I've noticed sleep came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.745, "pi_jeffreys": 0.754},
+        {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "n": 30, "k": 1, "n_i": 36, "k_i": 1, "span_days": 82, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-0-d71-m0", "synthetic-en-ctl-0-d71-m1"], "question": "I've noticed sleep came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.5665, "pi_jeffreys": 0.563},
+        {"key": "study:sadness", "topic": "study", "emotion": "sadness", "n": 25, "k": 4, "n_i": 41, "k_i": 10, "span_days": 73, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-0-d51-m0", "synthetic-en-ctl-0-d51-m1", "synthetic-en-ctl-0-d58-m0", "synthetic-en-ctl-0-d58-m1", "synthetic-en-ctl-0-d58-m2"], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.2425, "pi_jeffreys": 0.218},
+        {"key": "study:fear_anxiety", "topic": "study", "emotion": "fear_anxiety", "n": 25, "k": 9, "n_i": 41, "k_i": 6, "span_days": 73, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-0-d74-m0", "synthetic-en-ctl-0-d74-m1", "synthetic-en-ctl-0-d83-m0", "synthetic-en-ctl-0-d83-m1", "synthetic-en-ctl-0-d83-m2"], "question": "I've noticed studies came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.972, "pi_jeffreys": 0.972},
+        {"key": "study:anger", "topic": "study", "emotion": "anger", "n": 25, "k": 1, "n_i": 41, "k_i": 1, "span_days": 73, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-0-d71-m0", "synthetic-en-ctl-0-d71-m1"], "question": "I've noticed studies came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.663, "pi_jeffreys": 0.6565},
+        {"key": "work:sadness", "topic": "work", "emotion": "sadness", "n": 28, "k": 8, "n_i": 38, "k_i": 6, "span_days": 79, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-0-d66-m0", "synthetic-en-ctl-0-d66-m1", "synthetic-en-ctl-0-d66-m2", "synthetic-en-ctl-0-d81-m0", "synthetic-en-ctl-0-d81-m1"], "question": "I've noticed work came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.8935, "pi_jeffreys": 0.9035},
+        {"key": "work:fear_anxiety", "topic": "work", "emotion": "fear_anxiety", "n": 28, "k": 5, "n_i": 38, "k_i": 10, "span_days": 79, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-0-d56-m2", "synthetic-en-ctl-0-d60-m0", "synthetic-en-ctl-0-d60-m1", "synthetic-en-ctl-0-d70-m0", "synthetic-en-ctl-0-d70-m1"], "question": "I've noticed work came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.238, "pi_jeffreys": 0.2225},
+        {"key": "work:anger", "topic": "work", "emotion": "anger", "n": 28, "k": 1, "n_i": 38, "k_i": 1, "span_days": 79, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-0-d71-m0", "synthetic-en-ctl-0-d71-m1"], "question": "I've noticed work came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.613, "pi_jeffreys": 0.5975}
+      ],
+      "selections": [
+        {
+          "pi_0": 0.9,
+          "rejected_keys": [],
+          "insights": [
+            {"key": "study:fear_anxiety", "topic": "study", "emotion": "fear_anxiety", "pi_primary": 0.972, "pi_jeffreys": 0.972, "n": 25, "k": 9, "n_i": 41, "k_i": 6, "evidence_ids": ["synthetic-en-ctl-0-d74-m0", "synthetic-en-ctl-0-d74-m1", "synthetic-en-ctl-0-d83-m0", "synthetic-en-ctl-0-d83-m1", "synthetic-en-ctl-0-d83-m2"], "question": "I've noticed studies came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"},
+            {"key": "family:fear_anxiety", "topic": "family", "emotion": "fear_anxiety", "pi_primary": 0.9295, "pi_jeffreys": 0.9325, "n": 24, "k": 8, "n_i": 42, "k_i": 7, "evidence_ids": ["synthetic-en-ctl-0-d74-m0", "synthetic-en-ctl-0-d74-m1", "synthetic-en-ctl-0-d83-m0", "synthetic-en-ctl-0-d83-m1", "synthetic-en-ctl-0-d83-m2"], "question": "I've noticed family came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": [],
+          "insights": []
+        },
+        {
+          "pi_0": 0.9,
+          "rejected_keys": ["study:fear_anxiety"],
+          "insights": [
+            {"key": "family:fear_anxiety", "topic": "family", "emotion": "fear_anxiety", "pi_primary": 0.9295, "pi_jeffreys": 0.9325, "n": 24, "k": 8, "n_i": 42, "k_i": 7, "evidence_ids": ["synthetic-en-ctl-0-d74-m0", "synthetic-en-ctl-0-d74-m1", "synthetic-en-ctl-0-d83-m0", "synthetic-en-ctl-0-d83-m1", "synthetic-en-ctl-0-d83-m2"], "question": "I've noticed family came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": ["study:fear_anxiety"],
+          "insights": []
+        }
+      ]
+    },
+    {
+      "name": "synthetic-en-ctl-1",
+      "source": "synthetic",
+      "generator": {
+        "seed": 7,
+        "language": "en",
+        "n_injected": 2,
+        "n_controls": 2,
+        "position": 3,
+        "user_id": "synthetic-en-ctl-1",
+        "injected_pairs": [],
+        "n_items": 102,
+        "items_sha256": "14a4a05e7d15c69b5c37bf345d4ad2a2184c1e14e4c6ed8c69ad7d7479e25043"
+      },
+      "candidates": [
+        {"key": "family:sadness", "topic": "family", "emotion": "sadness", "n": 26, "k": 2, "n_i": 28, "k_i": 7, "span_days": 74, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-1-d20-m0", "synthetic-en-ctl-1-d20-m1", "synthetic-en-ctl-1-d62-m0", "synthetic-en-ctl-1-d62-m1", "synthetic-en-ctl-1-d62-m2"], "question": "I've noticed family came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.054, "pi_jeffreys": 0.046},
+        {"key": "family:fear_anxiety", "topic": "family", "emotion": "fear_anxiety", "n": 26, "k": 3, "n_i": 28, "k_i": 4, "span_days": 74, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-1-d35-m1", "synthetic-en-ctl-1-d35-m2", "synthetic-en-ctl-1-d62-m0", "synthetic-en-ctl-1-d62-m1", "synthetic-en-ctl-1-d62-m2"], "question": "I've noticed family came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.404, "pi_jeffreys": 0.3845},
+        {"key": "family:anger", "topic": "family", "emotion": "anger", "n": 26, "k": 1, "n_i": 28, "k_i": 3, "span_days": 74, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-1-d9-m0"], "question": "I've noticed family came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.187, "pi_jeffreys": 0.1625},
+        {"key": "friends:sadness", "topic": "friends", "emotion": "sadness", "n": 20, "k": 5, "n_i": 34, "k_i": 4, "span_days": 70, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-1-d44-m1", "synthetic-en-ctl-1-d44-m2", "synthetic-en-ctl-1-d62-m0", "synthetic-en-ctl-1-d62-m1", "synthetic-en-ctl-1-d62-m2"], "question": "I've noticed friends came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.899, "pi_jeffreys": 0.8955},
+        {"key": "friends:fear_anxiety", "topic": "friends", "emotion": "fear_anxiety", "n": 20, "k": 5, "n_i": 34, "k_i": 2, "span_days": 70, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-1-d19-m1", "synthetic-en-ctl-1-d19-m2", "synthetic-en-ctl-1-d62-m0", "synthetic-en-ctl-1-d62-m1", "synthetic-en-ctl-1-d62-m2"], "question": "I've noticed friends came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.971, "pi_jeffreys": 0.975},
+        {"key": "friends:anger", "topic": "friends", "emotion": "anger", "n": 20, "k": 1, "n_i": 34, "k_i": 3, "span_days": 70, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-1-d51-m0", "synthetic-en-ctl-1-d51-m1"], "question": "I've noticed friends came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.3645, "pi_jeffreys": 0.3105},
+        {"key": "money:sadness", "topic": "money", "emotion": "sadness", "n": 16, "k": 2, "n_i": 38, "k_i": 7, "span_days": 66, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-1-d21-m0", "synthetic-en-ctl-1-d23-m0", "synthetic-en-ctl-1-d23-m1", "synthetic-en-ctl-1-d23-m2"], "question": "I've noticed money came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.353, "pi_jeffreys": 0.2975},
+        {"key": "money:fear_anxiety", "topic": "money", "emotion": "fear_anxiety", "n": 16, "k": 1, "n_i": 38, "k_i": 6, "span_days": 66, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-1-d10-m0", "synthetic-en-ctl-1-d10-m1"], "question": "I've noticed money came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.206, "pi_jeffreys": 0.16},
+        {"key": "money:anger", "topic": "money", "emotion": "anger", "n": 16, "k": 2, "n_i": 38, "k_i": 2, "span_days": 66, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-1-d12-m0", "synthetic-en-ctl-1-d51-m0", "synthetic-en-ctl-1-d51-m1"], "question": "I've noticed money came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.827, "pi_jeffreys": 0.816},
+        {"key": "sleep:sadness", "topic": "sleep", "emotion": "sadness", "n": 24, "k": 2, "n_i": 30, "k_i": 7, "span_days": 71, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-1-d23-m1", "synthetic-en-ctl-1-d23-m2", "synthetic-en-ctl-1-d62-m0", "synthetic-en-ctl-1-d62-m1", "synthetic-en-ctl-1-d62-m2"], "question": "I've noticed sleep came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.0905, "pi_jeffreys": 0.076},
+        {"key": "sleep:fear_anxiety", "topic": "sleep", "emotion": "fear_anxiety", "n": 24, "k": 5, "n_i": 30, "k_i": 2, "span_days": 71, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-1-d35-m2", "synthetic-en-ctl-1-d57-m0", "synthetic-en-ctl-1-d62-m0", "synthetic-en-ctl-1-d62-m1", "synthetic-en-ctl-1-d62-m2"], "question": "I've noticed sleep came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.9305, "pi_jeffreys": 0.935},
+        {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "n": 24, "k": 2, "n_i": 30, "k_i": 2, "span_days": 71, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-1-d9-m0", "synthetic-en-ctl-1-d51-m0", "synthetic-en-ctl-1-d51-m1"], "question": "I've noticed sleep came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.62, "pi_jeffreys": 0.609},
+        {"key": "study:sadness", "topic": "study", "emotion": "sadness", "n": 18, "k": 5, "n_i": 36, "k_i": 4, "span_days": 68, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-1-d31-m2", "synthetic-en-ctl-1-d42-m0", "synthetic-en-ctl-1-d44-m0", "synthetic-en-ctl-1-d44-m1", "synthetic-en-ctl-1-d44-m2"], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.9295, "pi_jeffreys": 0.932},
+        {"key": "study:fear_anxiety", "topic": "study", "emotion": "fear_anxiety", "n": 18, "k": 2, "n_i": 36, "k_i": 5, "span_days": 68, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-1-d7-m0", "synthetic-en-ctl-1-d7-m1", "synthetic-en-ctl-1-d15-m0", "synthetic-en-ctl-1-d15-m1"], "question": "I've noticed studies came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.4525, "pi_jeffreys": 0.4055},
+        {"key": "study:anger", "topic": "study", "emotion": "anger", "n": 18, "k": 0, "n_i": 36, "k_i": 4, "span_days": 68, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.109, "pi_jeffreys": 0.0545},
+        {"key": "work:sadness", "topic": "work", "emotion": "sadness", "n": 15, "k": 5, "n_i": 39, "k_i": 4, "span_days": 72, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-1-d44-m1", "synthetic-en-ctl-1-d44-m2", "synthetic-en-ctl-1-d62-m0", "synthetic-en-ctl-1-d62-m1", "synthetic-en-ctl-1-d62-m2"], "question": "I've noticed work came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.9715, "pi_jeffreys": 0.9735},
+        {"key": "work:fear_anxiety", "topic": "work", "emotion": "fear_anxiety", "n": 15, "k": 2, "n_i": 39, "k_i": 5, "span_days": 72, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-en-ctl-1-d7-m0", "synthetic-en-ctl-1-d7-m1", "synthetic-en-ctl-1-d62-m0", "synthetic-en-ctl-1-d62-m1", "synthetic-en-ctl-1-d62-m2"], "question": "I've noticed work came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "pi_primary": 0.6015, "pi_jeffreys": 0.552},
+        {"key": "work:anger", "topic": "work", "emotion": "anger", "n": 15, "k": 0, "n_i": 39, "k_i": 4, "span_days": 72, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.165, "pi_jeffreys": 0.0835}
+      ],
+      "selections": [
+        {
+          "pi_0": 0.9,
+          "rejected_keys": [],
+          "insights": [
+            {"key": "work:sadness", "topic": "work", "emotion": "sadness", "pi_primary": 0.9715, "pi_jeffreys": 0.9735, "n": 15, "k": 5, "n_i": 39, "k_i": 4, "evidence_ids": ["synthetic-en-ctl-1-d44-m1", "synthetic-en-ctl-1-d44-m2", "synthetic-en-ctl-1-d62-m0", "synthetic-en-ctl-1-d62-m1", "synthetic-en-ctl-1-d62-m2"], "question": "I've noticed work came up more than once when you felt low. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"},
+            {"key": "friends:fear_anxiety", "topic": "friends", "emotion": "fear_anxiety", "pi_primary": 0.971, "pi_jeffreys": 0.975, "n": 20, "k": 5, "n_i": 34, "k_i": 2, "evidence_ids": ["synthetic-en-ctl-1-d19-m1", "synthetic-en-ctl-1-d19-m2", "synthetic-en-ctl-1-d62-m0", "synthetic-en-ctl-1-d62-m1", "synthetic-en-ctl-1-d62-m2"], "question": "I've noticed friends came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": [],
+          "insights": []
+        },
+        {
+          "pi_0": 0.9,
+          "rejected_keys": ["work:sadness"],
+          "insights": [
+            {"key": "friends:fear_anxiety", "topic": "friends", "emotion": "fear_anxiety", "pi_primary": 0.971, "pi_jeffreys": 0.975, "n": 20, "k": 5, "n_i": 34, "k_i": 2, "evidence_ids": ["synthetic-en-ctl-1-d19-m1", "synthetic-en-ctl-1-d19-m2", "synthetic-en-ctl-1-d62-m0", "synthetic-en-ctl-1-d62-m1", "synthetic-en-ctl-1-d62-m2"], "question": "I've noticed friends came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"},
+            {"key": "sleep:fear_anxiety", "topic": "sleep", "emotion": "fear_anxiety", "pi_primary": 0.9305, "pi_jeffreys": 0.935, "n": 24, "k": 5, "n_i": 30, "k_i": 2, "evidence_ids": ["synthetic-en-ctl-1-d35-m2", "synthetic-en-ctl-1-d57-m0", "synthetic-en-ctl-1-d62-m0", "synthetic-en-ctl-1-d62-m1", "synthetic-en-ctl-1-d62-m2"], "question": "I've noticed sleep came up more than once when you felt worried. Does that match how it feels to you, or am I off?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": ["work:sadness"],
+          "insights": []
+        }
+      ]
+    },
+    {
+      "name": "synthetic-roman_ur-inj-0",
+      "source": "synthetic",
+      "generator": {
+        "seed": 7,
+        "language": "roman_ur",
+        "n_injected": 2,
+        "n_controls": 2,
+        "position": 0,
+        "user_id": "synthetic-roman_ur-inj-0",
+        "injected_pairs": [["family", "sadness"]],
+        "n_items": 135,
+        "items_sha256": "4a8a31a29af4ae140aaba14ef5f13f25e45fbff6d1c561caed07775bff7d8037"
+      },
+      "candidates": [
+        {"key": "family:sadness", "topic": "family", "emotion": "sadness", "n": 25, "k": 23, "n_i": 37, "k_i": 10, "span_days": 70, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-0-d71-m0", "synthetic-roman_ur-inj-0-d71-m1", "synthetic-roman_ur-inj-0-d72-m0", "synthetic-roman_ur-inj-0-d72-m1", "synthetic-roman_ur-inj-0-d72-m2"], "question": "Maine notice kiya ke jab aap udaas the, to family ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 1.0, "pi_jeffreys": 1.0},
+        {"key": "family:fear_anxiety", "topic": "family", "emotion": "fear_anxiety", "n": 25, "k": 4, "n_i": 37, "k_i": 4, "span_days": 70, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-0-d69-m1", "synthetic-roman_ur-inj-0-d69-m2", "synthetic-roman_ur-inj-0-d70-m0", "synthetic-roman_ur-inj-0-d70-m1", "synthetic-roman_ur-inj-0-d70-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to family ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.7485, "pi_jeffreys": 0.736},
+        {"key": "family:anger", "topic": "family", "emotion": "anger", "n": 25, "k": 1, "n_i": 37, "k_i": 6, "span_days": 70, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-0-d56-m0", "synthetic-roman_ur-inj-0-d56-m1", "synthetic-roman_ur-inj-0-d56-m2"], "question": "Maine notice kiya ke jab aap gusse mein the, to family ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.0785, "pi_jeffreys": 0.0535},
+        {"key": "friends:sadness", "topic": "friends", "emotion": "sadness", "n": 20, "k": 12, "n_i": 42, "k_i": 21, "span_days": 71, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-0-d72-m1", "synthetic-roman_ur-inj-0-d72-m2", "synthetic-roman_ur-inj-0-d74-m0", "synthetic-roman_ur-inj-0-d74-m1", "synthetic-roman_ur-inj-0-d74-m2"], "question": "Maine notice kiya ke jab aap udaas the, to doston ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.774, "pi_jeffreys": 0.7815},
+        {"key": "friends:fear_anxiety", "topic": "friends", "emotion": "fear_anxiety", "n": 20, "k": 4, "n_i": 42, "k_i": 4, "span_days": 71, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-0-d67-m0", "synthetic-roman_ur-inj-0-d67-m1", "synthetic-roman_ur-inj-0-d70-m0", "synthetic-roman_ur-inj-0-d70-m1", "synthetic-roman_ur-inj-0-d70-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to doston ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.8665, "pi_jeffreys": 0.863},
+        {"key": "friends:anger", "topic": "friends", "emotion": "anger", "n": 20, "k": 3, "n_i": 42, "k_i": 4, "span_days": 71, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-0-d56-m1", "synthetic-roman_ur-inj-0-d56-m2", "synthetic-roman_ur-inj-0-d74-m0", "synthetic-roman_ur-inj-0-d74-m1", "synthetic-roman_ur-inj-0-d74-m2"], "question": "Maine notice kiya ke jab aap gusse mein the, to doston ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.7625, "pi_jeffreys": 0.7555},
+        {"key": "money:sadness", "topic": "money", "emotion": "sadness", "n": 31, "k": 17, "n_i": 31, "k_i": 16, "span_days": 74, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-0-d70-m1", "synthetic-roman_ur-inj-0-d70-m2", "synthetic-roman_ur-inj-0-d74-m0", "synthetic-roman_ur-inj-0-d74-m1", "synthetic-roman_ur-inj-0-d74-m2"], "question": "Maine notice kiya ke jab aap udaas the, to paise ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.613, "pi_jeffreys": 0.6025},
+        {"key": "money:fear_anxiety", "topic": "money", "emotion": "fear_anxiety", "n": 31, "k": 2, "n_i": 31, "k_i": 6, "span_days": 74, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-0-d58-m0", "synthetic-roman_ur-inj-0-d58-m1", "synthetic-roman_ur-inj-0-d70-m0", "synthetic-roman_ur-inj-0-d70-m1", "synthetic-roman_ur-inj-0-d70-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to paise ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.0775, "pi_jeffreys": 0.069},
+        {"key": "money:anger", "topic": "money", "emotion": "anger", "n": 31, "k": 5, "n_i": 31, "k_i": 2, "span_days": 74, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-0-d56-m1", "synthetic-roman_ur-inj-0-d56-m2", "synthetic-roman_ur-inj-0-d74-m0", "synthetic-roman_ur-inj-0-d74-m1", "synthetic-roman_ur-inj-0-d74-m2"], "question": "Maine notice kiya ke jab aap gusse mein the, to paise ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.867, "pi_jeffreys": 0.877},
+        {"key": "sleep:sadness", "topic": "sleep", "emotion": "sadness", "n": 25, "k": 14, "n_i": 37, "k_i": 19, "span_days": 72, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-0-d72-m1", "synthetic-roman_ur-inj-0-d72-m2", "synthetic-roman_ur-inj-0-d74-m0", "synthetic-roman_ur-inj-0-d74-m1", "synthetic-roman_ur-inj-0-d74-m2"], "question": "Maine notice kiya ke jab aap udaas the, to neend ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.648, "pi_jeffreys": 0.6505},
+        {"key": "sleep:fear_anxiety", "topic": "sleep", "emotion": "fear_anxiety", "n": 25, "k": 4, "n_i": 37, "k_i": 4, "span_days": 72, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-0-d58-m0", "synthetic-roman_ur-inj-0-d58-m1", "synthetic-roman_ur-inj-0-d70-m0", "synthetic-roman_ur-inj-0-d70-m1", "synthetic-roman_ur-inj-0-d70-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to neend ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.7485, "pi_jeffreys": 0.736},
+        {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "n": 25, "k": 3, "n_i": 37, "k_i": 4, "span_days": 72, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-0-d56-m1", "synthetic-roman_ur-inj-0-d56-m2", "synthetic-roman_ur-inj-0-d74-m0", "synthetic-roman_ur-inj-0-d74-m1", "synthetic-roman_ur-inj-0-d74-m2"], "question": "Maine notice kiya ke jab aap gusse mein the, to neend ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.604, "pi_jeffreys": 0.5895},
+        {"key": "study:sadness", "topic": "study", "emotion": "sadness", "n": 27, "k": 16, "n_i": 35, "k_i": 17, "span_days": 74, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-0-d72-m1", "synthetic-roman_ur-inj-0-d72-m2", "synthetic-roman_ur-inj-0-d74-m0", "synthetic-roman_ur-inj-0-d74-m1", "synthetic-roman_ur-inj-0-d74-m2"], "question": "Maine notice kiya ke jab aap udaas the, to parhai ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.787, "pi_jeffreys": 0.7995},
+        {"key": "study:fear_anxiety", "topic": "study", "emotion": "fear_anxiety", "n": 27, "k": 3, "n_i": 35, "k_i": 5, "span_days": 74, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-0-d59-m0", "synthetic-roman_ur-inj-0-d59-m1", "synthetic-roman_ur-inj-0-d70-m0", "synthetic-roman_ur-inj-0-d70-m1", "synthetic-roman_ur-inj-0-d70-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to parhai ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.3735, "pi_jeffreys": 0.359},
+        {"key": "study:anger", "topic": "study", "emotion": "anger", "n": 27, "k": 4, "n_i": 35, "k_i": 3, "span_days": 74, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-0-d56-m1", "synthetic-roman_ur-inj-0-d56-m2", "synthetic-roman_ur-inj-0-d74-m0", "synthetic-roman_ur-inj-0-d74-m1", "synthetic-roman_ur-inj-0-d74-m2"], "question": "Maine notice kiya ke jab aap gusse mein the, to parhai ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.7715, "pi_jeffreys": 0.7775},
+        {"key": "work:sadness", "topic": "work", "emotion": "sadness", "n": 24, "k": 13, "n_i": 38, "k_i": 20, "span_days": 70, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-0-d69-m1", "synthetic-roman_ur-inj-0-d69-m2", "synthetic-roman_ur-inj-0-d70-m0", "synthetic-roman_ur-inj-0-d70-m1", "synthetic-roman_ur-inj-0-d70-m2"], "question": "Maine notice kiya ke jab aap udaas the, to kaam ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.5665, "pi_jeffreys": 0.5705},
+        {"key": "work:fear_anxiety", "topic": "work", "emotion": "fear_anxiety", "n": 24, "k": 4, "n_i": 38, "k_i": 4, "span_days": 70, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-0-d69-m1", "synthetic-roman_ur-inj-0-d69-m2", "synthetic-roman_ur-inj-0-d70-m0", "synthetic-roman_ur-inj-0-d70-m1", "synthetic-roman_ur-inj-0-d70-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to kaam ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.766, "pi_jeffreys": 0.768},
+        {"key": "work:anger", "topic": "work", "emotion": "anger", "n": 24, "k": 2, "n_i": 38, "k_i": 5, "span_days": 70, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-0-d6-m0", "synthetic-roman_ur-inj-0-d30-m0", "synthetic-roman_ur-inj-0-d30-m1", "synthetic-roman_ur-inj-0-d30-m2"], "question": "Maine notice kiya ke jab aap gusse mein the, to kaam ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.33, "pi_jeffreys": 0.308}
+      ],
+      "selections": [
+        {
+          "pi_0": 0.9,
+          "rejected_keys": [],
+          "insights": [
+            {"key": "family:sadness", "topic": "family", "emotion": "sadness", "pi_primary": 1.0, "pi_jeffreys": 1.0, "n": 25, "k": 23, "n_i": 37, "k_i": 10, "evidence_ids": ["synthetic-roman_ur-inj-0-d71-m0", "synthetic-roman_ur-inj-0-d71-m1", "synthetic-roman_ur-inj-0-d72-m0", "synthetic-roman_ur-inj-0-d72-m1", "synthetic-roman_ur-inj-0-d72-m2"], "question": "Maine notice kiya ke jab aap udaas the, to family ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": [],
+          "insights": [
+            {"key": "family:sadness", "topic": "family", "emotion": "sadness", "pi_primary": 1.0, "pi_jeffreys": 1.0, "n": 25, "k": 23, "n_i": 37, "k_i": 10, "evidence_ids": ["synthetic-roman_ur-inj-0-d71-m0", "synthetic-roman_ur-inj-0-d71-m1", "synthetic-roman_ur-inj-0-d72-m0", "synthetic-roman_ur-inj-0-d72-m1", "synthetic-roman_ur-inj-0-d72-m2"], "question": "Maine notice kiya ke jab aap udaas the, to family ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.9,
+          "rejected_keys": ["family:sadness"],
+          "insights": []
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": ["family:sadness"],
+          "insights": []
+        }
+      ]
+    },
+    {
+      "name": "synthetic-roman_ur-inj-1",
+      "source": "synthetic",
+      "generator": {
+        "seed": 7,
+        "language": "roman_ur",
+        "n_injected": 2,
+        "n_controls": 2,
+        "position": 1,
+        "user_id": "synthetic-roman_ur-inj-1",
+        "injected_pairs": [["money", "fear_anxiety"]],
+        "n_items": 128,
+        "items_sha256": "21807c8dc6c22aa494b3507d15d1ca58abb7000fc82790f36368506dbf942f41"
+      },
+      "candidates": [
+        {"key": "family:sadness", "topic": "family", "emotion": "sadness", "n": 24, "k": 1, "n_i": 39, "k_i": 3, "span_days": 74, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-1-d6-m0", "synthetic-roman_ur-inj-1-d6-m1"], "question": "Maine notice kiya ke jab aap udaas the, to family ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.352, "pi_jeffreys": 0.292},
+        {"key": "family:fear_anxiety", "topic": "family", "emotion": "fear_anxiety", "n": 24, "k": 14, "n_i": 39, "k_i": 16, "span_days": 74, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-1-d63-m0", "synthetic-roman_ur-inj-1-d63-m1", "synthetic-roman_ur-inj-1-d77-m0", "synthetic-roman_ur-inj-1-d77-m1", "synthetic-roman_ur-inj-1-d77-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to family ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.8955, "pi_jeffreys": 0.8995},
+        {"key": "family:anger", "topic": "family", "emotion": "anger", "n": 24, "k": 4, "n_i": 39, "k_i": 1, "span_days": 74, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-1-d6-m0", "synthetic-roman_ur-inj-1-d6-m1", "synthetic-roman_ur-inj-1-d51-m0", "synthetic-roman_ur-inj-1-d51-m1", "synthetic-roman_ur-inj-1-d51-m2"], "question": "Maine notice kiya ke jab aap gusse mein the, to family ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.969, "pi_jeffreys": 0.977},
+        {"key": "friends:sadness", "topic": "friends", "emotion": "sadness", "n": 29, "k": 2, "n_i": 34, "k_i": 2, "span_days": 73, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-1-d6-m0", "synthetic-roman_ur-inj-1-d6-m1", "synthetic-roman_ur-inj-1-d22-m0"], "question": "Maine notice kiya ke jab aap udaas the, to doston ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.5765, "pi_jeffreys": 0.5865},
+        {"key": "friends:fear_anxiety", "topic": "friends", "emotion": "fear_anxiety", "n": 29, "k": 14, "n_i": 34, "k_i": 16, "span_days": 73, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-1-d63-m0", "synthetic-roman_ur-inj-1-d63-m1", "synthetic-roman_ur-inj-1-d77-m0", "synthetic-roman_ur-inj-1-d77-m1", "synthetic-roman_ur-inj-1-d77-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to doston ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.532, "pi_jeffreys": 0.536},
+        {"key": "friends:anger", "topic": "friends", "emotion": "anger", "n": 29, "k": 4, "n_i": 34, "k_i": 1, "span_days": 73, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-1-d45-m0", "synthetic-roman_ur-inj-1-d45-m1", "synthetic-roman_ur-inj-1-d51-m0", "synthetic-roman_ur-inj-1-d51-m1", "synthetic-roman_ur-inj-1-d51-m2"], "question": "Maine notice kiya ke jab aap gusse mein the, to doston ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.9375, "pi_jeffreys": 0.9555},
+        {"key": "money:sadness", "topic": "money", "emotion": "sadness", "n": 27, "k": 0, "n_i": 36, "k_i": 4, "span_days": 74, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.0555, "pi_jeffreys": 0.026},
+        {"key": "money:fear_anxiety", "topic": "money", "emotion": "fear_anxiety", "n": 27, "k": 22, "n_i": 36, "k_i": 8, "span_days": 74, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-1-d63-m1", "synthetic-roman_ur-inj-1-d74-m0", "synthetic-roman_ur-inj-1-d77-m0", "synthetic-roman_ur-inj-1-d77-m1", "synthetic-roman_ur-inj-1-d77-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to paise ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 1.0, "pi_jeffreys": 1.0},
+        {"key": "money:anger", "topic": "money", "emotion": "anger", "n": 27, "k": 3, "n_i": 36, "k_i": 2, "span_days": 74, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-1-d4-m0", "synthetic-roman_ur-inj-1-d4-m1", "synthetic-roman_ur-inj-1-d4-m2", "synthetic-roman_ur-inj-1-d45-m0", "synthetic-roman_ur-inj-1-d45-m1"], "question": "Maine notice kiya ke jab aap gusse mein the, to paise ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.778, "pi_jeffreys": 0.7845},
+        {"key": "sleep:sadness", "topic": "sleep", "emotion": "sadness", "n": 22, "k": 1, "n_i": 41, "k_i": 3, "span_days": 62, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-1-d46-m0", "synthetic-roman_ur-inj-1-d46-m1"], "question": "Maine notice kiya ke jab aap udaas the, to neend ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.407, "pi_jeffreys": 0.343},
+        {"key": "sleep:fear_anxiety", "topic": "sleep", "emotion": "fear_anxiety", "n": 22, "k": 10, "n_i": 41, "k_i": 20, "span_days": 62, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-1-d45-m1", "synthetic-roman_ur-inj-1-d51-m0", "synthetic-roman_ur-inj-1-d51-m1", "synthetic-roman_ur-inj-1-d51-m2", "synthetic-roman_ur-inj-1-d65-m0"], "question": "Maine notice kiya ke jab aap pareshan the, to neend ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.423, "pi_jeffreys": 0.4135},
+        {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "n": 22, "k": 3, "n_i": 41, "k_i": 2, "span_days": 62, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-1-d45-m0", "synthetic-roman_ur-inj-1-d45-m1", "synthetic-roman_ur-inj-1-d51-m0", "synthetic-roman_ur-inj-1-d51-m1", "synthetic-roman_ur-inj-1-d51-m2"], "question": "Maine notice kiya ke jab aap gusse mein the, to neend ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.8855, "pi_jeffreys": 0.8775},
+        {"key": "study:sadness", "topic": "study", "emotion": "sadness", "n": 23, "k": 0, "n_i": 40, "k_i": 4, "span_days": 77, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.088, "pi_jeffreys": 0.0395},
+        {"key": "study:fear_anxiety", "topic": "study", "emotion": "fear_anxiety", "n": 23, "k": 14, "n_i": 40, "k_i": 16, "span_days": 77, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-1-d63-m0", "synthetic-roman_ur-inj-1-d63-m1", "synthetic-roman_ur-inj-1-d77-m0", "synthetic-roman_ur-inj-1-d77-m1", "synthetic-roman_ur-inj-1-d77-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to parhai ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.9365, "pi_jeffreys": 0.9375},
+        {"key": "study:anger", "topic": "study", "emotion": "anger", "n": 23, "k": 2, "n_i": 40, "k_i": 3, "span_days": 77, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-1-d4-m1", "synthetic-roman_ur-inj-1-d4-m2", "synthetic-roman_ur-inj-1-d51-m0", "synthetic-roman_ur-inj-1-d51-m1", "synthetic-roman_ur-inj-1-d51-m2"], "question": "Maine notice kiya ke jab aap gusse mein the, to parhai ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.623, "pi_jeffreys": 0.596},
+        {"key": "work:sadness", "topic": "work", "emotion": "sadness", "n": 25, "k": 0, "n_i": 38, "k_i": 4, "span_days": 71, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt low. Does that match how it feels to you, or am I off?", "pi_primary": 0.0665, "pi_jeffreys": 0.0325},
+        {"key": "work:fear_anxiety", "topic": "work", "emotion": "fear_anxiety", "n": 25, "k": 7, "n_i": 38, "k_i": 23, "span_days": 71, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-1-d45-m0", "synthetic-roman_ur-inj-1-d45-m1", "synthetic-roman_ur-inj-1-d65-m0", "synthetic-roman_ur-inj-1-d67-m0", "synthetic-roman_ur-inj-1-d67-m1"], "question": "Maine notice kiya ke jab aap pareshan the, to kaam ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.008, "pi_jeffreys": 0.005},
+        {"key": "work:anger", "topic": "work", "emotion": "anger", "n": 25, "k": 1, "n_i": 38, "k_i": 4, "span_days": 71, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-inj-1-d45-m0", "synthetic-roman_ur-inj-1-d45-m1"], "question": "Maine notice kiya ke jab aap gusse mein the, to kaam ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.2155, "pi_jeffreys": 0.1675}
+      ],
+      "selections": [
+        {
+          "pi_0": 0.9,
+          "rejected_keys": [],
+          "insights": [
+            {"key": "money:fear_anxiety", "topic": "money", "emotion": "fear_anxiety", "pi_primary": 1.0, "pi_jeffreys": 1.0, "n": 27, "k": 22, "n_i": 36, "k_i": 8, "evidence_ids": ["synthetic-roman_ur-inj-1-d63-m1", "synthetic-roman_ur-inj-1-d74-m0", "synthetic-roman_ur-inj-1-d77-m0", "synthetic-roman_ur-inj-1-d77-m1", "synthetic-roman_ur-inj-1-d77-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to paise ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "policy_version": "pattern-policy-0.1.0"},
+            {"key": "family:anger", "topic": "family", "emotion": "anger", "pi_primary": 0.969, "pi_jeffreys": 0.977, "n": 24, "k": 4, "n_i": 39, "k_i": 1, "evidence_ids": ["synthetic-roman_ur-inj-1-d6-m0", "synthetic-roman_ur-inj-1-d6-m1", "synthetic-roman_ur-inj-1-d51-m0", "synthetic-roman_ur-inj-1-d51-m1", "synthetic-roman_ur-inj-1-d51-m2"], "question": "Maine notice kiya ke jab aap gusse mein the, to family ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": [],
+          "insights": [
+            {"key": "money:fear_anxiety", "topic": "money", "emotion": "fear_anxiety", "pi_primary": 1.0, "pi_jeffreys": 1.0, "n": 27, "k": 22, "n_i": 36, "k_i": 8, "evidence_ids": ["synthetic-roman_ur-inj-1-d63-m1", "synthetic-roman_ur-inj-1-d74-m0", "synthetic-roman_ur-inj-1-d77-m0", "synthetic-roman_ur-inj-1-d77-m1", "synthetic-roman_ur-inj-1-d77-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to paise ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.9,
+          "rejected_keys": ["money:fear_anxiety"],
+          "insights": [
+            {"key": "family:anger", "topic": "family", "emotion": "anger", "pi_primary": 0.969, "pi_jeffreys": 0.977, "n": 24, "k": 4, "n_i": 39, "k_i": 1, "evidence_ids": ["synthetic-roman_ur-inj-1-d6-m0", "synthetic-roman_ur-inj-1-d6-m1", "synthetic-roman_ur-inj-1-d51-m0", "synthetic-roman_ur-inj-1-d51-m1", "synthetic-roman_ur-inj-1-d51-m2"], "question": "Maine notice kiya ke jab aap gusse mein the, to family ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "policy_version": "pattern-policy-0.1.0"},
+            {"key": "friends:anger", "topic": "friends", "emotion": "anger", "pi_primary": 0.9375, "pi_jeffreys": 0.9555, "n": 29, "k": 4, "n_i": 34, "k_i": 1, "evidence_ids": ["synthetic-roman_ur-inj-1-d45-m0", "synthetic-roman_ur-inj-1-d45-m1", "synthetic-roman_ur-inj-1-d51-m0", "synthetic-roman_ur-inj-1-d51-m1", "synthetic-roman_ur-inj-1-d51-m2"], "question": "Maine notice kiya ke jab aap gusse mein the, to doston ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": ["money:fear_anxiety"],
+          "insights": []
+        }
+      ]
+    },
+    {
+      "name": "synthetic-roman_ur-ctl-0",
+      "source": "synthetic",
+      "generator": {
+        "seed": 7,
+        "language": "roman_ur",
+        "n_injected": 2,
+        "n_controls": 2,
+        "position": 2,
+        "user_id": "synthetic-roman_ur-ctl-0",
+        "injected_pairs": [],
+        "n_items": 120,
+        "items_sha256": "0195969023deb9879ec219938f56615403f43bfc24f33ad130c5a37632759e01"
+      },
+      "candidates": [
+        {"key": "family:sadness", "topic": "family", "emotion": "sadness", "n": 25, "k": 8, "n_i": 33, "k_i": 7, "span_days": 76, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-0-d57-m0", "synthetic-roman_ur-ctl-0-d57-m1", "synthetic-roman_ur-ctl-0-d57-m2", "synthetic-roman_ur-ctl-0-d76-m0", "synthetic-roman_ur-ctl-0-d76-m1"], "question": "Maine notice kiya ke jab aap udaas the, to family ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.817, "pi_jeffreys": 0.836},
+        {"key": "family:fear_anxiety", "topic": "family", "emotion": "fear_anxiety", "n": 25, "k": 4, "n_i": 33, "k_i": 3, "span_days": 76, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-0-d30-m1", "synthetic-roman_ur-ctl-0-d30-m2", "synthetic-roman_ur-ctl-0-d54-m0", "synthetic-roman_ur-ctl-0-d54-m1", "synthetic-roman_ur-ctl-0-d54-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to family ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.783, "pi_jeffreys": 0.786},
+        {"key": "family:anger", "topic": "family", "emotion": "anger", "n": 25, "k": 4, "n_i": 33, "k_i": 4, "span_days": 76, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-0-d47-m1", "synthetic-roman_ur-ctl-0-d47-m2", "synthetic-roman_ur-ctl-0-d55-m0", "synthetic-roman_ur-ctl-0-d55-m1", "synthetic-roman_ur-ctl-0-d55-m2"], "question": "Maine notice kiya ke jab aap gusse mein the, to family ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.675, "pi_jeffreys": 0.6705},
+        {"key": "friends:sadness", "topic": "friends", "emotion": "sadness", "n": 26, "k": 6, "n_i": 32, "k_i": 9, "span_days": 71, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-0-d55-m1", "synthetic-roman_ur-ctl-0-d55-m2", "synthetic-roman_ur-ctl-0-d57-m0", "synthetic-roman_ur-ctl-0-d57-m1", "synthetic-roman_ur-ctl-0-d57-m2"], "question": "Maine notice kiya ke jab aap udaas the, to doston ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.35, "pi_jeffreys": 0.3405},
+        {"key": "friends:fear_anxiety", "topic": "friends", "emotion": "fear_anxiety", "n": 26, "k": 3, "n_i": 32, "k_i": 4, "span_days": 71, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-0-d27-m1", "synthetic-roman_ur-ctl-0-d27-m2", "synthetic-roman_ur-ctl-0-d59-m0", "synthetic-roman_ur-ctl-0-d59-m1", "synthetic-roman_ur-ctl-0-d59-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to doston ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.4805, "pi_jeffreys": 0.468},
+        {"key": "friends:anger", "topic": "friends", "emotion": "anger", "n": 26, "k": 1, "n_i": 32, "k_i": 7, "span_days": 71, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-0-d55-m0", "synthetic-roman_ur-ctl-0-d55-m1", "synthetic-roman_ur-ctl-0-d55-m2"], "question": "Maine notice kiya ke jab aap gusse mein the, to doston ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.0335, "pi_jeffreys": 0.0185},
+        {"key": "money:sadness", "topic": "money", "emotion": "sadness", "n": 21, "k": 4, "n_i": 37, "k_i": 11, "span_days": 70, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-0-d54-m0", "synthetic-roman_ur-ctl-0-d54-m1", "synthetic-roman_ur-ctl-0-d54-m2", "synthetic-roman_ur-ctl-0-d65-m0", "synthetic-roman_ur-ctl-0-d65-m1"], "question": "Maine notice kiya ke jab aap udaas the, to paise ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.2115, "pi_jeffreys": 0.1895},
+        {"key": "money:fear_anxiety", "topic": "money", "emotion": "fear_anxiety", "n": 21, "k": 3, "n_i": 37, "k_i": 4, "span_days": 70, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-0-d54-m1", "synthetic-roman_ur-ctl-0-d54-m2", "synthetic-roman_ur-ctl-0-d59-m0", "synthetic-roman_ur-ctl-0-d59-m1", "synthetic-roman_ur-ctl-0-d59-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to paise ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.68, "pi_jeffreys": 0.6795},
+        {"key": "money:anger", "topic": "money", "emotion": "anger", "n": 21, "k": 2, "n_i": 37, "k_i": 6, "span_days": 70, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-0-d47-m0", "synthetic-roman_ur-ctl-0-d47-m1", "synthetic-roman_ur-ctl-0-d47-m2", "synthetic-roman_ur-ctl-0-d51-m0", "synthetic-roman_ur-ctl-0-d51-m1"], "question": "Maine notice kiya ke jab aap gusse mein the, to paise ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.2775, "pi_jeffreys": 0.256},
+        {"key": "sleep:sadness", "topic": "sleep", "emotion": "sadness", "n": 25, "k": 8, "n_i": 33, "k_i": 7, "span_days": 69, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-0-d55-m0", "synthetic-roman_ur-ctl-0-d55-m1", "synthetic-roman_ur-ctl-0-d55-m2", "synthetic-roman_ur-ctl-0-d76-m0", "synthetic-roman_ur-ctl-0-d76-m1"], "question": "Maine notice kiya ke jab aap udaas the, to neend ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.817, "pi_jeffreys": 0.836},
+        {"key": "sleep:fear_anxiety", "topic": "sleep", "emotion": "fear_anxiety", "n": 25, "k": 4, "n_i": 33, "k_i": 3, "span_days": 69, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-0-d44-m1", "synthetic-roman_ur-ctl-0-d44-m2", "synthetic-roman_ur-ctl-0-d54-m0", "synthetic-roman_ur-ctl-0-d54-m1", "synthetic-roman_ur-ctl-0-d54-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to neend ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.783, "pi_jeffreys": 0.786},
+        {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "n": 25, "k": 3, "n_i": 33, "k_i": 5, "span_days": 69, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-0-d44-m1", "synthetic-roman_ur-ctl-0-d44-m2", "synthetic-roman_ur-ctl-0-d55-m0", "synthetic-roman_ur-ctl-0-d55-m1", "synthetic-roman_ur-ctl-0-d55-m2"], "question": "Maine notice kiya ke jab aap gusse mein the, to neend ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.3925, "pi_jeffreys": 0.3695},
+        {"key": "study:sadness", "topic": "study", "emotion": "sadness", "n": 27, "k": 9, "n_i": 31, "k_i": 6, "span_days": 75, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-0-d57-m0", "synthetic-roman_ur-ctl-0-d57-m1", "synthetic-roman_ur-ctl-0-d57-m2", "synthetic-roman_ur-ctl-0-d76-m0", "synthetic-roman_ur-ctl-0-d76-m1"], "question": "Maine notice kiya ke jab aap udaas the, to parhai ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.8785, "pi_jeffreys": 0.8805},
+        {"key": "study:fear_anxiety", "topic": "study", "emotion": "fear_anxiety", "n": 27, "k": 6, "n_i": 31, "k_i": 1, "span_days": 75, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-0-d54-m1", "synthetic-roman_ur-ctl-0-d54-m2", "synthetic-roman_ur-ctl-0-d59-m0", "synthetic-roman_ur-ctl-0-d59-m1", "synthetic-roman_ur-ctl-0-d59-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to parhai ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.9825, "pi_jeffreys": 0.989},
+        {"key": "study:anger", "topic": "study", "emotion": "anger", "n": 27, "k": 7, "n_i": 31, "k_i": 1, "span_days": 75, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-0-d51-m0", "synthetic-roman_ur-ctl-0-d51-m1", "synthetic-roman_ur-ctl-0-d55-m0", "synthetic-roman_ur-ctl-0-d55-m1", "synthetic-roman_ur-ctl-0-d55-m2"], "question": "Maine notice kiya ke jab aap gusse mein the, to parhai ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.9905, "pi_jeffreys": 0.995},
+        {"key": "work:sadness", "topic": "work", "emotion": "sadness", "n": 19, "k": 6, "n_i": 39, "k_i": 9, "span_days": 65, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-0-d57-m2", "synthetic-roman_ur-ctl-0-d61-m0", "synthetic-roman_ur-ctl-0-d61-m1", "synthetic-roman_ur-ctl-0-d65-m0", "synthetic-roman_ur-ctl-0-d65-m1"], "question": "Maine notice kiya ke jab aap udaas the, to kaam ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.7695, "pi_jeffreys": 0.77},
+        {"key": "work:fear_anxiety", "topic": "work", "emotion": "fear_anxiety", "n": 19, "k": 3, "n_i": 39, "k_i": 4, "span_days": 65, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-0-d30-m1", "synthetic-roman_ur-ctl-0-d30-m2", "synthetic-roman_ur-ctl-0-d44-m0", "synthetic-roman_ur-ctl-0-d44-m1", "synthetic-roman_ur-ctl-0-d44-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to kaam ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.76, "pi_jeffreys": 0.751},
+        {"key": "work:anger", "topic": "work", "emotion": "anger", "n": 19, "k": 3, "n_i": 39, "k_i": 5, "span_days": 65, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-0-d44-m1", "synthetic-roman_ur-ctl-0-d44-m2", "synthetic-roman_ur-ctl-0-d47-m0", "synthetic-roman_ur-ctl-0-d47-m1", "synthetic-roman_ur-ctl-0-d47-m2"], "question": "Maine notice kiya ke jab aap gusse mein the, to kaam ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.657, "pi_jeffreys": 0.641}
+      ],
+      "selections": [
+        {
+          "pi_0": 0.9,
+          "rejected_keys": [],
+          "insights": [
+            {"key": "study:anger", "topic": "study", "emotion": "anger", "pi_primary": 0.9905, "pi_jeffreys": 0.995, "n": 27, "k": 7, "n_i": 31, "k_i": 1, "evidence_ids": ["synthetic-roman_ur-ctl-0-d51-m0", "synthetic-roman_ur-ctl-0-d51-m1", "synthetic-roman_ur-ctl-0-d55-m0", "synthetic-roman_ur-ctl-0-d55-m1", "synthetic-roman_ur-ctl-0-d55-m2"], "question": "Maine notice kiya ke jab aap gusse mein the, to parhai ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "policy_version": "pattern-policy-0.1.0"},
+            {"key": "study:fear_anxiety", "topic": "study", "emotion": "fear_anxiety", "pi_primary": 0.9825, "pi_jeffreys": 0.989, "n": 27, "k": 6, "n_i": 31, "k_i": 1, "evidence_ids": ["synthetic-roman_ur-ctl-0-d54-m1", "synthetic-roman_ur-ctl-0-d54-m2", "synthetic-roman_ur-ctl-0-d59-m0", "synthetic-roman_ur-ctl-0-d59-m1", "synthetic-roman_ur-ctl-0-d59-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to parhai ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": [],
+          "insights": [
+            {"key": "study:anger", "topic": "study", "emotion": "anger", "pi_primary": 0.9905, "pi_jeffreys": 0.995, "n": 27, "k": 7, "n_i": 31, "k_i": 1, "evidence_ids": ["synthetic-roman_ur-ctl-0-d51-m0", "synthetic-roman_ur-ctl-0-d51-m1", "synthetic-roman_ur-ctl-0-d55-m0", "synthetic-roman_ur-ctl-0-d55-m1", "synthetic-roman_ur-ctl-0-d55-m2"], "question": "Maine notice kiya ke jab aap gusse mein the, to parhai ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.9,
+          "rejected_keys": ["study:anger"],
+          "insights": [
+            {"key": "study:fear_anxiety", "topic": "study", "emotion": "fear_anxiety", "pi_primary": 0.9825, "pi_jeffreys": 0.989, "n": 27, "k": 6, "n_i": 31, "k_i": 1, "evidence_ids": ["synthetic-roman_ur-ctl-0-d54-m1", "synthetic-roman_ur-ctl-0-d54-m2", "synthetic-roman_ur-ctl-0-d59-m0", "synthetic-roman_ur-ctl-0-d59-m1", "synthetic-roman_ur-ctl-0-d59-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to parhai ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": ["study:anger"],
+          "insights": []
+        }
+      ]
+    },
+    {
+      "name": "synthetic-roman_ur-ctl-1",
+      "source": "synthetic",
+      "generator": {
+        "seed": 7,
+        "language": "roman_ur",
+        "n_injected": 2,
+        "n_controls": 2,
+        "position": 3,
+        "user_id": "synthetic-roman_ur-ctl-1",
+        "injected_pairs": [],
+        "n_items": 131,
+        "items_sha256": "30d7ac4ace117d1d2af34fe425d502948dcbcb1da50f7b8487e2cd9ec5a9d8bb"
+      },
+      "candidates": [
+        {"key": "family:sadness", "topic": "family", "emotion": "sadness", "n": 34, "k": 8, "n_i": 32, "k_i": 1, "span_days": 77, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-1-d52-m2", "synthetic-roman_ur-ctl-1-d64-m0", "synthetic-roman_ur-ctl-1-d64-m1", "synthetic-roman_ur-ctl-1-d64-m2", "synthetic-roman_ur-ctl-1-d66-m0"], "question": "Maine notice kiya ke jab aap udaas the, to family ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.9905, "pi_jeffreys": 0.993},
+        {"key": "family:fear_anxiety", "topic": "family", "emotion": "fear_anxiety", "n": 34, "k": 8, "n_i": 32, "k_i": 11, "span_days": 77, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-1-d56-m0", "synthetic-roman_ur-ctl-1-d56-m1", "synthetic-roman_ur-ctl-1-d58-m0", "synthetic-roman_ur-ctl-1-d58-m1", "synthetic-roman_ur-ctl-1-d58-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to family ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.1695, "pi_jeffreys": 0.17},
+        {"key": "family:anger", "topic": "family", "emotion": "anger", "n": 34, "k": 3, "n_i": 32, "k_i": 0, "span_days": 77, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-1-d35-m0", "synthetic-roman_ur-ctl-1-d35-m1", "synthetic-roman_ur-ctl-1-d63-m0", "synthetic-roman_ur-ctl-1-d63-m1", "synthetic-roman_ur-ctl-1-d73-m0"], "question": "Maine notice kiya ke jab aap gusse mein the, to family ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.924, "pi_jeffreys": 0.9595},
+        {"key": "friends:sadness", "topic": "friends", "emotion": "sadness", "n": 31, "k": 6, "n_i": 35, "k_i": 3, "span_days": 75, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-1-d52-m1", "synthetic-roman_ur-ctl-1-d52-m2", "synthetic-roman_ur-ctl-1-d64-m0", "synthetic-roman_ur-ctl-1-d64-m1", "synthetic-roman_ur-ctl-1-d64-m2"], "question": "Maine notice kiya ke jab aap udaas the, to doston ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.892, "pi_jeffreys": 0.898},
+        {"key": "friends:fear_anxiety", "topic": "friends", "emotion": "fear_anxiety", "n": 31, "k": 9, "n_i": 35, "k_i": 10, "span_days": 75, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-1-d46-m2", "synthetic-roman_ur-ctl-1-d56-m0", "synthetic-roman_ur-ctl-1-d56-m1", "synthetic-roman_ur-ctl-1-d62-m0", "synthetic-roman_ur-ctl-1-d62-m1"], "question": "Maine notice kiya ke jab aap pareshan the, to doston ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.5255, "pi_jeffreys": 0.525},
+        {"key": "friends:anger", "topic": "friends", "emotion": "anger", "n": 31, "k": 1, "n_i": 35, "k_i": 2, "span_days": 75, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-1-d35-m0", "synthetic-roman_ur-ctl-1-d35-m1"], "question": "Maine notice kiya ke jab aap gusse mein the, to doston ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.3385, "pi_jeffreys": 0.312},
+        {"key": "money:sadness", "topic": "money", "emotion": "sadness", "n": 24, "k": 3, "n_i": 42, "k_i": 6, "span_days": 82, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-1-d33-m1", "synthetic-roman_ur-ctl-1-d33-m2", "synthetic-roman_ur-ctl-1-d64-m0", "synthetic-roman_ur-ctl-1-d64-m1", "synthetic-roman_ur-ctl-1-d64-m2"], "question": "Maine notice kiya ke jab aap udaas the, to paise ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.46, "pi_jeffreys": 0.4365},
+        {"key": "money:fear_anxiety", "topic": "money", "emotion": "fear_anxiety", "n": 24, "k": 7, "n_i": 42, "k_i": 12, "span_days": 82, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-1-d58-m1", "synthetic-roman_ur-ctl-1-d58-m2", "synthetic-roman_ur-ctl-1-d82-m0", "synthetic-roman_ur-ctl-1-d82-m1", "synthetic-roman_ur-ctl-1-d82-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to paise ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.545, "pi_jeffreys": 0.54},
+        {"key": "money:anger", "topic": "money", "emotion": "anger", "n": 24, "k": 0, "n_i": 42, "k_i": 3, "span_days": 82, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed money came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.1585, "pi_jeffreys": 0.0725},
+        {"key": "sleep:sadness", "topic": "sleep", "emotion": "sadness", "n": 24, "k": 4, "n_i": 42, "k_i": 5, "span_days": 74, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-1-d37-m0", "synthetic-roman_ur-ctl-1-d37-m1", "synthetic-roman_ur-ctl-1-d52-m0", "synthetic-roman_ur-ctl-1-d52-m1", "synthetic-roman_ur-ctl-1-d52-m2"], "question": "Maine notice kiya ke jab aap udaas the, to neend ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.724, "pi_jeffreys": 0.704},
+        {"key": "sleep:fear_anxiety", "topic": "sleep", "emotion": "fear_anxiety", "n": 24, "k": 9, "n_i": 42, "k_i": 10, "span_days": 74, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-1-d58-m0", "synthetic-roman_ur-ctl-1-d58-m1", "synthetic-roman_ur-ctl-1-d58-m2", "synthetic-roman_ur-ctl-1-d62-m0", "synthetic-roman_ur-ctl-1-d62-m1"], "question": "Maine notice kiya ke jab aap pareshan the, to neend ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.8765, "pi_jeffreys": 0.8735},
+        {"key": "sleep:anger", "topic": "sleep", "emotion": "anger", "n": 24, "k": 1, "n_i": 42, "k_i": 2, "span_days": 74, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-1-d63-m0", "synthetic-roman_ur-ctl-1-d63-m1"], "question": "Maine notice kiya ke jab aap gusse mein the, to neend ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.5275, "pi_jeffreys": 0.473},
+        {"key": "study:sadness", "topic": "study", "emotion": "sadness", "n": 25, "k": 4, "n_i": 41, "k_i": 5, "span_days": 80, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-1-d52-m1", "synthetic-roman_ur-ctl-1-d52-m2", "synthetic-roman_ur-ctl-1-d64-m0", "synthetic-roman_ur-ctl-1-d64-m1", "synthetic-roman_ur-ctl-1-d64-m2"], "question": "Maine notice kiya ke jab aap udaas the, to parhai ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.687, "pi_jeffreys": 0.6705},
+        {"key": "study:fear_anxiety", "topic": "study", "emotion": "fear_anxiety", "n": 25, "k": 8, "n_i": 41, "k_i": 11, "span_days": 80, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-1-d58-m2", "synthetic-roman_ur-ctl-1-d80-m0", "synthetic-roman_ur-ctl-1-d82-m0", "synthetic-roman_ur-ctl-1-d82-m1", "synthetic-roman_ur-ctl-1-d82-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to parhai ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.6845, "pi_jeffreys": 0.6895},
+        {"key": "study:anger", "topic": "study", "emotion": "anger", "n": 25, "k": 0, "n_i": 41, "k_i": 3, "span_days": 80, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed studies came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.142, "pi_jeffreys": 0.0655},
+        {"key": "work:sadness", "topic": "work", "emotion": "sadness", "n": 30, "k": 7, "n_i": 36, "k_i": 2, "span_days": 72, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-1-d48-m1", "synthetic-roman_ur-ctl-1-d48-m2", "synthetic-roman_ur-ctl-1-d64-m0", "synthetic-roman_ur-ctl-1-d64-m1", "synthetic-roman_ur-ctl-1-d64-m2"], "question": "Maine notice kiya ke jab aap udaas the, to kaam ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.9755, "pi_jeffreys": 0.9805},
+        {"key": "work:fear_anxiety", "topic": "work", "emotion": "fear_anxiety", "n": 30, "k": 7, "n_i": 36, "k_i": 12, "span_days": 72, "non_pi_gates_pass": true, "evidence_ids": ["synthetic-roman_ur-ctl-1-d37-m0", "synthetic-roman_ur-ctl-1-d37-m1", "synthetic-roman_ur-ctl-1-d42-m0", "synthetic-roman_ur-ctl-1-d42-m1", "synthetic-roman_ur-ctl-1-d42-m2"], "question": "Maine notice kiya ke jab aap pareshan the, to kaam ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "pi_primary": 0.2135, "pi_jeffreys": 0.196},
+        {"key": "work:anger", "topic": "work", "emotion": "anger", "n": 30, "k": 0, "n_i": 36, "k_i": 3, "span_days": 72, "non_pi_gates_pass": true, "evidence_ids": [], "question": "I've noticed work came up more than once when you felt frustrated. Does that match how it feels to you, or am I off?", "pi_primary": 0.0795, "pi_jeffreys": 0.0385}
+      ],
+      "selections": [
+        {
+          "pi_0": 0.9,
+          "rejected_keys": [],
+          "insights": [
+            {"key": "family:sadness", "topic": "family", "emotion": "sadness", "pi_primary": 0.9905, "pi_jeffreys": 0.993, "n": 34, "k": 8, "n_i": 32, "k_i": 1, "evidence_ids": ["synthetic-roman_ur-ctl-1-d52-m2", "synthetic-roman_ur-ctl-1-d64-m0", "synthetic-roman_ur-ctl-1-d64-m1", "synthetic-roman_ur-ctl-1-d64-m2", "synthetic-roman_ur-ctl-1-d66-m0"], "question": "Maine notice kiya ke jab aap udaas the, to family ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "policy_version": "pattern-policy-0.1.0"},
+            {"key": "work:sadness", "topic": "work", "emotion": "sadness", "pi_primary": 0.9755, "pi_jeffreys": 0.9805, "n": 30, "k": 7, "n_i": 36, "k_i": 2, "evidence_ids": ["synthetic-roman_ur-ctl-1-d48-m1", "synthetic-roman_ur-ctl-1-d48-m2", "synthetic-roman_ur-ctl-1-d64-m0", "synthetic-roman_ur-ctl-1-d64-m1", "synthetic-roman_ur-ctl-1-d64-m2"], "question": "Maine notice kiya ke jab aap udaas the, to kaam ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": [],
+          "insights": [
+            {"key": "family:sadness", "topic": "family", "emotion": "sadness", "pi_primary": 0.9905, "pi_jeffreys": 0.993, "n": 34, "k": 8, "n_i": 32, "k_i": 1, "evidence_ids": ["synthetic-roman_ur-ctl-1-d52-m2", "synthetic-roman_ur-ctl-1-d64-m0", "synthetic-roman_ur-ctl-1-d64-m1", "synthetic-roman_ur-ctl-1-d64-m2", "synthetic-roman_ur-ctl-1-d66-m0"], "question": "Maine notice kiya ke jab aap udaas the, to family ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.9,
+          "rejected_keys": ["family:sadness"],
+          "insights": [
+            {"key": "work:sadness", "topic": "work", "emotion": "sadness", "pi_primary": 0.9755, "pi_jeffreys": 0.9805, "n": 30, "k": 7, "n_i": 36, "k_i": 2, "evidence_ids": ["synthetic-roman_ur-ctl-1-d48-m1", "synthetic-roman_ur-ctl-1-d48-m2", "synthetic-roman_ur-ctl-1-d64-m0", "synthetic-roman_ur-ctl-1-d64-m1", "synthetic-roman_ur-ctl-1-d64-m2"], "question": "Maine notice kiya ke jab aap udaas the, to kaam ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "policy_version": "pattern-policy-0.1.0"},
+            {"key": "family:anger", "topic": "family", "emotion": "anger", "pi_primary": 0.924, "pi_jeffreys": 0.9595, "n": 34, "k": 3, "n_i": 32, "k_i": 0, "evidence_ids": ["synthetic-roman_ur-ctl-1-d35-m0", "synthetic-roman_ur-ctl-1-d35-m1", "synthetic-roman_ur-ctl-1-d63-m0", "synthetic-roman_ur-ctl-1-d63-m1", "synthetic-roman_ur-ctl-1-d73-m0"], "question": "Maine notice kiya ke jab aap gusse mein the, to family ka zikr ek se zyada baar aaya. Kya ye aap ko theek lagta hai, ya main ghalat samajh raha hoon?", "policy_version": "pattern-policy-0.1.0"}
+          ]
+        },
+        {
+          "pi_0": 0.99,
+          "rejected_keys": ["family:sadness"],
+          "insights": []
+        }
+      ]
+    }
+  ]
+}

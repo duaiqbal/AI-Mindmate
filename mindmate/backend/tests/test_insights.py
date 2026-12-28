@@ -141,10 +141,17 @@ def test_roman_urdu_question_hedged():
 
 
 def test_at_most_two_insights_and_deterministic():
-    items = list(GOOD)
-    for i, o in enumerate([0, 5, 10, 15, 20]):
-        items.append(_item(300 + i, o, ["study"], SAD))
-        items.append(_item(400 + i, o, ["money"], SAD))
+    # Inputs changed in task 5.5. The old inputs added separate sad study and
+    # money messages on the work days. Under the shipped `unit: message`
+    # (pattern-policy-0.2.0) those join the work baseline, as work does theirs,
+    # so no pair passed and the cap check was vacuous. Here one sad message per
+    # topic-day names all three topics: each topic has GOOD's counts, all three
+    # sadness pairs pass (m = 9) and the cap keeps two.
+    three = ["money", "study", "work"]
+    items = [_item(i, o, three, SAD) for i, o in enumerate([0, 5, 10, 15, 20])]
+    items += GOOD[5:]  # the six non-topic days, one of them sad
     out = _run(items)
-    assert len(out) <= 2
+    assert len(out) == 2
+    rest = _run(items, rejected={i.key for i in out})
+    assert [i.key for i in rest] == ["work:sadness"]  # the third pair also passed
     assert out == _run(items)
