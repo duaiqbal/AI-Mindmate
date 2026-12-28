@@ -94,7 +94,7 @@ Rules for all tasks: no dev servers, no network, no real LLM calls (`conftest.py
     - File `tests/test_prop_dirichlet.py`.
     - **Validates: Requirements 6.5, 6.6, 6.9**
 
-- [ ] 3. Evidence storage: migration and repositories
+- [x] 3. Evidence storage: migration and repositories
   - [x] 3.1 Migration `supabase/migrations/20270101000000_phase_c_reasoning.sql`
     - Add `analyses.reasoning_trace jsonb` (nullable), tables `evidence_items` and `insight_corrections` exactly as in design.md, RLS enabled, four policies each (`auth.uid() = user_id`), cascade from `auth.users`, `evidence_items.message_id` cascades from `messages`.
     - Tests (`tests/test_phase_c_migration.py`): parses with `sqlglot`, RLS enabled and four policies per new table, `reasoning_trace` nullable, no invented phone numbers; existing `test_migration_schema.py` still passes.
@@ -112,7 +112,7 @@ Rules for all tasks: no dev servers, no network, no real LLM calls (`conftest.py
     - Verification: `pytest tests/test_postgres_repository.py tests/test_data_rights_db.py` (skipped tests must be reported, not hidden).
     - _Requirements: 1.1, 1.5, 1.7, 10.6, 11.4_
 
-  - [ ] 3.4 RLS and cascade integration tests
+  - [x] 3.4 RLS and cascade integration tests
     - `tests/test_rls_phase_c.py` with the `pg_dsn` and `make_user` fixtures: user B cannot select, update or delete user A's evidence items or corrections; deleting a message removes its evidence item; `delete_all` removes new-table rows and returns the correct count; `reasoning_trace` round-trips through `add_analysis` and `export_all`.
     - Verification: `pytest tests/test_rls_phase_c.py`.
     - _Requirements: 1.5, 1.6, 1.7, 11.7, 11.8_
@@ -207,7 +207,7 @@ Rules for all tasks: no dev servers, no network, no real LLM calls (`conftest.py
     - File `tests/test_prop_rules_precedence.py`.
     - **Validates: Requirements 7.5, 7.6, 7.7**
 
-  - [ ] 7.4 Implement `app/reasoning/frame.py`
+  - [x] 7.4 Implement `app/reasoning/frame.py`
     - `ReasoningFrame` (Pydantic, `extra="forbid"`), `ReasoningTrace` model, and `build_frame(...)` that assembles strategy, language, band `none`, truncated observations (the user's own words from the current message and evidence snippets), unconfirmed possible feelings (nuances), pattern question, evidence ids, alternatives, allowed claims and `must_end_with_question`. No frame for `crisis_response`.
     - Tests (`tests/test_frame.py`): fields populated, no pattern gives null question and empty alternatives, ambiguity gives zero or two allowed claims, crisis builds nothing, extra fields rejected.
     - Verification: `pytest tests/test_frame.py`.
@@ -299,7 +299,7 @@ Rules for all tasks: no dev servers, no network, no real LLM calls (`conftest.py
     - _Requirements: 5.4, 5.5, 11.10_
 
 - [ ] 10. Synthetic-history evaluation (evaluation; first cut-line candidate)
-  - [ ] 10.1 Synthetic user generator
+  - [-] 10.1 Synthetic user generator
     - `ml/eval/synthetic_history.py`: seeded generator of users with 60 to 90 days, injected (topic, emotion) patterns with configured rates, no-pattern controls, per language (`en`, `roman_ur`); labels set directly; no model or LLM calls.
     - Tests (`tests/test_synthetic_generator.py`): same seed gives identical users; injected users contain the injected pair at the configured rate within tolerance; controls have equal rates across topic and non-topic days.
     - Verification: `pytest tests/test_synthetic_generator.py`.
