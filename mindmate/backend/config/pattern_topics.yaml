@@ -1,7 +1,10 @@
+# PENDING HUMAN REVIEW: draft content, not yet reviewed by a person.
+# Record the reviewer's name in `reviewed_by` once reviewed.
 # Everyday topics the user may mention. Used ONLY to notice what the user
 # themselves brought up alongside a feeling. Never used to assert a cause.
 # Human-editable. Markers are plain everyday words (en + roman_ur).
 version: "pattern-topics-0.1.0"
+reviewed_by: ""
 
 topics:
   work:

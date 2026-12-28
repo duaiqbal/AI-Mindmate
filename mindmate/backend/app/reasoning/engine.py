@@ -19,6 +19,8 @@ import yaml
 VALID_EMOTIONS = {"joy", "sadness", "fear_anxiety", "anger", "neutral"}
 VALID_STRATEGIES = {"crisis_response", "clarify", "reflect", "support"}
 
+VALID_TRENDS = {"rising", "falling", "not_enough_evidence"}
+
 _CONFIG_DIR = Path(__file__).resolve().parents[2] / "config"
 
 
@@ -29,8 +31,15 @@ class ReasoningInput:
     emotion: str
     confidence: float
     crisis: bool = False
+    # Phase C inputs. Defaults reproduce reasoning-rules-0.1.0 decisions.
+    pattern_available: bool = False
+    concern_available: bool = False
+    concern_ambiguous: bool = False
+    trend: str = "not_enough_evidence"
 
     def __post_init__(self) -> None:
+        if self.trend not in VALID_TRENDS:
+            raise ValueError(f"unknown trend: {self.trend!r}")
         if self.emotion not in VALID_EMOTIONS:
             raise ValueError(f"unknown emotion: {self.emotion!r}")
         if not 0.0 <= self.confidence <= 1.0:
@@ -83,7 +92,9 @@ class ReasoningEngine:
             return self._thresholds[name]
         raise ValueError(f"cannot resolve threshold reference: {ref!r}")
 
-    def _matches(self, when: dict[str, Any], inp: ReasoningInput) -> bool:
+    def _matches(
+        self, when: dict[str, Any], inp: ReasoningInput, rule_name: str = "unnamed"
+    ) -> bool:
         for key, expected in when.items():
             if key == "crisis":
                 if bool(inp.crisis) is not bool(expected):
@@ -94,14 +105,26 @@ class ReasoningEngine:
             elif key == "emotion_in":
                 if inp.emotion not in set(expected):
                     return False
+            elif key == "pattern_available":
+                if bool(inp.pattern_available) is not bool(expected):
+                    return False
+            elif key == "concern_available":
+                if bool(inp.concern_available) is not bool(expected):
+                    return False
+            elif key == "concern_ambiguous":
+                if bool(inp.concern_ambiguous) is not bool(expected):
+                    return False
+            elif key == "trend_in":
+                if inp.trend not in set(expected):
+                    return False
             else:
-                raise ValueError(f"unknown rule condition: {key!r}")
+                raise ValueError(f"unknown rule condition: {key!r} in rule {rule_name!r}")
         return True
 
     def decide(self, inp: ReasoningInput) -> Decision:
         for rule in self._rules:
             when = rule.get("when", {})
-            if self._matches(when, inp):
+            if self._matches(when, inp, rule.get("name", "unnamed")):
                 return Decision(
                     strategy=rule["strategy"],
                     matched_rule=rule.get("name", "unnamed"),

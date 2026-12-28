@@ -1,0 +1,31 @@
+# PENDING HUMAN REVIEW: draft content, not yet reviewed by a person.
+# Record the reviewer's name in `reviewed_by` once reviewed.
+# Closed, NON-CLINICAL list of everyday concerns. Each concern groups topics
+# from pattern_topics.yaml. A concern is only ever offered as a question the
+# user can correct, never as a diagnosis or a stated cause.
+# The roman_ur labels are an unreviewed draft and need a native speaker.
+version: "concerns-0.1.0"
+reviewed_by: ""
+
+concerns:
+  academic_pressure:
+    label: {en: academic pressure, roman_ur: parhai ka dabao}
+    topics: [study]
+  sleep_overload:
+    label: {en: sleep and overload, roman_ur: neend aur bohat zyada kaam}
+    topics: [sleep, work]
+  family_tension:
+    label: {en: family tension, roman_ur: ghar mein tanao}
+    topics: [family]
+  money_worry:
+    label: {en: money worry, roman_ur: paison ki fikar}
+    topics: [money]
+  connection:
+    label: {en: connection with others, roman_ur: logon se talluq}
+    topics: [friends, family]
+  future_uncertainty:
+    label: {en: uncertainty about the future, roman_ur: mustaqbil ke bare mein be-yaqeeni}
+    topics: [study, work]
+  self_criticism:
+    label: {en: being hard on yourself, roman_ur: khud par sakhti}
+    topics: [study, work]

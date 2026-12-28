@@ -8,6 +8,17 @@
 #   crisis           : bool   - safety layer flagged a crisis (highest priority)
 #   confidence       : float  - calibrated emotion-classifier confidence [0,1]
 #   emotion          : str    - one of joy|sadness|fear_anxiety|anger|neutral
+#   pattern_available: bool   - a Pattern_Insight passed the pattern policy
+#                               (default false)
+#   concern_available: bool   - at least one concern was ranked (default false)
+#   concern_ambiguous: bool   - top concerns overlap or too few concern-days
+#                               (default false)
+#   trend            : str    - rising|falling|not_enough_evidence
+#                               (default not_enough_evidence)
+# Conditions: crisis, confidence_below, emotion_in, pattern_available,
+#   concern_available, concern_ambiguous, trend_in (list). Unknown keys raise
+#   ValueError naming the rule. With the new inputs at their defaults this
+#   table decides exactly as reasoning-rules-0.1.0 did.
 #
 # Strategies (outputs):
 #   crisis_response  - fixed, pre-written safety response (LLM NOT called)
@@ -18,7 +29,7 @@
 # NOTE: thresholds live in config/thresholds.yaml and are tuned on the
 # validation split only (see tech.md evaluation rules).
 
-version: "reasoning-rules-0.1.0"
+version: "reasoning-rules-0.2.0"
 
 rules:
   # 1) Crisis always wins. The safety layer decides this; LLM is never called.
@@ -31,6 +42,13 @@ rules:
   - name: low_confidence_clarifies
     when:
       confidence_below: threshold.clarify
+    strategy: clarify
+
+  # 2b) Ambiguous concern -> ask, never present a single concern as the answer.
+  - name: ambiguous_concern_clarifies
+    when:
+      concern_available: true
+      concern_ambiguous: true
     strategy: clarify
 
   # 3) Confident negative/high-arousal emotions -> hedged reflection.

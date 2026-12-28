@@ -1,0 +1,38 @@
+# Terms that must never appear in concern labels, alternatives or user-facing
+# templates. Used only to assert absence. One term per line, matched as whole
+# words, case-insensitive. Not crisis content.
+depression
+depressed
+anxiety disorder
+bipolar
+schizophrenia
+ptsd
+trauma
+traumatic
+ocd
+adhd
+autism
+borderline
+psychosis
+panic disorder
+eating disorder
+anorexia
+bulimia
+personality disorder
+disorder
+diagnosis
+diagnosed
+syndrome
+mental illness
+mentally ill
+patient
+vulnerable
+fragile
+broken
+damaged
+abuse
+abused
+medication
+antidepressant
+therapy
+treatment

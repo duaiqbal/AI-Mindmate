@@ -91,6 +91,12 @@ def _snippet(text: str, limit: int = 80) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
+def build_question(topic_label: str, emotion: str, language: str) -> str:
+    """Hedged, correctable question: two things came up together, no cause."""
+    lang = language if language in _TEMPLATE else "en"
+    return _TEMPLATE[lang].format(topic=topic_label, feeling=_FEELING[lang][emotion])
+
+
 def detect_patterns(
     history: list[Turn],
     *,
@@ -125,9 +131,7 @@ def detect_patterns(
             if len(idx) < min_evidence:
                 continue
             label = (node.get("label") or {}).get(out_lang, topic)
-            question = _TEMPLATE[out_lang].format(
-                topic=label, feeling=_FEELING[out_lang][emotion]
-            )
+            question = build_question(label, emotion, out_lang)
             found.append(
                 Insight(
                     key=key,

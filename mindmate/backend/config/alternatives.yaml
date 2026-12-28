@@ -1,0 +1,88 @@
+# PENDING HUMAN REVIEW: draft content, not yet reviewed by a person.
+# Record the reviewer's name in `reviewed_by` once reviewed.
+# 2 to 3 short, hedged alternative explanations per concern per language.
+# They are offered next to a pattern question so the user can pick another
+# reading. None of them is a cause stated as fact. `match_terms` are words the
+# output validator looks for to confirm a reply mentioned an alternative.
+# The roman_ur entries are an unreviewed draft and need a native speaker.
+version: "alternatives-0.1.0"
+reviewed_by: ""
+
+alternatives:
+  academic_pressure:
+    en:
+      - text: "Maybe it is more about how much is due at once than about any one subject."
+        match_terms: [due at once, how much is due]
+      - text: "It could be about expectations, yours or other people's."
+        match_terms: [expectations]
+    roman_ur:
+      - text: "Shayad masla ye ho ke ek saath bohat kuch dena hai, kisi ek mazmoon ka nahi."
+        match_terms: [ek saath bohat kuch]
+      - text: "Ya shayad umeedon ka dabao ho, apni ya doosron ki."
+        match_terms: [umeedon]
+  sleep_overload:
+    en:
+      - text: "Maybe being tired makes everything else feel heavier."
+        match_terms: [being tired, tired makes]
+      - text: "It could be that there is simply too much on your plate right now."
+        match_terms: [too much on your plate]
+    roman_ur:
+      - text: "Shayad thakan ki wajah se baqi sab cheezein bhi bhari lagti hon."
+        match_terms: [thakan]
+      - text: "Ya shayad is waqt aap par kaam ka bojh bohat zyada ho."
+        match_terms: [kaam ka bojh]
+  family_tension:
+    en:
+      - text: "Maybe it is about wanting to feel understood at home."
+        match_terms: [feel understood]
+      - text: "It could be about something else that you carry into those moments."
+        match_terms: [something else]
+    roman_ur:
+      - text: "Shayad ye ghar mein samjhe jane ki khwahish ho."
+        match_terms: [samjhe jane]
+      - text: "Ya shayad koi aur baat ho jo aap un lamhon mein saath le jate hon."
+        match_terms: [koi aur baat]
+  money_worry:
+    en:
+      - text: "Maybe it is about wanting some certainty about the coming weeks."
+        match_terms: [certainty]
+      - text: "It could be about feeling you have little say in how things go."
+        match_terms: [little say]
+    roman_ur:
+      - text: "Shayad ye aane wale hafton ke bare mein yaqeen ki khwahish ho."
+        match_terms: [yaqeen]
+      - text: "Ya shayad ye ehsaas ho ke baton par aap ka ikhtiyar kam hai."
+        match_terms: [ikhtiyar]
+  connection:
+    en:
+      - text: "Maybe you are missing time with people more than any one person."
+        match_terms: [missing time]
+      - text: "It could be that you want to be heard rather than advised."
+        match_terms: [be heard]
+    roman_ur:
+      - text: "Shayad aap ko logon ke saath waqt guzarna yaad aa raha ho."
+        match_terms: [waqt guzarna]
+      - text: "Ya shayad aap chahte hon ke koi sirf sun le, mashwara na de."
+        match_terms: [sirf sun]
+  future_uncertainty:
+    en:
+      - text: "Maybe it is the not-knowing itself that feels hard, more than any one choice."
+        match_terms: [not-knowing, not knowing]
+      - text: "It could be that several decisions are waiting at the same time."
+        match_terms: [decisions are waiting]
+    roman_ur:
+      - text: "Shayad na-maloom hona hi mushkil lag raha ho, kisi ek faislay se zyada."
+        match_terms: [na-maloom]
+      - text: "Ya shayad kai faislay ek saath intezar mein hon."
+        match_terms: [faislay]
+  self_criticism:
+    en:
+      - text: "Maybe the bar you set for yourself is higher than what you would ask of a friend."
+        match_terms: [the bar, friend]
+      - text: "It could be that a tough day is being read as a verdict on you."
+        match_terms: [tough day]
+    roman_ur:
+      - text: "Shayad aap ne apne liye maiyar dost ke liye rakhe maiyar se ooncha rakha ho."
+        match_terms: [maiyar]
+      - text: "Ya shayad ek mushkil din ko apne bare mein faisla samajh liya ja raha ho."
+        match_terms: [mushkil din]

@@ -34,7 +34,7 @@ None added by task 1.1.
 
 ## UNVERIFIED
 
-- The master plan's figure P(theta_t > theta_i) of about 0.99 for Beta(5,2) against Beta(6,16). Task 2.2 computes it with a fixed seed. If it differs, the computed value is recorded here and the plan's figure stays UNVERIFIED.
+- The master plan's figure P(theta_t > theta_i) of about 0.99 for Beta(5,2) against Beta(6,16). Task 2.2 (`tests/test_stats_hand.py`) computed it: the exact closed-form value is 0.9848 (1 - 6 E[Y^5] + 5 E[Y^6] with Y ~ Beta(6,16)), and the Monte Carlo estimate with seed 1 and 200000 samples is 0.98526. The exact value rounds to 0.98 and the Monte Carlo estimate to 0.99, so "about 0.99" is only approximately right (0.985 is the honest figure). The plan's figure stays UNVERIFIED as stated; the computed values are the reference. The tests assert the computed values. Practical effect: this pair clears a `pi_0` of 0.90 and misses 0.99.
 - Whether a higher mood value means a better mood in the frontend (task 9.7).
 - Whether the safety detector will expose elevated bands. The frame field `band` is always `none` in Phase C.
 - Effect of UTC day boundaries on real users.
