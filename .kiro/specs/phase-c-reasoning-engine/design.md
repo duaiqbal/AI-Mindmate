@@ -156,7 +156,9 @@ Output `PatternInsight(key, topic, emotion, pi_primary, pi_jeffreys, n, k, n_i, 
 
 Files: `config/concerns.yaml` (ids, labels, topic keys, `reviewed_by`, version) and `config/alternatives.yaml` (per concern, per language, 2 to 3 short alternatives with `match_terms` used by the validator). Both start with `# PENDING HUMAN REVIEW`. A small English draft (about 5 concerns reusing the master plan examples: academic pressure, sleep and overload, family tension, money worry, connection, self-criticism) may ship with that marker; the `roman_ur` entries are drafted and marked the same; none is presented as reviewed. The loader enforces 2 to 3 alternatives per concern per language.
 
-Ranking: `N_c` = days on which any topic of concern c occurred on a difficult Emotion_Day. `alpha = 1 + N`. Means = `alpha_c / sum(alpha)`. Intervals for the top two concerns come from `credible_interval`. `ambiguous = (sum(N) < min_concern_days) or intervals overlap`. When ambiguous and at least two concerns have `N_c >= 1`, the frame lists both; when fewer, the decision table receives `concern_ambiguous=True` and selects `clarify`.
+Ranking: `N_c` = days on which any topic of concern c occurred on a difficult Emotion_Day (stored evidence plus the current message). `alpha = 1 + N`. Means = `alpha_c / sum(alpha)`. Intervals for the top two concerns come from `credible_interval`. `ambiguous = (sum(N) < min_concern_days) or intervals overlap`. When ambiguous and at least two concerns have `N_c >= 1`, the frame lists both; when fewer, it lists none.
+
+Decision inputs from the ranking: `concern_available` is true only when a topic of the current message belongs to a concern with `N_c >= 1`. `concern_ambiguous` is true when `ambiguous` holds and fewer than two concerns have `N_c >= 1`. The decision table selects `clarify` only when both are true, so a message that touches no concern with a concern-day keeps its usual strategy. The topic condition matters because, with the shipped placeholders (7 concerns, `pattern-policy-0.1.0`), a single concern stays ambiguous until it has 6 concern-days; without the condition every confident message in that period would be a `clarify` turn.
 
 ### Decision table (`reasoning/engine.py`, `config/reasoning_rules.yaml`)
 
@@ -167,7 +169,7 @@ Ranking: `N_c` = days on which any topic of concern c occurred on a difficult Em
 3. `ambiguous_concern_clarifies`: `concern_available: true`, `concern_ambiguous: true` gives `clarify`
 4. `confident_distress_reflects`, 5. `confident_positive_supports` (unchanged)
 
-With every new field at its default, rules 3 is skipped and the table equals version 0.1.0. `trend_in` and `pattern_available` are available to rules; Phase C ships them in the table only where a rule needs them (the pattern question rides on `reflect`/`support`), so they are implemented, validated, tested and documented but not required by the shipped rules. `pattern_available` and `trend` are therefore recorded in the trace for audit.
+The orchestrator fills `concern_available` and `concern_ambiguous` as defined under "Decision inputs from the ranking" in the Concerns section: rule 3 fires only when the current message touches an ambiguous concern that has at least one concern-day. With every new field at its default, rules 3 is skipped and the table equals version 0.1.0. `trend_in` and `pattern_available` are available to rules; Phase C ships them in the table only where a rule needs them (the pattern question rides on `reflect`/`support`), so they are implemented, validated, tested and documented but not required by the shipped rules. `pattern_available` and `trend` are therefore recorded in the trace for audit.
 
 ### ReasoningFrame (`reasoning/frame.py`)
 
@@ -187,7 +189,7 @@ class ReasoningFrame(BaseModel):
     must_end_with_question: bool
 ```
 
-`band` is `"none"` today because the safety layer returns only crisis or not; the field exists for S0 elevated bands (UNVERIFIED whether the safety detector will expose them; it is always `"none"` in Phase C). `must_end_with_question` is true when `pattern_question` is set or strategy is `clarify`. `allowed_claims` is the label of the presented concern (or both when ambiguous) in the user's language, and is empty when no concern is presented.
+`band` is `"none"` today because the safety layer returns only crisis or not; the field exists for S0 elevated bands (UNVERIFIED whether the safety detector will expose them; it is always `"none"` in Phase C). `must_end_with_question` is true when `pattern_question` is set or strategy is `clarify`, unless the turn's dialogue act forbids a question. The acts that forbid one are `summarize` and `offer_guidance` (always) and `discuss` when the user's message is a question; `persona.act_forbids_question` encodes this and matches the act guidance in the prompt. On such a turn the frame also has no `pattern_question` (so no pattern evidence ids or alternatives) and `respond` returns no insight; the insight can surface on a later turn. The strategy is unchanged, so its guidance (for `clarify`: do not guess) still reaches the prompt. `allowed_claims` is the label of the presented concern (or both when ambiguous) in the user's language, and is empty when no concern is presented.
 
 `build_prompt(frame=...)`: when given, `strategy`, `emotion`, `evidence` (possible feelings and pattern) are read from the frame and the legacy arguments are ignored. Observations go inside a delimited untrusted block like the conversation block. The old arguments keep working when `frame` is `None`.
 
@@ -199,6 +201,8 @@ class ReasoningFrame(BaseModel):
 - Residual risk, stated honestly: while the Roman Urdu list is empty, Roman Urdu drafts get only the English hard-rule patterns, the frame grounding and the question check. This is recorded in the trace (`roman_ur_patterns_loaded: false`) and in the evaluation report.
 
 Orchestrator flow: draft, validate. Hard violation gives the template immediately (as today). Grounding violation or repetition gives one regeneration with an instruction naming the failed requirement. The regeneration budget is one per user message, shared with the existing repetition retry. A second failure gives `neutral_fallback_template` (or `fallback_template` when an emotion exists), as today.
+
+`ChatResult` (`chat/orchestrator.py`) keeps its Phase B fields and adds three, each `None` on the crisis path and when no evidence history is passed: `frame` (the ReasoningFrame; also `None` when a Phase C config file failed), `reasoning_trace` (`pipeline` is `phase_c`, or `phase_b_fallback` when a config file failed) and `evidence_item` (this message's evidence item; its `message_id` is the placeholder `current` until the chat route stores the message in task 9.5). `insights` holds Phase B `Insight` objects without evidence history and Phase C `PatternInsight` objects with it. With evidence history it is empty unless the Phase C config loaded, the strategy is `reflect` or `support` and the dialogue act allows a question.
 
 ### Repository and API
 
@@ -459,7 +463,7 @@ For all seeds and policies, running the generator and evaluator twice gives iden
 
 | Failure | Behavior |
 |---|---|
-| `pattern_topics.yaml`, `pattern_policy.yaml`, `concerns.yaml` or `alternatives.yaml` missing or invalid | Loader returns an empty or `None` result and logs the file name (never content). No topics, no insights, trend `not_enough_evidence`, no concern. Trace records the version as `unavailable`. Chat still answers. |
+| `pattern_topics.yaml`, `pattern_policy.yaml`, `concerns.yaml` or `alternatives.yaml` missing or invalid | Loader returns an empty or `None` result and logs the file name (never content). With evidence history given, `respond` answers through the Phase B prompt (no frame) with the Phase B decision inputs and no pattern insight: neither the Phase C detector nor the legacy `detect_patterns` runs (Requirement 12.2). The current message's evidence item is still built (no topics if the cue file failed). The trace has `pipeline: "phase_b_fallback"`, the failed version as `unavailable`, no patterns and no concern; the trend is `not_enough_evidence` when the policy failed. Chat still answers. |
 | `reasoning_rules.yaml` has an unknown condition or strategy | `ValueError` naming the rule, raised when the engine loads (existing behavior, extended to new keys). |
 | Evidence read fails (DB error) | Logged without content. `respond` runs with no evidence history (legacy path). The request does not fail. |
 | Evidence write fails after the reply is generated | Logged. The reply and analysis are still stored; the missing evidence item only weakens later patterns. |

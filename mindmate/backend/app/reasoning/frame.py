@@ -63,7 +63,8 @@ class ReasoningTrace(BaseModel):
     regenerated: bool = False
     versions: dict[str, str] = Field(default_factory=dict)
     # "phase_b_fallback": a Phase C config file was missing or invalid, so the
-    # Phase B path produced the reply; its version reads "unavailable".
+    # Phase B prompt produced the reply, with no pattern insight; its version
+    # reads "unavailable".
     pipeline: Literal["phase_c", "phase_b_fallback"] = "phase_c"
 
 
@@ -97,6 +98,7 @@ def build_frame(
     policy: PatternPolicy | None = None,
     evidence_snippets: Sequence[str] = (),
     band: Literal["none", "elevated"] = "none",
+    question_allowed: bool = True,
 ) -> ReasoningFrame | None:
     """Assemble the frame, or None for the crisis path.
 
@@ -104,14 +106,17 @@ def build_frame(
     first insight. Alternatives accompany a pattern question (for the
     presented concerns); without a pattern they are empty. allowed_claims
     holds the presented concern labels: one when clear, two when ambiguous,
-    otherwise none.
+    otherwise none. ``question_allowed=False`` (the turn's dialogue act
+    forbids a question) gives no pattern question and no required closing
+    question; the strategy is kept.
     """
     if strategy == "crisis_response":
         return None
     lang = language if language in ("en", "roman_ur") else "en"
     limit = policy.observation_max_chars if policy else _DEFAULT_OBSERVATION_CHARS
 
-    insight = insights[0] if insights and strategy in ("reflect", "support") else None
+    offer = question_allowed and strategy in ("reflect", "support")
+    insight = insights[0] if insights and offer else None
 
     claims: list[str] = []
     alt_texts: list[str] = []
@@ -135,5 +140,6 @@ def build_frame(
         evidence_ids=list(insight.evidence_ids) if insight else [],
         alternatives=alt_texts,
         allowed_claims=claims,
-        must_end_with_question=strategy == "clarify" or insight is not None,
+        must_end_with_question=question_allowed
+        and (strategy == "clarify" or insight is not None),
     )

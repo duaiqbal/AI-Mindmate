@@ -125,7 +125,7 @@ Content boundary: topic cues, the concern ontology, alternative explanations and
 5. THE Reasoning_Engine SHALL compute the Concern_Posterior as Dirichlet(1 + N) and rank concerns by posterior mean.
 6. THE Reasoning_Engine SHALL compute credible intervals at the policy credible level for each concern using the policy seed.
 7. WHEN the credible intervals of the top two concerns overlap, or the sum of N_c is below the policy minimum concern-days, THE Reasoning_Engine SHALL set the Ambiguity_Flag to true.
-8. WHILE the Ambiguity_Flag is true, THE Reasoning_Engine SHALL present the top two concerns together or select the clarify strategy, and SHALL NOT present a single concern as the answer.
+8. WHILE the Ambiguity_Flag is true, THE Reasoning_Engine SHALL present the top two concerns together, select the clarify strategy or present no concern, and SHALL NOT present a single concern as the answer.
 9. FOR ALL count vectors, the posterior means SHALL sum to 1 within 1e-9 and each SHALL lie in [0, 1].
 10. WHEN a concern is presented, THE ReasoningFrame SHALL include its alternatives in the user's language.
 

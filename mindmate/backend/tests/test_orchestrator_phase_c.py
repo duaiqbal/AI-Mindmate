@@ -17,17 +17,23 @@ import app.reasoning.concerns as concerns_mod
 import app.reasoning.policy as policy_mod
 from app.chat import respond
 from app.chat.orchestrator import CURRENT_MESSAGE_ID
+from app.chat.persona import _STRATEGY_GUIDE
 from app.emotion.classifier import EmotionPrediction
 from app.language.normalizer import normalize
 from app.llm.gateway import GatewayConfig, LlmGateway
 from app.longitudinal.patterns import Turn
 from app.reasoning.evidence import EvidenceItem
 from app.safety.models import CrisisLexiconEntry
-from app.validator.output_validator import fallback_template, neutral_fallback_template
+from app.validator.output_validator import (
+    fallback_template,
+    neutral_fallback_template,
+    validate_reply,
+)
 
 SAD = {"joy": 0.02, "sadness": 0.9, "fear_anxiety": 0.03, "anger": 0.02, "neutral": 0.03}
 JOY = {"joy": 0.9, "sadness": 0.02, "fear_anxiety": 0.02, "anger": 0.02, "neutral": 0.04}
 FEAR = {"joy": 0.02, "sadness": 0.03, "fear_anxiety": 0.9, "anger": 0.02, "neutral": 0.03}
+LOW = {"joy": 0.1, "sadness": 0.4, "fear_anxiety": 0.3, "anger": 0.1, "neutral": 0.1}
 
 STUDY_TEXT = "My exams went badly again"
 MONEY_TEXT = "Rent is due and money is tight again"
@@ -68,8 +74,8 @@ def _gateway(*replies: str):
     return LlmGateway(GatewayConfig(model_name="fake"), provider), prompts
 
 
-def _history(topic: str) -> list[EvidenceItem]:
-    """Three sad topic-days spread over 20 days plus six calm non-topic days."""
+def _history(topic: str, topic_days: tuple[int, ...] = (20, 13, 6)) -> list[EvidenceItem]:
+    """Sad topic-days (by default three over 20 days) plus six calm non-topic days."""
     today = datetime.now(UTC).date()
 
     def item(i: int, days_ago: int, topics: list[str], probs: dict) -> EvidenceItem:
@@ -79,7 +85,7 @@ def _history(topic: str) -> list[EvidenceItem]:
             topic_cues_version="pattern-topics-0.1.0", model_version="stub-model",
         )
 
-    items = [item(i, d, [topic], SAD) for i, d in enumerate((20, 13, 6))]
+    items = [item(i, d, [topic], SAD) for i, d in enumerate(topic_days)]
     items += [item(10 + i, d, [], JOY) for i, d in enumerate((19, 18, 17, 16, 15, 12))]
     return items
 
@@ -273,3 +279,99 @@ def test_missing_config_falls_back_to_phase_b_and_notes_it(
     assert trace.patterns == [] and trace.concern is None and trace.evidence_ids == []
     assert trace.trend is not None and trace.trend["label"] == "not_enough_evidence"
     assert res.evidence_item is not None and res.evidence_item.topics == ["study"]
+
+
+# ---- Fixes after the first implementation (owner-approved) ----
+
+
+def test_config_fallback_answers_without_insights_and_never_runs_legacy(
+    monkeypatch, tmp_path
+):
+    # Requirement 12.2: evidence history given, so the legacy detector stays
+    # off even when a Phase C loader fails and the Phase B prompt answers.
+    monkeypatch.setattr(policy_mod, "_CONFIG_DIR", tmp_path)  # policy file not found
+
+    def legacy(*args, **kwargs):
+        raise AssertionError("legacy detect_patterns called with evidence history")
+
+    monkeypatch.setattr(orchestrator, "detect_patterns", legacy)
+    reply = "That sounds heavy. What part is hardest?"
+    gw, prompts = _gateway(reply)
+    res = respond(
+        "Work deadlines are stressing me out again", gateway=gw,
+        classifier=ProbClassifier(FEAR),
+        history=[Turn("My boss gave me another deadline", "fear_anxiety", "en")],
+        evidence_history=[],
+    )
+    assert res.strategy == "reflect" and res.insights == []
+    assert len(prompts) == 1 and "Possible pattern" not in prompts[0]
+    assert res.reply == reply and res.used_fallback is False
+    assert res.reasoning_trace is not None
+    assert res.reasoning_trace.pipeline == "phase_b_fallback"
+
+
+@pytest.mark.parametrize(
+    "text, strategy, rule",
+    [
+        # No topic at all.
+        ("I had a lovely walk in the park today", "support", "confident_positive_supports"),
+        # A topic whose concern (connection) has no concern-day.
+        ("I had a great time with my friends today", "support", "confident_positive_supports"),
+        # The ambiguous concern's own topic (money).
+        ("I paid the rent today and it felt good", "clarify", "ambiguous_concern_clarifies"),
+    ],
+)
+def test_ambiguous_concern_clarifies_only_when_the_message_touches_it(text, strategy, rule):
+    # money_worry has 2 concern-days: ambiguous (below min_concern_days).
+    res = respond(
+        text, classifier=ProbClassifier(JOY),
+        evidence_history=_history("money", topic_days=(13, 6)),
+    )
+    trace = res.reasoning_trace
+    assert trace is not None and trace.rule_id == rule and res.strategy == strategy
+    assert trace.concern is not None and trace.concern["ambiguous"] is True
+    assert trace.concern["concern_available"] is (strategy == "clarify")
+    assert res.frame is not None and res.frame.allowed_claims == []  # names no concern
+
+
+ANSWER = (
+    "Exams going badly more than once is discouraging. Looking at what changed "
+    "between them can help."
+)
+
+
+@pytest.mark.parametrize(
+    "scores, topic, strategy",
+    [
+        (LOW, None, "clarify"),  # low confidence: the strategy stays clarify
+        (SAD, "study", "reflect"),  # a study pattern passes the policy
+    ],
+)
+def test_direct_question_turn_needs_no_closing_question(scores, topic, strategy):
+    gw, prompts = _gateway(ANSWER)
+    res = respond(
+        "Why do my exams keep going badly?", gateway=gw, classifier=ProbClassifier(scores),
+        evidence_history=_history(topic) if topic else [],
+    )
+    assert res.dialogue_act == "discuss" and res.strategy == strategy
+    frame = res.frame
+    assert frame is not None and frame.must_end_with_question is False
+    assert frame.pattern_question is None and res.insights == []
+    assert "missing_question" not in validate_reply(ANSWER, "en", frame).violations
+    assert len(prompts) == 1 and res.reply == ANSWER and res.used_fallback is False
+    assert res.provenance["regenerated"] is False
+    # The strategy guidance (clarify: do not guess) still reaches the prompt.
+    assert f"Chosen strategy: {strategy} — {_STRATEGY_GUIDE[strategy]}" in prompts[0]
+    trace = res.reasoning_trace
+    assert trace is not None and bool(trace.patterns) is (topic is not None)
+    assert not any(p["surfaced"] for p in trace.patterns)  # can surface later
+
+
+def test_clarify_turn_without_a_forbidding_act_still_requires_the_question():
+    asked = "That sounds hard. What happened with the exams?"
+    gw, prompts = _gateway(UNGROUNDED, asked)
+    res = respond(STUDY_TEXT, gateway=gw, classifier=ProbClassifier(LOW), evidence_history=[])
+    assert res.strategy == "clarify" and res.dialogue_act == "discuss"  # user asked nothing
+    assert res.frame is not None and res.frame.must_end_with_question is True
+    assert len(prompts) == 2 and "missing_question" in prompts[1]
+    assert res.reply == asked and res.used_fallback is False

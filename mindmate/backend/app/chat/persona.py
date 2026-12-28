@@ -94,6 +94,21 @@ _ACT_GUIDE = {
     ),
 }
 
+# Acts whose guidance above says "Do not ask a question".
+_NO_QUESTION_ACTS = frozenset({"summarize", "offer_guidance"})
+
+
+def act_forbids_question(act: str | None, user_text: str, language: str) -> bool:
+    """True when this turn's act guidance tells the model not to ask a question.
+
+    summarize and offer_guidance never ask; discuss asks none when the user
+    asked a question (the "do not end with a question" line in the prompt).
+    """
+    if act in _NO_QUESTION_ACTS:
+        return True
+    return act == "discuss" and is_question(user_text, language)
+
+
 _DELIMS = re.compile(r"[<>]{3,}")
 
 

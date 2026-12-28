@@ -2,7 +2,13 @@
 
 from app.chat.acts import VALID_ACTS
 from app.chat.dialogue import DialogueState
-from app.chat.persona import _ACT_GUIDE, PATTERN_PREFIX, PERSONA_VERSION, build_prompt
+from app.chat.persona import (
+    _ACT_GUIDE,
+    PATTERN_PREFIX,
+    PERSONA_VERSION,
+    act_forbids_question,
+    build_prompt,
+)
 
 
 def _p(**kw):
@@ -53,6 +59,20 @@ def test_summarize_and_guidance_forbid_questions():
 def test_discuss_with_user_question_forbids_ending_question():
     assert "do not end with a question" in _p(act="discuss", user_text="Why is the sky blue?")
     assert "do not end with a question" not in _p(act="discuss", user_text="I like rain")
+
+
+def test_act_forbids_question_matches_the_act_guidance():
+    # summarize and offer_guidance never ask; discuss asks none when the user asked.
+    for text, expected in (
+        ("I like rain", {"summarize", "offer_guidance"}),
+        ("Why is the sky blue?", {"summarize", "offer_guidance", "discuss"}),
+    ):
+        forbidding = {a for a in VALID_ACTS if act_forbids_question(a, text, "en")}
+        assert forbidding == expected
+        for act in VALID_ACTS:
+            out = _p(act=act, user_text=text).lower()
+            told = "do not ask a question" in out or "do not end with a question" in out
+            assert told is (act in forbidding), act
 
 
 def test_pattern_text_only_with_insights():

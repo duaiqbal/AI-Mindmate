@@ -19,7 +19,8 @@ Everything degrades safely:
   * emotion model missing  -> confidence 0.0 -> gate picks "clarify"
   * LLM provider missing/fails -> safe template fallback
   * reply violates hard-rules -> replaced by safe template
-  * Phase C config missing/invalid -> Phase B path, noted in the trace
+  * Phase C config missing/invalid -> Phase B prompt with no pattern insight
+    (the legacy detector stays off), noted in the trace
 
 A provenance dict (versions) is returned for reproducible logging.
 """
@@ -42,7 +43,12 @@ from app.chat.dialogue import (
     build_state,
     is_mood_question,
 )
-from app.chat.persona import PATTERN_PREFIX, PERSONA_VERSION, build_prompt
+from app.chat.persona import (
+    PATTERN_PREFIX,
+    PERSONA_VERSION,
+    act_forbids_question,
+    build_prompt,
+)
 from app.chat.repetition import is_repetitive
 from app.emotion.classifier import EmotionClassifier, ModelNotAvailable, get_classifier
 from app.emotion.nuance import tag_nuances
@@ -142,7 +148,7 @@ class ChatResult:
 
 @dataclass(frozen=True)
 class _PhaseCConfig:
-    """Versioned Phase C config. A missing part means the Phase B path answers."""
+    """Versioned Phase C config. A missing part: the Phase B prompt answers, no insight."""
 
     policy: PatternPolicy | None
     cues: TopicCues
@@ -177,13 +183,14 @@ class _Analysis:
 
     candidates: list[PatternInsight]  # passed the pattern policy; not yet strategy-gated
     concern: ConcernResult
-    concern_available: bool  # decision input: some concern has a concern-day
+    concern_available: bool  # decision input: this message touches a concern with a day
     concern_ambiguous: bool  # decision input: ambiguous and fewer than two to show
 
 
 def _analyse(
     items: list[EvidenceItem],
     *,
+    current_topics: Collection[str],
     policy: PatternPolicy,
     ontology: ConcernOntology,
     cues: TopicCues,
@@ -193,14 +200,19 @@ def _analyse(
     candidates = detect_pattern_insights(
         items, policy=policy, thresholds=thresholds, rejected_keys=rejected, topics=cues
     )
-    concern = rank_concerns(concern_counts(items, ontology, thresholds), policy)
+    counts = concern_counts(items, ontology, thresholds)
+    concern = rank_concerns(counts, policy)
     seen = sum(1 for r in concern.ranking if r.count >= 1)
+    # Available only when this message's topics belong to a concern that has a
+    # concern-day (history plus this message): an unrelated message is never
+    # turned into a clarify turn by an ambiguous concern.
+    touched = [c.id for c in ontology.concerns if set(c.topics) & set(current_topics)]
     # Ambiguous with two or more candidate concerns: the frame shows the top
     # two together. Ambiguous with fewer: ask (rule ambiguous_concern_clarifies).
     return _Analysis(
         candidates=candidates,
         concern=concern,
-        concern_available=seen >= 1,
+        concern_available=any(counts[cid] >= 1 for cid in touched),
         concern_ambiguous=concern.ambiguous and seen < 2,
     )
 
@@ -387,11 +399,14 @@ def respond(
         trend = classify_trend(list(mood_points or []), phase_c.policy)
         missing = phase_c.missing()
         if missing:
-            log.warning("phase C config unavailable (%s); Phase B path used", ", ".join(missing))
+            log.warning(
+                "phase C config unavailable (%s); Phase B prompt, no insights", ", ".join(missing)
+            )
         else:
             assert phase_c.policy is not None and phase_c.ontology is not None
             analysis = _analyse(
                 [*_coerce_evidence(evidence_history), evidence_item],
+                current_topics=evidence_item.topics,
                 policy=phase_c.policy,
                 ontology=phase_c.ontology,
                 cues=phase_c.cues,
@@ -416,13 +431,15 @@ def respond(
     provenance["threshold_version"] = decision.threshold_version
 
     # 3b) Patterns (hedged questions, with evidence), only for reflect/support.
-    # Phase C uses stored evidence; Phase B scans the conversation.
+    # Phase C uses stored evidence; Phase B scans the conversation, but never
+    # when evidence history was given (Requirement 12.2): if Phase C config
+    # failed, the reply carries no pattern insight.
     pattern_insights: list[PatternInsight] = []
     legacy_insights: list[Insight] = []
     if decision.strategy in _INSIGHT_STRATEGIES:
         if analysis is not None:
             pattern_insights = list(analysis.candidates)
-        elif history:
+        elif history and evidence_history is None:
             turns = [*history, Turn(user_text, emotion, lang.language)]
             legacy_insights = detect_patterns(
                 turns, language=lang.language, dismissed=dismissed
@@ -454,8 +471,14 @@ def respond(
     feelings_ok = _mentions_feelings(user_text, lang.language)
 
     # 3d) Phase C: the ReasoningFrame is the only psychology in the prompt.
+    # A turn whose act forbids a question (summarize, offer_guidance, discuss
+    # answering the user's question) offers no pattern question and needs no
+    # closing question; the insight can surface on a later turn.
     frame: ReasoningFrame | None = None
     if analysis is not None and phase_c is not None:
+        question_allowed = not act_forbids_question(act_decision.act, user_text, lang.language)
+        if not question_allowed:
+            pattern_insights, insights = [], []
         frame = build_frame(
             strategy=decision.strategy,
             language=lang.language,
@@ -467,6 +490,7 @@ def respond(
             ontology=phase_c.ontology,
             alternatives=phase_c.alternatives,
             policy=phase_c.policy,
+            question_allowed=question_allowed,
         )
 
     # 4) Build prompt + call the LLM. No gateway/provider -> safe template.

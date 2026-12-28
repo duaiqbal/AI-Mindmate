@@ -258,7 +258,7 @@ Rules for all tasks: no dev servers, no network, no real LLM calls (`conftest.py
     - **Validates: Requirements 9.2, 9.3**
 
 - [ ] 9. Orchestrator, trace, chat route and API
-  - [-] 9.1 Phase C branch in `respond`
+  - [x] 9.1 Phase C branch in `respond`
     - Add optional arguments `evidence_history`, `rejected_keys`, `mood_points` (all default `None`). When `evidence_history` is not `None`: build current-message evidence, compute insights, trend and concerns, call the extended decision table, build the frame, prompt via `frame=`, validate with the frame, regenerate at most once (shared budget with the repetition retry), record the `ReasoningTrace` in the result. When it is `None`: behavior identical to Phase B (legacy `detect_patterns`). Crisis path unchanged: no frame, no evidence, no LLM. Insights only for `reflect` or `support`. `ChatResult` gains `frame` and `reasoning_trace` (defaults `None`).
     - Tests (`tests/test_orchestrator_phase_c.py`, fake gateway): crisis never calls the gateway and creates no evidence; ambiguity gives `clarify`; grounding failure regenerates once then falls back; hard violation falls back without regeneration; no evidence history reproduces Phase B results (existing orchestrator tests pass unchanged).
     - Verification: `pytest tests/test_orchestrator_phase_c.py tests/test_chat_orchestrator.py tests/test_chat_insights.py tests/test_safety_layer.py`.

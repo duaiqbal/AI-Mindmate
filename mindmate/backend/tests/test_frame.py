@@ -72,6 +72,15 @@ def test_pattern_ignored_for_clarify():
     assert f.must_end_with_question is True
 
 
+def test_act_without_question_drops_pattern_and_closing_question():
+    f = _frame(insights=[_insight()], concern_result=_result(False), question_allowed=False)
+    assert f.pattern_question is None and f.evidence_ids == [] and f.alternatives == []
+    assert f.must_end_with_question is False
+    assert f.allowed_claims == [ONTO.concerns[0].labels["en"]]  # unchanged
+    clarify = _frame(strategy="clarify", question_allowed=False)
+    assert clarify.strategy == "clarify" and clarify.must_end_with_question is False
+
+
 @pytest.mark.parametrize("counts", [(5, 5), (3, 0), (0, 0)])
 def test_ambiguity_gives_zero_or_two_claims(counts):
     f = _frame(insights=[_insight()], concern_result=_result(True, counts))
