@@ -73,6 +73,11 @@ class ReasoningEngine:
         }
         self._validate()
 
+    @property
+    def thresholds(self) -> dict[str, float]:
+        """Numeric thresholds by name (a copy), e.g. ``clarify``."""
+        return dict(self._thresholds)
+
     def _validate(self) -> None:
         for rule in self._rules:
             strat = rule.get("strategy")

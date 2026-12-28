@@ -62,6 +62,9 @@ class ReasoningTrace(BaseModel):
     roman_ur_patterns_loaded: bool = False
     regenerated: bool = False
     versions: dict[str, str] = Field(default_factory=dict)
+    # "phase_b_fallback": a Phase C config file was missing or invalid, so the
+    # Phase B path produced the reply; its version reads "unavailable".
+    pipeline: Literal["phase_c", "phase_b_fallback"] = "phase_c"
 
 
 def _truncate(text: str, limit: int) -> str:
