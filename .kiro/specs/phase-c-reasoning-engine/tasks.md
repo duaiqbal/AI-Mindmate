@@ -107,7 +107,7 @@ Rules for all tasks: no dev servers, no network, no real LLM calls (`conftest.py
     - Verification: `pytest tests/test_repository_phase_c.py tests/test_data_rights.py tests/test_chat_persistence.py`.
     - _Requirements: 1.1, 1.7, 10.6, 11.4_
 
-  - [ ] 3.3 Postgres repository implementation
+  - [x] 3.3 Postgres repository implementation
     - In `app/db/postgres.py` implement the same methods with parameterised SQL inside the RLS session; extend `_DELETE_ORDER` (new tables first), `export_all` and `_ANALYSIS_COLS` (`reasoning_trace`); `add_analysis` stores `Jsonb(reasoning_trace)`. Upsert uses `on conflict (user_id, insight_key) do update`.
     - Verification: `pytest tests/test_postgres_repository.py tests/test_data_rights_db.py` (skipped tests must be reported, not hidden).
     - _Requirements: 1.1, 1.5, 1.7, 10.6, 11.4_

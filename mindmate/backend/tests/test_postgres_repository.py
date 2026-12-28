@@ -55,6 +55,7 @@ def test_consents_and_export_shape(repo, users):
     assert set(data) == {
         "user_id", "exported_at", "profile", "consents", "conversations",
         "messages", "analyses", "moods", "memory",
+        "evidence_items", "insight_corrections",
     }
     assert data["user_id"] == a
     assert (len(data["moods"]), len(data["memory"]), len(data["consents"])) == (1, 1, 1)

@@ -23,7 +23,7 @@ import json
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
 import psycopg
@@ -42,12 +42,19 @@ _MESSAGE_COLS = (
 _ANALYSIS_COLS = (
     "id::text as id, message_id::text as message_id, emotion_label, confidence, "
     "strategy, lexicon_version, threshold_version, rule_table_version, "
-    "model_version, dialogue_act, provenance, created_at"
+    "model_version, dialogue_act, provenance, reasoning_trace, created_at"
 )
+_EVIDENCE_COLS = (
+    "id::text as id, message_id::text as message_id, day, language, topics, "
+    "emotion_probs, topic_cues_version, model_version, created_at"
+)
+_CORRECTION_COLS = "id::text as id, insight_key, status, created_at"
 
 # Child tables first so each DELETE's rowcount is the rows actually removed
 # (deleting a parent first would cascade silently and under-count).
 _DELETE_ORDER = (
+    ("evidence_items", "user_id"),
+    ("insight_corrections", "user_id"),
     ("analyses", "user_id"),
     ("messages", "user_id"),
     ("conversations", "user_id"),
@@ -254,6 +261,7 @@ class PostgresRepository:
         strategy: str | None,
         dialogue_act: str | None,
         provenance: dict[str, Any],
+        reasoning_trace: dict | None = None,
     ) -> dict:
         uid = _valid_user_id(user_id)
         mid = _valid_item_id(message_id)
@@ -264,8 +272,8 @@ class PostgresRepository:
             cur.execute(
                 "insert into analyses (user_id, message_id, emotion_label, confidence, "
                 "strategy, lexicon_version, threshold_version, rule_table_version, "
-                "model_version, dialogue_act, provenance) "
-                "select %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s "
+                "model_version, dialogue_act, provenance, reasoning_trace) "
+                "select %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s "
                 "where exists (select 1 from messages where id = %s and user_id = %s) "
                 f"returning {_ANALYSIS_COLS}",
                 (
@@ -277,6 +285,7 @@ class PostgresRepository:
                     *versions,
                     dialogue_act,
                     Jsonb(provenance),
+                    None if reasoning_trace is None else Jsonb(reasoning_trace),
                     mid,
                     uid,
                 ),
@@ -285,6 +294,116 @@ class PostgresRepository:
             if row is None:
                 raise LookupError("message not found")
             return row
+
+    def add_evidence(
+        self,
+        user_id: str,
+        message_id: str,
+        *,
+        day: date,
+        language: str | None,
+        topics: list[str],
+        emotion_probs: dict[str, float] | None,
+        topic_cues_version: str,
+        model_version: str | None,
+    ) -> dict:
+        """Store derived evidence for one message (never the message text).
+
+        One item per message: a second call replaces the first.
+        """
+        uid = _valid_user_id(user_id)
+        mid = _valid_item_id(message_id)
+        if mid is None:
+            raise LookupError("message not found")
+        with self._session(uid) as cur:
+            # The EXISTS guard means a conflict can only hit the caller's own row.
+            cur.execute(
+                "insert into evidence_items (user_id, message_id, day, language, "
+                "topics, emotion_probs, topic_cues_version, model_version, created_at) "
+                "select %s, %s, %s, %s, %s, %s, %s, %s, clock_timestamp() "
+                "where exists (select 1 from messages where id = %s and user_id = %s) "
+                "on conflict (message_id) do update set "
+                "id = gen_random_uuid(), day = excluded.day, "
+                "language = excluded.language, topics = excluded.topics, "
+                "emotion_probs = excluded.emotion_probs, "
+                "topic_cues_version = excluded.topic_cues_version, "
+                "model_version = excluded.model_version, "
+                "created_at = excluded.created_at "
+                f"returning {_EVIDENCE_COLS}",
+                (
+                    uid,
+                    mid,
+                    day,
+                    language,
+                    list(topics),
+                    None if emotion_probs is None else Jsonb(emotion_probs),
+                    topic_cues_version,
+                    model_version,
+                    mid,
+                    uid,
+                ),
+            )
+            row = cur.fetchone()
+            if row is None:
+                raise LookupError("message not found")
+            return row
+
+    def list_evidence(
+        self, user_id: str, since: date | None = None, limit: int = 2000
+    ) -> list[dict]:
+        """The most recent ``limit`` items from ``since``, oldest first."""
+        uid = _valid_user_id(user_id)
+        if limit <= 0:
+            return []
+        with self._session(uid) as cur:
+            cur.execute(
+                f"select {_EVIDENCE_COLS} from ("
+                "select * from evidence_items where user_id = %s "
+                "and (%s::date is null or day >= %s::date) "
+                "order by day desc, created_at desc, id desc limit %s"
+                ") e order by day, created_at, id",
+                (uid, since, since, limit),
+            )
+            return cur.fetchall()
+
+    def list_message_snippets(
+        self, user_id: str, message_ids: list[str]
+    ) -> dict[str, str]:
+        uid = _valid_user_id(user_id)
+        ids = [i for i in (_valid_item_id(m) for m in message_ids) if i is not None]
+        if not ids:
+            return {}
+        with self._session(uid) as cur:
+            cur.execute(
+                "select id::text as id, content from messages "
+                "where user_id = %s and id = any(%s::uuid[])",
+                (uid, ids),
+            )
+            return {r["id"]: r["content"] for r in cur.fetchall()}
+
+    def upsert_insight_correction(
+        self, user_id: str, insight_key: str, status: str
+    ) -> dict:
+        uid = _valid_user_id(user_id)
+        with self._session(uid) as cur:
+            cur.execute(
+                "insert into insight_corrections (user_id, insight_key, status) "
+                "values (%s, %s, %s) "
+                "on conflict (user_id, insight_key) do update set status = excluded.status "
+                f"returning {_CORRECTION_COLS}",
+                (uid, insight_key, status),
+            )
+            return cur.fetchone()
+
+    def list_insight_corrections(self, user_id: str) -> list[dict]:
+        uid = _valid_user_id(user_id)
+        with self._session(uid) as cur:
+            cur.execute(
+                f"select {_CORRECTION_COLS} from insight_corrections "
+                "where user_id = %s order by created_at, id",
+                (uid,),
+            )
+            return cur.fetchall()
 
     def list_recent_turns(
         self, user_id: str, conversation_id: str, limit: int
@@ -353,6 +472,18 @@ class PostgresRepository:
                 (uid,),
             )
             memory = cur.fetchall()
+            cur.execute(
+                f"select {_EVIDENCE_COLS} from evidence_items where user_id = %s "
+                "order by created_at, id",
+                (uid,),
+            )
+            evidence_items = cur.fetchall()
+            cur.execute(
+                f"select {_CORRECTION_COLS} from insight_corrections "
+                "where user_id = %s order by created_at, id",
+                (uid,),
+            )
+            insight_corrections = cur.fetchall()
             exported_at = datetime.now(UTC)
         return {
             "user_id": uid,
@@ -364,6 +495,8 @@ class PostgresRepository:
             "analyses": analyses,
             "moods": moods,
             "memory": memory,
+            "evidence_items": evidence_items,
+            "insight_corrections": insight_corrections,
         }
 
     def delete_all(self, user_id: str) -> int:
