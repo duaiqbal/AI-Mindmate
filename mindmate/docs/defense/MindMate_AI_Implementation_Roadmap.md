@@ -1,6 +1,6 @@
 # MindMate AI: Implementation Roadmap
 
-Companion to `MindMate_AI_Master_Technical_Documentation.md` (sections 2 and 7). Starting point: commit `586d318`, verified on 2026-12-16 (backend 270 passed, ruff clean; frontend 20 passed at `586d318`). Estimated completion: **about 52%** (weighted; master document section 2.5).
+Companion to `MindMate_AI_Master_Technical_Documentation.md` (sections 2 and 7). Status at commit `6ecea69` (Phase B done except memory tiers): fresh runs give backend 383 passed and frontend 48 passed (ruff and ESLint not re-run, UNVERIFIED). Earlier baseline: commit `586d318`, 2026-12-16 (backend 270 passed, ruff clean; frontend 20 passed). Estimated completion: **about 62%** (weighted estimate, 61.5 out of 100; master document section 2.5).
 
 Rules for every task: one task per run; record the raw output of `pytest`, `ruff`, `vitest`, `eslint`; the owner verifies before the next task; nothing is reported as a result unless it came from a run.
 
@@ -14,7 +14,8 @@ Rules for every task: one task per run; record the raw output of `pytest`, `ruff
 | Rule modules | normaliser, language ID, strategy table, nuances, validator, with tests |
 | Conversational intelligence (Phase A) | `.kiro/specs/conversation-intelligence/` tasks 1-8 complete |
 | English emotion (Phase 1 steps 1-3) | `.kiro/specs/emotion-pretrained/` tasks 1-3; `docs/eval_reports/emotion_en.md` |
-| Database schema with RLS | `supabase/migrations/...sql`, live and static tests |
+| Database schema with RLS | `supabase/migrations/...sql`, live and static tests; now used by the app through `PostgresRepository` |
+| Phase B: login, persistence, consent, rate limit, data rights (memory tiers not built) | commits `85cff6c`, `acde7a0`, `e43a2c4`, `1d94318`, `7050cb6`, `6ecea69`; decisions `0004` and `0005`; backend 383 and frontend 48 tests passing |
 | CI configuration | `.github/workflows/ci.yml` |
 
 ---
@@ -57,17 +58,22 @@ Rules for every task: one task per run; record the raw output of `pytest`, `ruff
 - **Acceptance:** an end-to-end test with a fixture lexicon (in tests only); a recall report on the human set.
 - **Risk:** keyword lists miss paraphrases; an ML crisis classifier would need labelled data, which only humans can provide.
 
-## Step 4. Phase B: login, persistence, consent, memory
+## Step 4. Phase B: login, persistence, consent, memory (DONE except memory tiers)
 
-- **Auth:** Supabase Auth in the frontend; backend `get_current_user_id` verifies the JWT (signature and expiry) and returns the user id.
-- **Repository:** implement the existing `Repository` protocol (`backend/app/db/repository.py`) against Supabase using the user's token so RLS applies; the service-role key stays on the server.
-- **Persistence:** store conversations, messages and `analyses` (including the provenance dictionary).
-- **Consent:** store it through `/v1/consent` and require it on the server before chat, memory and trends.
-- **Abuse control:** a per-user rate limit on `/v1/chat`.
-- **Account deletion:** `DELETE /v1/account` removes the auth user and, by cascade, all rows.
-- **Memory tiers:** short-term recent turns kept on the server (no longer trusted from the client); long-term user-confirmed facts; pattern records with evidence, timestamps and a status of hypothesis, user_confirmed or user_rejected.
+**Done (verified in code and by tests; decisions `docs/decisions/0004-auth-and-persistence.md` and `0005-frontend-security-deps.md`):**
+- **Auth** (commit `85cff6c`): `backend/app/auth/jwt.py` verifies Supabase access tokens against the project JWKS, ES256 and RS256 only (HS256 rejected), and `get_current_user_id` returns the user id.
+- **Repository** (commit `acde7a0`): `PostgresRepository` runs `SET LOCAL ROLE authenticated` and sets `request.jwt.claim.sub`, so RLS applies; the service-role key stays on the server.
+- **Persistence and consent gate** (commit `e43a2c4`): conversations, messages and `analyses` with provenance are stored; `/v1/chat` returns 403 `consent_required` without stored consent.
+- **Abuse control** (commit `e43a2c4`): per-user rate limit on `/v1/chat`, `CHAT_RATE_LIMIT_PER_MINUTE`, default 20.
+- **Data rights** (commit `1d94318`): full export and `DELETE /v1/account` through the Supabase Admin API.
+- **Frontend** (commit `7050cb6`): Supabase login, stored consent, screens on the real API.
+- **Frontend security fix** (commit `6ecea69`): dev-server and audit findings patched, decision `0005`.
+
+**Not done:**
+- **Memory tiers:** no tier code exists in `backend/app`; memory is a flat `memory_items` list. Still to build: long-term user-confirmed facts and pattern records with evidence, timestamps and a status of hypothesis, user_confirmed or user_rejected.
 - **Database changes:** a new migration for `evidence_items` and memory status fields, with RLS on each.
-- **Acceptance:** route tests with and without a token; a cross-user isolation test through the app; a consent-gating test; a deletion test.
+- **Live check:** no run against a live Supabase project is recorded (UNVERIFIED).
+- **Acceptance still open:** a cross-user isolation test through the app against a live project.
 
 ## Step 5. Phase C: psychological reasoning on stored evidence
 
@@ -145,9 +151,11 @@ flowchart LR
 
 | After step | Estimated total |
 |---|---|
-| now | about 52% |
+| now (Phase B done except memory tiers; 61.5 in master document 2.5) | about 62% |
 | 1 and 2 | about 58% |
 | 3 | about 61% |
-| 4 | about 70% |
+| 4 (done, except memory tiers) | already included in "now"; the other rows below were projected from the earlier 52% base and are not recomputed (UNVERIFIED) |
 | 5 and 6 | about 85% |
 | 7 and 8 | about 95-100% |
+
+Rows that changed in the weighted table (master document section 2.5, weights unchanged, estimate not measurement): Database schema and RLS 90% to 95% (3.8), Mood, memory, consent, export APIs 70% to 90% (3.6), Frontend 55% to 75% (6.0), Login, persistence, memory tiers 5% to 65% (7.8). Total 51.7 to 61.5.

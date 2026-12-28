@@ -21,7 +21,7 @@ Diagnosis requires trained clinicians, clinical data and regulatory responsibili
 University students and young professionals in Pakistan. Informal Pakistani writing online is very often Roman Urdu, which has no standard spelling and little labelled data, so it is both important and under-served. Urdu script is out of scope for this FYP because we had no verified emotion model or time to evaluate it. (master 1.4, 3.2)
 
 **[C] Q5. Isn't a chatbot for mental wellness inherently risky? Why build it at all?**
-Yes, which is why the design puts safety first and keeps it out of the LLM's control, asks rather than guesses when unsure, and never diagnoses. The honest limitation today is that the crisis content (phrases and helplines) is not yet written, so the safety layer cannot trigger. We would not deploy publicly before that and login exist. (master 2.4, 5.6)
+Yes, which is why the design puts safety first and keeps it out of the LLM's control, asks rather than guesses when unsure, and never diagnoses. The honest limitation today is that the crisis content (phrases and helplines) is not yet written, so the safety layer cannot trigger. We would not deploy publicly before that exists. Login is already implemented; a live Supabase test is not yet done (UNVERIFIED). (master 2.4, 4.7, 5.6)
 
 ---
 
@@ -96,7 +96,7 @@ A core emotion should count as present if any one of its fine emotions is strong
 Neither fits a core label cleanly; forcing them would add label noise. The dataset preparation dropped them too, so the model's evaluation and the core label set stay consistent. A user feeling disgust will usually still score on anger or neutral.
 
 **[I] Q26. What psychological reasoning does MindMate actually perform today?**
-Rule-based reasoning within one conversation: nuances from a feeling taxonomy, a strategy from the emotion and its confidence, a dialogue act from the conversation state, a recurring topic-and-feeling pattern from at least two user turns (offered as a question with the user's own words as evidence), and a gentle challenge to all-or-nothing statements. It does **not** yet reason across sessions, because there is no login or storage. (master 3.4)
+Rule-based reasoning within one conversation: nuances from a feeling taxonomy, a strategy from the emotion and its confidence, a dialogue act from the conversation state, a recurring topic-and-feeling pattern from at least two user turns (offered as a question with the user's own words as evidence), and a gentle challenge to all-or-nothing statements. It does **not** yet reason across sessions: login and storage now exist, but no evidence is stored and the reasoning engine (Phase C) is not built. (master 3.4)
 
 **[A] Q27. How will you detect a pattern without inventing one?**
 Planned Beta-Binomial model: for a topic and an emotion, count topic-days and how many carried that emotion, compare with non-topic days, and show an insight only if `P(rate on topic days > rate otherwise) >= pi_0` with at least 3 topic-days over 2 or more weeks. The result can be explained as "based on these entries", and the user can reject it. (master 3.4)
@@ -172,13 +172,13 @@ The frontend sends the message and the last 10 turns. The API validates the requ
 The model was evaluated on raw text, so feeding normalised text (lowercased, punctuation stripped) would be train/serve skew. Safety and nuance matching use keyword lists, which work better on normalised text because spelling variants are unified.
 
 **[A] Q44. Describe your database design.**
-Supabase Postgres with 9 tables, row-level security on all of them (`auth.uid() = user_id`), and cascade delete from the auth user. It is tested on an ephemeral Postgres. The app does **not** connect to it yet; it uses an in-memory store, so data is lost on restart. (master 4.5)
+Supabase Postgres with 9 tables, row-level security on all of them (`auth.uid() = user_id`), and cascade delete from the auth user. It is tested on an ephemeral Postgres. The app connects to it through `PostgresRepository`, which drops to the `authenticated` role and sets the verified user id for each operation so RLS applies. The in-memory store is only a development fallback. No live Supabase run is recorded (UNVERIFIED). (master 4.5)
 
 **[E] Q45. Why row-level security instead of checks in application code?**
 With RLS the database itself refuses another user's rows, even if application code has a bug. Combined with querying using the user's own token, a missing check in the API cannot leak data. Application checks alone fail silently when someone forgets one.
 
-**[C] Q46. Five of your API groups return errors outside tests. Is your backend unfinished?**
-Partly, yes. `get_current_user_id` deliberately raises until real JWT verification exists, so those routes do not silently run without a user. The chat and opener work. Login and persistence are the next phase, and the schema they need is already built and tested.
+**[C] Q46. Is your backend finished?**
+Partly. Phase B is done: the API verifies Supabase JWTs (ES256 and RS256 only), stores data per user with RLS, enforces consent and rate limits chat. Not done: memory tiers, the reasoning engine, the crisis content, and a live Supabase test (UNVERIFIED). (master 4.7)
 
 ---
 
@@ -219,7 +219,7 @@ With decision theory: predict crisis when `P(crisis | x) > C_fp / (C_fp + C_fn)`
 It is the most important gap, and we say so openly. The mechanism and its tests exist; the phrases and helplines must be written and verified by people, because generating crisis content or inventing phone numbers with a machine would be irresponsible. Until it exists, the system must not be deployed to real users.
 
 **[C] Q57. Is `/v1/chat` secure?**
-Not for public deployment: it has no authentication and no rate limit, so anyone who can reach it can spend the LLM quota. Login, a consent gate and rate limiting are in the next phase.
+It requires a verified Bearer token, stored consent (403 `consent_required` otherwise) and is rate limited per user (default 20 per minute, `CHAT_RATE_LIMIT_PER_MINUTE`). The limiter is in process memory, so several workers multiply the limit. It has not been tested on a live Supabase project (UNVERIFIED). (master 4.7, 5.3)
 
 ---
 
@@ -250,7 +250,7 @@ We claim only that this combination was not found in the sources we reviewed. Ea
 **[C] Q64. List your biggest limitations honestly.**
 1. Roman Urdu has no emotion results yet.
 2. The safety content does not exist, so the crisis detector never fires.
-3. There is no login or persistence.
+3. There are no memory tiers, and login and persistence have not been tested on a live Supabase project (UNVERIFIED).
 4. Live LLM replies are currently failing.
 5. The English test set is easier than real chat, and leakage from the model author's training is unverified.
 6. Language ID is a heuristic with unmeasured accuracy.
@@ -263,7 +263,7 @@ We claim only that this combination was not found in the sources we reviewed. Ea
 ## 12. Testing, evaluation and results
 
 **[B] Q65. How do you test the system?**
-270 backend tests (unit, API, database with live Postgres for row-level security, an architecture test for safety independence) and 20 frontend tests, plus an offline harness of 16 scripted conversations. (master 8.1)
+383 backend tests (unit, API, database with live Postgres for row-level security, an architecture test for safety independence) and 48 frontend tests (latest run at commit `6ecea69`), plus an offline harness of 16 scripted conversations. (master 8.1)
 
 **[I] Q66. What exactly can you claim from your results?**
 English accuracy 0.7575 (0.7446-0.7699), macro-F1 0.7104 (0.6889-0.7308) on 4,404 frozen test messages; calibration error reduced from 0.130 to 0.023; about 19 ms median latency on one laptop; and that the specified rules hold in tests. Nothing about Roman Urdu, safety recall, real conversation quality or user benefit. (master 8.9)
@@ -288,7 +288,7 @@ A CPU-only Docker image for the API (models fetched at build time, not stored in
 Inference is about 19 ms per message on one CPU core group, and the model is loaded once per process, so horizontal scaling means more API containers. The LLM provider's rate limits are the real bottleneck, not our code. The database scales with Supabase's plan.
 
 **[A] Q72. What would you build next with more time?**
-In order: the LLM provider fix and Roman Urdu emotion; the human-written safety content; login and persistence; reasoning on stored evidence; then evaluation. RAG, a distortion tagger and voice are optional extras only after that. (roadmap)
+In order: the LLM provider fix and Roman Urdu emotion; the human-written safety content; memory tiers and a live Supabase test (login and persistence are already built); reasoning on stored evidence; then evaluation. RAG, a distortion tagger and voice are optional extras only after that. (roadmap)
 
 ---
 
@@ -305,6 +305,6 @@ In order: the LLM provider fix and Roman Urdu emotion; the human-written safety 
 | Where is strategy defined? | `backend/config/reasoning_rules.yaml` |
 | Where are dialogue acts defined? | `backend/config/dialogue_acts.yaml` |
 | How many tables, all with RLS? | 9 |
-| Backend tests passing? | 270 |
+| Backend tests passing? | 383 (frontend 48) |
 | Is Urdu script supported? | No, out of scope |
 | Does the LLM decide safety? | No, never |

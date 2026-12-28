@@ -13,8 +13,8 @@ flowchart LR
     MSW["MSW mocks (dev): all routes except /v1/chat and /v1/chat/opener"]
   end
   subgraph API["FastAPI (backend/app/main.py)"]
-    CHAT["/v1/chat, /v1/chat/opener (no auth)"]
-    OTHER["/v1/mood, /memory, /consent, /export, /account (auth stub raises)"]
+    CHAT["/v1/chat (JWT, consent gate, rate limit), /v1/chat/opener (no auth)"]
+    OTHER["/v1/mood, /memory, /consent, /export, /account (JWT)"]
     ORCH["chat/orchestrator.py respond()"]
   end
   subgraph Pipeline["In-process modules"]
@@ -31,8 +31,8 @@ flowchart LR
     VAL["validator/output_validator + guards"]
   end
   OR["OpenRouter API (free models: currently 429/404)"]
-  MEM[("InMemoryRepository")]
-  PG[("Supabase Postgres + RLS: schema only, not connected")]
+  MEM[("InMemoryRepository (development fallback only)")]
+  PG[("Supabase Postgres + RLS via PostgresRepository (live run UNVERIFIED)")]
   ONNX[("ml/export/en/model_quantized.onnx (gitignored)")]
 
   UI --> CHAT --> ORCH
@@ -40,8 +40,9 @@ flowchart LR
   ORCH --> NORM --> LID --> SAFE --> EMO --> NUA --> RSN --> PAT --> DLG --> PER --> GW --> VAL
   EMO --> ONNX
   GW --> OR
-  OTHER --> MEM
-  PG -. no code connects .- API
+  OTHER --> PG
+  CHAT --> PG
+  OTHER -.dev only.-> MEM
 ```
 
 ---
@@ -81,7 +82,7 @@ sequenceDiagram
     else provider error (today: 429/404)
       L-->>O: error -> template
     end
-    O-->>A: ChatResult (+ provenance, dropped by API)
+    O-->>A: ChatResult (+ provenance, stored in analyses)
     A-->>U: reply, strategy, emotion, confidence, dialogue_act, nuances, insights
   end
 ```

@@ -2,7 +2,7 @@
 
 **Project:** MindMate AI: An Emotion-Aware Multilingual Conversational AI Companion for Personalized Mental Wellness Support
 **Institution:** Department of Information Technology, The University of Haripur (Final Year Project)
-**Document date:** 2026-12-16. Evidence was collected from the repository at commit `586d318` plus a live re-run of the test suites on that date.
+**Document date:** 2026-12-16. Evidence was collected from the repository at commit `586d318` plus a live re-run of the test suites on that date. **Progress update (Phase B):** sections 1.2, 2.4, 2.5, 4.2, 4.5, 4.7, 5.3, 8.1 and the status rows in 2.3 were updated against HEAD `6ecea69` with fresh test runs (backend 383 passed, frontend 48 passed). Sections not named here still describe the 2026-12-16 state.
 **Companion documents (same folder):** `MindMate_AI_Architecture_Diagrams.md`, `MindMate_AI_Implementation_Roadmap.md`, `MindMate_AI_Viva_Question_Bank.md`. This master document is the reference; the others expand on it and must not contradict it.
 
 ## How to read this document
@@ -38,7 +38,7 @@ MindMate addresses a narrower, defensible problem: **a non-diagnostic companion 
 | 3 | Route low-confidence cases to "clarify" instead of guessing | **IMPLEMENTED** (threshold 0.55 is a placeholder; tuning PLANNED) |
 | 4 | Strategy chosen by an auditable decision table | **IMPLEMENTED** |
 | 5 | Self-discovery: nuances and patterns offered as questions with evidence | **PARTIAL**: rules implemented; patterns use client-sent history, not stored history |
-| 6 | Mood tracking, user-visible memory, consent, export and delete | **PARTIAL**: APIs work on an in-memory store; no login, no persistence |
+| 6 | Mood tracking, user-visible memory, consent, export and delete | **PARTIAL**: JWT login, Postgres persistence with RLS, stored consent, export and delete via the Admin API are implemented and tested; a live Supabase run is UNVERIFIED (commits `85cff6c` to `7050cb6`) |
 | 7 | Independent safety layer the LLM cannot control | **PARTIAL**: mechanism implemented; crisis phrases and helplines not yet written by humans |
 | 8 | Per-language evaluation with 95% confidence intervals | **PARTIAL**: English emotion evaluated; everything else PLANNED |
 | 9 | Voice input | **PLANNED** (lowest priority, optional) |
@@ -87,7 +87,8 @@ A conventional chatbot sends the user's text to an LLM and returns whatever come
 - Read the source of every backend module, the frontend, the SQL migration, configuration files, notebooks, datasets metadata and documents.
 - Re-ran the test suites on 2026-12-16 with the LLM key blocked: **backend 270 passed** (`pytest -q`), **ruff: all checks passed**. One earlier run the same day reported 4 errors in the live-database (RLS) tests; rerunning them alone twice gave 4 passed each time. The machine's C: drive was found completely full (0.00 GB free), which most likely caused the intermittent failure. Status: **IMPLEMENTED, intermittently UNVERIFIED on a full disk**.
 - **Frontend:** 20 tests passed, ESLint and TypeScript clean at commit `586d318` (verified 2026-12-15). Re-running on 2026-12-16 failed with `ENOSPC: no space left on device` before any test ran, so today's frontend status is **UNVERIFIED (environment, not code)**.
-- Size: backend application code 2,560 lines of Python, backend tests 1,947 lines, frontend 1,146 lines of TypeScript/TSX.
+- **Fresh runs at HEAD `6ecea69` (Phase B update):** backend `pytest -q`: **383 passed**, 1 warning (a pytest cache permission warning, not a test failure). Frontend `vitest run`: **48 passed** in 6 test files. Ruff and ESLint were not re-run for this update (UNVERIFIED).
+- Size (2026-12-16, before Phase B): backend application code 2,560 lines of Python, backend tests 1,947 lines, frontend 1,146 lines of TypeScript/TSX.
 
 ## 2.2 Repository layout (actual)
 
@@ -144,10 +145,11 @@ One function runs every message through, in this exact order:
 | PII masking | `backend/app/llm/pii.py:19 mask_pii` | masks emails, http(s) URLs, phone-like digit runs | IMPLEMENTED (names and addresses not masked) |
 | Output validator | `backend/app/validator/output_validator.py:78 validate_reply` | English regexes for diagnosis, medication and unstated cause; templates | IMPLEMENTED; no Roman Urdu patterns |
 | Chat API | `backend/app/api/chat.py:72 chat`, `:60 split_history` | history with roles and acts, untrusted values coerced, returns `dialogue_act` | IMPLEMENTED (8 contract tests) |
-| Mood, memory, consent, export, delete APIs | `backend/app/api/mood.py`, `memory.py`, `consent.py`, `data_rights.py` | CRUD over `InMemoryRepository` | PARTIAL: `backend/app/api/deps.py:21 get_current_user_id` raises without a test override; data lost on restart |
-| Database schema with RLS | `supabase/migrations/20250101000000_init_schema.sql` | 9 tables, RLS on all, cascade delete | IMPLEMENTED in SQL (static + 4 live tests); not used by the app |
+| Mood, memory, consent, export, delete APIs | `backend/app/api/mood.py`, `memory.py`, `consent.py`, `data_rights.py` | CRUD behind `get_current_user_id` (Bearer JWT); `PostgresRepository` when `SUPABASE_DB_URL` is set, `InMemoryRepository` only when `APP_ENV=development` | IMPLEMENTED against mocks and an ephemeral Postgres; live Supabase run UNVERIFIED (commits `85cff6c`, `acde7a0`, `1d94318`) |
+| Database schema with RLS | `supabase/migrations/20250101000000_init_schema.sql` | 9 tables, RLS on all, cascade delete | IMPLEMENTED in SQL (static + 4 live tests); wired: `backend/app/db/postgres.py PostgresRepository` queries it under `SET LOCAL ROLE authenticated` (commit `acde7a0`); live Supabase run UNVERIFIED |
 | Frontend chat | `frontend/src/chat/ChatScreen.tsx`, `Composer.tsx`, `MessageBubble.tsx` | opener, bubbles, last 10 turns with acts, thinking and error states, retry, accessibility | IMPLEMENTED (tests at `586d318`) |
-| Other screens | `frontend/src/mood`, `dashboard`, `memory`, `settings`, `consent` | UI over mock API | PARTIAL: mocked in development; consent kept only in component state |
+| Login and consent | `frontend/src/auth/` (`LoginScreen.tsx`, `AuthProvider.tsx`, `supabase.ts`), `frontend/src/AppShell.tsx` | Supabase sign-in, Bearer token sent by `api/client.ts`, consent read from and posted to `/v1/consent`, 403 `consent_required` returns the user to the consent screen | IMPLEMENTED (commit `7050cb6`; 48 frontend tests); no browser run recorded, UNVERIFIED |
+| Other screens | `frontend/src/mood`, `dashboard`, `memory`, `settings`, `consent` | UI over the real API (`screens.api.test.tsx`); MSW still serves mocks in `import.meta.env.DEV` | PARTIAL: no live-backend browser check recorded |
 | Datasets | `ml/data/prepare_datasets.py`, `ml/data/processed/stats.json` | GoEmotions (en) and RUEmoCorp (roman_ur) mapped to 5 labels, frozen test sets with sha256 | IMPLEMENTED (hashes re-verified) |
 | English evaluation | `ml/eval/emotion_eval.py`, `docs/eval_reports/emotion_en.md` | metrics with intervals on the frozen test split | IMPLEMENTED |
 | CI | `.github/workflows/ci.yml` | ruff, pytest, pip-audit, eslint, vitest, build, npm audit, gitleaks | IMPLEMENTED as configuration; run results not recorded in the repo (UNVERIFIED) |
@@ -158,8 +160,8 @@ One function runs every message through, in this exact order:
 |---|---|---|---|
 | LLM replies | PARTIAL | On 2026-12-15 both free Gemma models returned HTTP 429 and ERNIE returned HTTP 404 under the privacy filter | Every reply is currently a template; real conversation quality is unmeasured |
 | Crisis content | PARTIAL | No lexicon file, no helplines in the database, crisis resources not passed | Safety layer cannot trigger |
-| Login and persistence | PARTIAL / PLANNED | No JWT verification, no Supabase repository | Five API groups fail outside tests; nothing survives a restart; `/v1/chat` is open |
-| Consent enforcement | PARTIAL | Consent is a frontend `useState` only | Server processes text without stored consent |
+| Login and persistence | PARTIAL | Done: JWT verification, `PostgresRepository`, stored conversations, messages and analyses. Not done: memory tiers (only flat `memory_items`), live Supabase test (UNVERIFIED) | Data survives restarts only against a real database; pattern and memory tiers do not exist |
+| Consent enforcement | IMPLEMENTED | Server returns 403 `consent_required` before chat unless the latest `data_processing` consent is unrevoked (`backend/app/api/deps.py require_consent`) | None known; live Supabase check UNVERIFIED |
 | Roman Urdu emotion | PLANNED | Model not converted | Roman Urdu messages always get "clarify" |
 | Clarify threshold | PARTIAL | `config/thresholds.yaml` `clarify: 0.55` is a placeholder | Not yet tuned on validation |
 | Psychological reasoning on stored history | PLANNED | No persisted evidence; patterns use client-sent history | No reasoning across sessions |
@@ -178,20 +180,28 @@ The percentage is a **weighted estimate**, not a measurement. Weights reflect ea
 | Datasets and frozen test sets | 5 | 100% | 5.0 | Completed |
 | Rule modules (normaliser, language ID, decision table, nuances, validator) | 8 | 90% | 7.2 | Completed |
 | Conversational intelligence layer | 10 | 90% | 9.0 | Completed (Roman Urdu wording pending review) |
-| Database schema and RLS | 4 | 90% | 3.6 | Completed (not wired) |
+| Database schema and RLS | 4 | 95% | 3.8 | Completed and wired (live Supabase run UNVERIFIED) |
 | Documentation | 3 | 80% | 2.4 | Partial |
 | LLM connection | 4 | 70% | 2.8 | Partial (provider blocked) |
-| Mood, memory, consent, export APIs | 4 | 70% | 2.8 | Partial |
-| Frontend | 8 | 55% | 4.4 | Partial |
+| Mood, memory, consent, export APIs | 4 | 90% | 3.6 | Mostly done (authenticated, stored, consent-gated; live Supabase UNVERIFIED) |
+| Frontend | 8 | 75% | 6.0 | Partial (login, stored consent, real API screens; no reasoning UI, no browser run) |
 | Safety layer | 8 | 50% | 4.0 | Partial (content missing) |
 | Emotion model (English done end to end; Roman Urdu and threshold pending) | 12 | 50% | 6.0 | Partial |
 | Evaluation and ablation | 8 | 25% | 2.0 | Partial |
 | Reasoning engine on stored history | 10 | 15% | 1.5 | Pending |
 | Deployment | 4 | 10% | 0.4 | Pending |
-| Login, persistence, memory tiers | 12 | 5% | 0.6 | Pending |
-| **Total** | **100** | | **51.7** | **about 52%** |
+| Login, persistence, memory tiers | 12 | 65% | 7.8 | Partial (auth, persistence, consent, rate limit, deletion done; memory tiers not built) |
+| **Total** | **100** | | **61.5** | **estimate, about 62%** |
 
-**About the 57% figure.** 57% was a projected value for after the remaining emotion steps (Roman Urdu and threshold tuning) and the LLM provider fix. Neither is done yet, so the evidence supports **about 52%**.
+**Arithmetic (Points = Weight x Done).** 5.0 + 7.2 + 9.0 + 3.8 + 2.4 + 2.8 + 3.6 + 6.0 + 4.0 + 6.0 + 2.0 + 1.5 + 0.4 + 7.8 = **61.5** out of 100. The weights are unchanged and sum to 100. The total is an estimate, not a measurement. It was 51.7 before Phase B.
+
+**Why each row changed (evidence):**
+- Database schema and RLS, 90% to 95%: `PostgresRepository` now queries it under `SET LOCAL ROLE authenticated` with `request.jwt.claim.sub` set (`backend/app/db/postgres.py`, commit `acde7a0`). Not 100% because no live Supabase run is recorded.
+- Mood, memory, consent, export APIs, 70% to 90%: routes require a verified Bearer token, read and write Postgres, and export and delete are complete (commits `85cff6c`, `acde7a0`, `1d94318`). Not 100% for the same live-run reason.
+- Frontend, 55% to 75%: Supabase login, stored consent and screens over the real API (commit `7050cb6`), plus a dependency security fix (commit `6ecea69`); 48 tests pass. No reasoning UI and no browser run.
+- Login, persistence, memory tiers, 5% to 65%: JWT verification via JWKS, stored conversations, messages and analyses, consent gate, per-user rate limit (`CHAT_RATE_LIMIT_PER_MINUTE`, default 20) and account deletion are done (commits `85cff6c` to `7050cb6`, decision `0004`). Memory tiers are not built: a search of `backend/app` finds no tier code, only the flat `memory_items` table.
+
+**About the 57% figure.** 57% was a projected value for after the remaining emotion steps (Roman Urdu and threshold tuning) and the LLM provider fix. Those are still not done. The 62% above comes from Phase B, not from them.
 
 ## 2.6 Contradictions between documents and code
 
@@ -201,9 +211,9 @@ The percentage is a **weighted estimate**, not a measurement. Weights reflect ea
 | Proposal 7.2: pooled XLM-R fine-tuned on both languages | Pre-trained models, one per language (owner decision, no local training) | Proposal needs an update; `.kiro/specs/emotion-model/` is superseded by `.kiro/specs/emotion-pretrained/` |
 | Proposal 7.7: provider "Qwen or Llama via Groq" | OpenRouter with Gemma and ERNIE free models (`docs/decisions/0001-llm-provider.md`) | Proposal out of date |
 | Proposal 10: `GET /v1/crisis-resources` implemented | Exists only as a frontend mock | Proposal overstates |
-| Proposal 13: "backend 126 tests, frontend 14" | 270 backend and 20 frontend today | Proposal out of date |
+| Proposal 13: "backend 126 tests, frontend 14" | 383 backend and 48 frontend in the latest run at HEAD `6ecea69` | Proposal out of date |
 | `.kiro/specs/emotion-model/design.md`: threshold "currently 0.65" | `config/thresholds.yaml` has 0.55 | Old spec is superseded |
-| `.kiro/steering/tech.md`: shadcn/ui, supabase-js, Framer Motion | shadcn/ui and supabase-js are not installed; Framer Motion is installed but unused | Steering file or frontend needs alignment |
+| `.kiro/steering/tech.md`: shadcn/ui, supabase-js, Framer Motion | shadcn/ui is not installed; `@supabase/supabase-js` is installed since Phase B (`frontend/package.json`); Framer Motion is installed but unused | Steering file or frontend needs alignment |
 | Owner request: "100 emotions" | 5 core labels drive decisions; 28 English fine labels shown; a 100+ word vocabulary is PLANNED and human-authored | No dataset with 100+ labels was found (largest: GoEmotions 27 + neutral; EmpatheticDialogues 32) |
 | `persona.py` system prompt said "like a trusted best friend" | Owner's directive: avoid artificial intimacy | **Fixed 2026-12-27**: now "a warm, thoughtful AI conversation partner ... not a person, a friend, or a clinician" (`persona-0.2.1`) |
 ---
@@ -363,7 +373,7 @@ Rules are validated when loaded (an unknown strategy or condition raises an erro
 
 ## 3.11 Memory management and personalised responses
 
-- **Today:** memory items can be listed, added, edited and deleted through the API (`backend/app/api/memory.py`), stored in `InMemoryRepository`. Memory is **not** used in prompts. Personalisation today is limited to the current conversation's recent turns.
+- **Today:** memory items can be listed, added, edited and deleted through the API (`backend/app/api/memory.py`), stored in the `memory_items` table through `PostgresRepository` (flat items, not tiers). Memory is **not** used in prompts. Personalisation today is limited to the current conversation's recent turns.
 - **Planned three-tier memory** (`docs/MINDMATE_MASTER_PLAN.md` section 7): (A) short-term conversation context; (B) long-term user-confirmed facts (interests, goals, preferences); (C) pattern records with evidence, timestamps and a status of hypothesis, user_confirmed or user_rejected. Users can inspect, correct, delete or disable each item. Personalisation will come from context and memory only; the model is never retrained on conversations.
 ---
 
@@ -376,7 +386,7 @@ Diagrams for this section are in `MindMate_AI_Architecture_Diagrams.md` (D1 curr
 - **Shell** (`frontend/src/AppShell.tsx`): a consent gate first, then routes `/chat`, `/mood`, `/dashboard`, `/memory`, `/settings`, plus an English / Roman Urdu language switcher (`react-i18next`).
 - **Chat** (`frontend/src/chat/ChatScreen.tsx`, IMPLEMENTED): on an empty chat it requests `POST /v1/chat/opener` with the UI language and shows the opener as MindMate's first message (or a neutral line if there is none). Each send includes the last 10 turns, with assistant turns carrying the `dialogue_act` they were given. It shows a "thinking" status while waiting, an error bubble with "Try again", and uses `role="log"` with `aria-live`, labelled controls, visible focus and reduced-motion-aware scrolling.
 - **Server state:** TanStack Query hooks in `frontend/src/api/hooks.ts`; plain `fetch` wrapper in `client.ts`.
-- **Mocks:** Mock Service Worker (`frontend/src/mocks/handlers.ts`) intercepts requests in development. `/v1/chat` and `/v1/chat/opener` pass through to the real backend; mood, memory, export, delete and crisis-resources are still mocked, because those backend routes need login.
+- **Mocks:** Mock Service Worker (`frontend/src/mocks/handlers.ts`) intercepts requests in development. `/v1/chat` and `/v1/chat/opener` pass through to the real backend; mood, memory, export, delete and crisis-resources are mocked in development builds only (`main.tsx` starts the worker when `import.meta.env.DEV`). `/v1/crisis-resources` has no backend route yet. The screens themselves call the real API with the Supabase Bearer token (commit `7050cb6`); the MSW handlers use the real response shapes.
 
 ## 4.2 Backend and API communication (FastAPI, Pydantic v2)
 
@@ -385,14 +395,14 @@ Diagrams for this section are in `MindMate_AI_Architecture_Diagrams.md` (D1 curr
 | Method | Path | Auth today | Purpose |
 |---|---|---|---|
 | GET | `/health` | none | liveness |
-| POST | `/v1/chat` | **none** | full pipeline; history up to 200 turns with role and act |
+| POST | `/v1/chat` | Bearer JWT, consent required (403 `consent_required`), rate limited (429 `rate_limited`) | full pipeline; stores the conversation, messages and analyses; reads recent turns from the database when a `conversation_id` is given |
 | POST | `/v1/chat/opener` | none | assistant-initiated opening |
-| POST, GET | `/v1/mood`, `/v1/mood/trends` | required, not implemented | mood log and per-day trend |
-| GET, POST, PATCH, DELETE | `/v1/memory`, `/v1/memory/{id}` | required, not implemented | user-visible memory |
-| POST, GET | `/v1/consent` | required, not implemented | consent records |
-| GET, DELETE | `/v1/export`, `/v1/account` | required, not implemented | data rights |
+| POST, GET | `/v1/mood`, `/v1/mood/trends` | Bearer JWT | mood log and per-day trend |
+| GET, POST, PATCH, DELETE | `/v1/memory`, `/v1/memory/{id}` | Bearer JWT | user-visible memory (flat items, no tiers) |
+| POST, GET | `/v1/consent` | Bearer JWT | consent records |
+| GET, DELETE | `/v1/export`, `/v1/account` | Bearer JWT | data rights; delete calls the Supabase Admin API |
 
-"Required, not implemented" means `get_current_user_id` (`backend/app/api/deps.py:21`) raises an error unless a test overrides it, so those routes return HTTP 500 outside tests.
+`get_current_user_id` (`backend/app/api/deps.py`) verifies the token through `JwksVerifier` (`backend/app/auth/jwt.py`). Details are in section 4.7.
 
 **Validation at the boundary** (`backend/app/api/schemas.py`): message 1-4,000 characters; history at most 200 turns of at most 4,000 characters; `role` must be `user` or `assistant` (otherwise 422); client-supplied `language`, `emotion` and `act` values outside the allowed sets are coerced to safe defaults, because they only affect wording and never safety.
 
@@ -402,13 +412,13 @@ Described step by step in section 2.3. Key properties: one ONNX Runtime session 
 
 ## 4.4 LLM orchestration
 
-Deterministic modules decide; the LLM only writes. Order: safety, perception (language and emotion), strategy, patterns, dialogue act, prompt, generation, validation, guards, fallback. At most two LLM calls per message (one regeneration). A `provenance` dictionary records every component version for reproducibility. It is currently discarded by the API rather than stored (PLANNED: store in `analyses`).
+Deterministic modules decide; the LLM only writes. Order: safety, perception (language and emotion), strategy, patterns, dialogue act, prompt, generation, validation, guards, fallback. At most two LLM calls per message (one regeneration). A `provenance` dictionary records every component version for reproducibility. Since Phase B the version fields are stored with each analysis row and the full dictionary in `analyses.provenance` (`backend/app/api/chat.py _store_turn`, commit `e43a2c4`).
 
 ## 4.5 Database and data flow
 
 **Designed** (`supabase/migrations/20250101000000_init_schema.sql`, IMPLEMENTED in SQL): Supabase Postgres with 9 tables: `profiles`, `consents`, `conversations`, `messages`, `analyses`, `mood_logs`, `memory_items`, `crisis_resources`, `audit_log`. Row Level Security is enabled on all of them; users can read and write only their own rows (`auth.uid() = user_id`); every user table cascades on delete from `auth.users`; `crisis_resources` holds no user data and is readable by any authenticated user. Verified on an ephemeral Postgres by `backend/tests/test_rls_isolation.py` (4 tests) and statically by `test_migration_schema.py` (7 tests).
 
-**Actual data flow today:** the app does not connect to the database. API data lives in `InMemoryRepository` (`backend/app/db/repository.py:40`) and is lost on restart. Chat messages are not stored at all; the frontend keeps them in component state.
+**Actual data flow today (Phase B, commit `acde7a0`):** when `SUPABASE_DB_URL` is set, `PostgresRepository` (`backend/app/db/postgres.py`) opens one connection and transaction per operation, runs `SET LOCAL ROLE authenticated`, and sets `request.jwt.claim.sub` and `request.jwt.claims` with `set_config`, so `auth.uid()` returns the verified user and RLS applies. Queries also filter by `user_id`. Without `SUPABASE_DB_URL`, only `APP_ENV=development` may fall back to `InMemoryRepository` (data lost on restart); other environments raise an error (`backend/app/api/deps.py`). Chat stores the conversation, user and assistant messages and an `analyses` row with the provenance. Connection pooling is not implemented. The service-role key is used only for account deletion. No live Supabase run is recorded: **UNVERIFIED**.
 
 ## 4.6 RAG and knowledge retrieval
 
@@ -416,7 +426,15 @@ Not implemented (section 3.9).
 
 ## 4.7 Authentication, authorisation and sessions
 
-**Today: none** (PARTIAL by design gap). **Planned (roadmap Phase B):** Supabase Auth issues a JWT on login; the frontend sends it as `Authorization: Bearer`; `get_current_user_id` verifies it (signature and expiry, via Supabase's signing keys); a repository queries Postgres **with the user's token** so RLS applies; the service-role key stays on the server only. Sessions are token-based; consent is stored and checked server-side before chat, memory and trends.
+**Today (IMPLEMENTED, Phase B; decision record `docs/decisions/0004-auth-and-persistence.md`):**
+- **Login:** Supabase Auth in the frontend (`frontend/src/auth/`); the frontend sends the access token as `Authorization: Bearer`.
+- **Verification:** `JwksVerifier` (`backend/app/auth/jwt.py`) fetches the project JWKS and accepts only ES256 and RS256, with the algorithm pinned to the key type, so HS256 and `none` are rejected. It checks signature, `exp`, `aud == "authenticated"`, the issuer `<supabase_url>/auth/v1` and a UUID `sub`. Tokens are not logged.
+- **Authorisation:** `PostgresRepository` sets the verified user id in the database session and drops to the `authenticated` role, so RLS applies (section 4.5). The service-role key stays on the server and is used only for account deletion.
+- **Consent gate:** `require_consent` returns 403 `consent_required` unless the latest `data_processing` consent is not revoked.
+- **Rate limit:** a per-user sliding window on `/v1/chat`, `CHAT_RATE_LIMIT_PER_MINUTE` (default 20), returns 429 with `Retry-After`. It runs after auth and consent. State is in process memory, so with several workers the effective limit is multiplied.
+- **Development mode:** `AUTH_MODE=dev-anonymous` uses a fixed dev user id and is refused at start-up unless `APP_ENV=development`.
+- **Data rights:** `GET /v1/export` returns all of the user's rows; `DELETE /v1/account` calls the Supabase Admin API first (502 if it fails) and then clears the data.
+- **Not verified:** a live Supabase project, real token issuance and the Admin API call have not been exercised in this repository (**UNVERIFIED**).
 
 ## 4.8 Deployment and infrastructure
 
@@ -428,7 +446,7 @@ Not implemented (section 3.9).
 
 ## 5.1 Privacy by design
 - Data minimisation: no analytics; logs are not used for message text (the backend uses no logging module at all today, so there is also no audit trail, which is a gap).
-- User control: export and delete endpoints exist; memory is user-visible and editable (both PARTIAL until persistence exists).
+- User control: export and delete endpoints exist; memory is user-visible and editable (both implemented against Postgres since Phase B; live Supabase run UNVERIFIED).
 - Per-user isolation enforced by the database (RLS), not by application code alone.
 
 ## 5.2 Encryption, secrets and environment variables
@@ -437,7 +455,7 @@ Not implemented (section 3.9).
 - Known development pitfall: in PowerShell, setting `$env:OPENROUTER_API_KEY=""` deletes the variable, so the key in `backend/.env` is used. Tests block the key inside the process (`backend/tests/conftest.py`).
 
 ## 5.3 Authentication and access control
-Section 4.7. Until Phase B, `/v1/chat` is unauthenticated and has no rate limit, so anyone who can reach the server can spend the free LLM quota. A deployment must not go public before Phase B.
+Section 4.7. `/v1/chat` now requires a verified Bearer token, stored consent (403 `consent_required` otherwise) and passes a per-user rate limit (default 20 per minute, 429 otherwise), so an unauthenticated caller can no longer spend the LLM quota. `/v1/chat/opener` and `/health` stay open. The rate limiter is per process. Before a public deployment, a live Supabase test is still needed (UNVERIFIED). Commit `6ecea69` and decision `docs/decisions/0005-frontend-security-deps.md` record a frontend dev-server vulnerability fix.
 
 ## 5.4 Input validation and prompt-injection protection
 - Size limits and type checks at the API (section 4.2).
@@ -493,7 +511,7 @@ Costs: all tools used are free or open source. "Free tier" limits for hosted ser
 | **TanStack Query** | Server state, caching, mutations | Handles loading, error and retry states | Another library to learn | **SWR**: similar, fewer mutation features. **Redux**: too heavy for server state |
 | **react-i18next** | English and Roman Urdu UI strings | Mature, simple JSON resources | Translations must be human-reviewed | **FormatJS**, **LinguiJS**: comparable; no advantage here |
 | **MSW** | Mock API in development and tests | Same handlers in browser and tests; realistic network behaviour | Mocks can drift from the backend (happened before, now fixed for chat) | **json-server**: separate process. **Hand-written fetch stubs**: less realistic |
-| **pytest, Vitest, Testing Library** | Tests (270 backend, 20 frontend) | Fast, standard tools | Coverage percentage not measured (UNVERIFIED) | **unittest**, **Jest**: Vitest integrates with Vite |
+| **pytest, Vitest, Testing Library** | Tests (383 backend, 48 frontend at HEAD `6ecea69`) | Fast, standard tools | Coverage percentage not measured (UNVERIFIED) | **unittest**, **Jest**: Vitest integrates with Vite |
 | **ruff, ESLint, TypeScript compiler** | Lint and type checks | Fast; enforced in CI | | **flake8 + isort + black**: three tools instead of one |
 | **GitHub Actions** | CI: lint, tests, audits, gitleaks | Free for public repositories | Results not recorded in the repo | **GitLab CI**, **local hooks only** |
 | **Google Colab** (planned, Roman Urdu conversion) | Runs the PyTorch-to-ONNX conversion | Free notebook environment; keeps PyTorch off the laptop | Session limits; GPU availability varies | **Kaggle Notebooks**: similar; either is acceptable |
@@ -511,7 +529,7 @@ The full plan, with implementation details, prerequisites, acceptance criteria, 
 | 1 | LLM provider | Retry or choose available free models; record in a decision file | none | developer |
 | 2 | Emotion steps 4-6 | Roman Urdu ONNX conversion in Colab, wiring, evaluation; clarify threshold per language on validation | none (owner runs Colab) | developer + owner |
 | 3 | Safety content | Crisis lexicon, helplines, crisis test set; wiring and recall evaluation | human content | team + supervisor, then developer |
-| 4 | Phase B | Supabase Auth, JWT verification, repository with RLS, persisted messages and analyses, consent enforcement, rate limit, memory tiers | none | developer |
+| 4 | Phase B | **DONE except memory tiers** (commits `85cff6c`, `acde7a0`, `e43a2c4`, `1d94318`, `7050cb6`, `6ecea69`): Supabase Auth, JWT verification, repository with RLS, persisted messages and analyses, consent enforcement, rate limit, export and delete. **Remaining:** memory tiers, live Supabase test (UNVERIFIED) | none | developer |
 | 5 | Phase C | Reasoning engine on stored evidence (Beta-Binomial, Mann-Kendall, concerns with alternatives), ReasoningFrame, Roman Urdu validator rules | 2, 4 | developer |
 | 6 | Frontend | Show strategy, possible feelings, insights with "that's not right", crisis help, real data on all screens | 4, 5 | developer |
 | 7 | Evaluation | Ablation A0-A3, safety recall, validator red-team, conversation quality with a human rubric | 1-6 | developer + team |
@@ -528,11 +546,11 @@ The full plan, with implementation details, prerequisites, acceptance criteria, 
 
 | Layer | What exists | Result |
 |---|---|---|
-| Unit tests (backend) | 32 test files, for example `test_normalizer` (9), `test_dialogue_acts` (15), `test_emotion_inference` (17), `test_opener` (10) | 270 passed (2026-12-16) |
-| API tests | `test_chat_api_contract` (8), `test_api_endpoints` (6), `test_cors` (4), `test_data_rights` (4) | included above |
+| Unit tests (backend) | 32 test files, for example `test_normalizer` (9), `test_dialogue_acts` (15), `test_emotion_inference` (17), `test_opener` (10) | **383 passed** at HEAD `6ecea69` (270 on 2026-12-16) |
+| API tests | `test_chat_api_contract` (8), `test_api_endpoints` (6), `test_cors` (4), `test_data_rights` (4); counts per file are from 2026-12-16 and were not re-counted | included above |
 | Database tests | `test_migration_schema` (7, static), `test_rls_isolation` (4, ephemeral Postgres) | passed; one intermittent error observed on a full disk |
 | Architecture test | `test_safety_no_llm_import` (2) | passed |
-| Frontend | `ChatScreen.test.tsx`, `screens.test.tsx`, `handlers.test.ts`, `direction.test.tsx` | 20 passed at `586d318`; not re-run on 2026-12-16 (disk full) |
+| Frontend | `ChatScreen.test.tsx`, `screens.test.tsx`, `handlers.test.ts`, `direction.test.tsx` | **48 passed** (6 test files) at HEAD `6ecea69`; 20 passed at `586d318` |
 | End to end | offline scenario harness, 16 scenarios | 16/16 with a stub LLM |
 | Browser end-to-end | none | PLANNED |
 | Coverage percentage | not measured | UNVERIFIED |
@@ -606,7 +624,7 @@ Precision@k per language on labelled queries; check that retrieved passages cont
 - English emotion accuracy 75.8% and macro-F1 0.710 on a frozen, filtered GoEmotions test set, with the intervals above.
 - Calibration reduced ECE from 0.130 to 0.023.
 - CPU latency of about 19 ms per message on one laptop.
-- The rules for safety order, strategy, dialogue acts, at most one question, and the mood guard work as specified (270 tests, 16/16 stub scenarios).
+- The rules for safety order, strategy, dialogue acts, at most one question, and the mood guard work as specified (383 backend tests at HEAD `6ecea69`, 16/16 stub scenarios on 2026-12-16).
 
 **Cannot claim yet:**
 - any Roman Urdu performance;
@@ -628,7 +646,7 @@ The full bank, with questions graded from basic to expert and detailed reasoning
 3. Why the LLM cannot affect safety (AST test, order, fixed response; section 5.6).
 4. Why Roman Urdu has no result yet and why its frozen test set is contaminated (section 3.2).
 5. Why accuracy alone is misleading here (imbalance, macro-F1; section 8.2).
-6. What is not finished, and why (login, persistence, crisis content, LLM provider; section 2.4).
+6. What is not finished, and why (memory tiers, crisis content, LLM provider, live Supabase test; section 2.4).
 
 ---
 
@@ -636,7 +654,7 @@ The full bank, with questions graded from basic to expert and detailed reasoning
 
 ## 10.1 Two-minute introduction (script)
 
-> "MindMate AI is a non-diagnostic wellbeing companion for English and Roman Urdu users. Most chatbots treat a guess about the user's emotion as a fact, let the language model improvise how to respond, and rely on that same model for safety. We designed MindMate the other way round. Every message passes through an independent safety layer first, which the language model cannot influence. A calibrated transformer then estimates the user's emotion. When confidence is low, MindMate asks instead of guessing. The response strategy and the type of reply come from versioned decision tables that a supervisor can read. The language model only writes the wording, and its output is checked against rules that forbid diagnosis, medication advice and invented causes. On a frozen English test set of 4,404 messages, our emotion component reaches 75.8% accuracy and a macro-F1 of 0.71, and calibration cut the calibration error from 0.13 to 0.02. It runs in about 19 milliseconds per message on a laptop CPU. The safety mechanism, the conversation layer and the database security are implemented and tested with 270 automated backend tests. Roman Urdu emotion, the human-written crisis content, login and long-term memory are the remaining work."
+> "MindMate AI is a non-diagnostic wellbeing companion for English and Roman Urdu users. Most chatbots treat a guess about the user's emotion as a fact, let the language model improvise how to respond, and rely on that same model for safety. We designed MindMate the other way round. Every message passes through an independent safety layer first, which the language model cannot influence. A calibrated transformer then estimates the user's emotion. When confidence is low, MindMate asks instead of guessing. The response strategy and the type of reply come from versioned decision tables that a supervisor can read. The language model only writes the wording, and its output is checked against rules that forbid diagnosis, medication advice and invented causes. On a frozen English test set of 4,404 messages, our emotion component reaches 75.8% accuracy and a macro-F1 of 0.71, and calibration cut the calibration error from 0.13 to 0.02. It runs in about 19 milliseconds per message on a laptop CPU. The safety mechanism, the conversation layer and the database security, login and stored consent are implemented and tested with 383 automated backend tests and 48 frontend tests. Roman Urdu emotion, the human-written crisis content and long-term memory are the remaining work."
 
 ## 10.2 End-to-end workflow explanation (for the panel)
 Walk through diagram D2 (`MindMate_AI_Architecture_Diagrams.md`), using one English example such as "I am furious that they lied to me again." Measured locally: emotion `anger` with confidence 0.851, strategy `reflect`, dialogue act `discuss`. Then explain what the LLM receives, and what happens if it replies with a diagnosis (validator replaces it) or a mood question (regenerate once, then neutral template).
@@ -648,7 +666,7 @@ Walk through diagram D2 (`MindMate_AI_Architecture_Diagrams.md`), using one Engl
 4. Send "Everyone always ignores me" and show `challenge_gently`; send a similar line again to show the cooldown.
 5. Show a Roman Urdu message giving `clarify` and explain why (no model yet), honestly.
 6. Open `docs/eval_reports/emotion_en.md` and the confusion matrix.
-7. Run `pytest -q` live (about 40 seconds) to show 270 passing tests, including the safety-independence test.
+7. Run `pytest -q` live (about 40 seconds) to show 383 passing tests (about 36 seconds in the last run), including the safety-independence test.
 8. **Risk:** if the LLM provider is still failing, replies will be templates. Prepare for this: either fix the provider before the viva (roadmap step 1), or present the template behaviour as the designed safe degradation, which it is.
 
 ## 10.4 Research contribution (how to phrase it)
@@ -660,7 +678,8 @@ Walk through diagram D2 (`MindMate_AI_Architecture_Diagrams.md`), using one Engl
 |---|---|
 | No Roman Urdu results | "The model exists and conversion is planned in Colab; we will report it on an independent hand-written set, because the public test corpus overlaps its training data." |
 | Safety never triggers yet | "The mechanism is built and tested; the content must be written and reviewed by people, by design, so no machine-generated crisis phrases or invented helplines exist." |
-| No login or persistence | "The database schema and row-level security are implemented and tested on Postgres; connecting the app is the next phase." |
+| Not tested on a live Supabase project | "Login, persistence, consent and deletion are implemented and tested against mocks and an ephemeral Postgres with RLS; a live Supabase run is still to be done." |
+| No memory tiers | "Memory is a flat, user-visible, editable list. The three-tier design is planned and not built." |
 | LLM replies failing | "The free provider is rate limiting; the system degrades to safe templates, which is the intended failure behaviour; we will switch or retry models." |
 | Easier English test set | "We state it: ambiguous comments were excluded during preparation, so real chat performance is likely lower." |
 | Heuristic language ID | "It is a rule-based baseline; we will measure it on a labelled code-mixed sample." |

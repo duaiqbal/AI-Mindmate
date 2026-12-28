@@ -115,7 +115,12 @@ All decisions are stored in `analyses.reasoning_trace` (rule id, probabilities, 
 
 ---
 
-## 7. Memory system [PROPOSED, needs Phase B]
+## 7. Memory system [PROPOSED; Phase B prerequisite DONE]
+
+**Status [VERIFIED by code search of `backend/app` and `db/postgres.py` at commit `6ecea69`]:** the prerequisite (auth, persistence, consent, rate limit, deletion) is done (section 12, phase B). The memory tiers themselves are mostly not built:
+- Tier A: partly. Recent turns are read from the database by `conversation_id` (`list_recent_turns`) and used in place of client-sent history; no tier-specific code exists.
+- Tier B: only the flat `memory_items` table with list, add, edit and delete APIs. Memory is not used in prompts and has no confirmation workflow.
+- Tier C: not built. No `evidence_items` table, no pattern records, no status field.
 
 Three separated tiers. Not every statement becomes permanent memory.
 
@@ -201,7 +206,7 @@ Rule: one phase per run; paste raw `pytest` / `ruff` / `vitest` / `eslint` outpu
 | A | Conversational Intelligence v1: dialogue state, dialogue-act table, anti-repetition, persona rewrite, recent-turn context, stateless opener, frontend wiring, quality harness | 0 | tests with a stub LLM; frontend tests; quality metrics function tests |
 | 1 | Emotion model: choose and verify models, export int8 ONNX, singleton classifier, calibration, per-language evaluation | owner decisions (section 15) | per-language report in `docs/eval_reports/`; real-inference test; latency p50/p95 measured |
 | 2 | Safety content wiring (needs [HUMAN] lexicon) | 0 | fixture end-to-end test; recall script |
-| B | Auth, persistence, consent, memory tiers, rate limit, deletion | 0 | route tests with/without token; cross-user isolation through the app; consent gate; deletion |
+| B **DONE except memory tiers** | Auth, persistence, consent, rate limit, deletion (commits `85cff6c`, `acde7a0`, `e43a2c4`, `1d94318`, `7050cb6`, `6ecea69`; decisions `0004`, `0005`). **Not built:** memory tiers (section 7). **UNVERIFIED:** live Supabase run | 0 | route tests with/without token; cross-user isolation through the app; consent gate; deletion (backend 383 and frontend 48 tests pass; live cross-user check not recorded) |
 | C | Reasoning engine S2-S5, ReasoningFrame, validator extensions, synthetic-history evaluation | 1, B | unit tests against hand-computed values; injected-pattern recall and false-insight rate |
 | 4 | Frontend shows reasoning (strategy, feelings, insights with evidence, "that's not right", crisis info), real export download, delete confirmation | A, C | vitest, contract test against the OpenAPI schema, accessibility checklist |
 | E | Evaluation harness and ablations A0-A3 | all above | report generated from real runs only |
