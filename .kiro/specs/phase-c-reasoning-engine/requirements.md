@@ -17,10 +17,23 @@ Content boundary: topic cues, the concern ontology, alternative explanations and
 - **Evidence_Store**: The `evidence_items` table with Row Level Security, plus its in-memory counterpart.
 - **Topic_Cues**: The versioned YAML file (`config/pattern_topics.yaml`) mapping everyday topics to marker words per language.
 - **Topic_Day**: A calendar day (UTC) on which at least one Evidence_Item of the user contains a given topic.
+- **Non_Topic_Day**: A calendar day (UTC) on which the user has at least one Evidence_Item and no Evidence_Item of the user contains the given topic.
 - **Emotion_Day**: A calendar day on which at least one Evidence_Item has a top emotion equal to a given emotion with calibrated confidence at or above `threshold.clarify`.
-- **Recurrence_Posterior**: For an emotion and a topic, the Beta posterior of the emotion rate on Topic_Days (theta_t) and on non-topic days (theta_i).
+- **Topic_Message**: An Evidence_Item of the user whose topics contain the given topic.
+- **Non_Topic_Message**: An Evidence_Item of the user whose topics do not contain the given topic.
+- **Emotion_Message**: An Evidence_Item whose top emotion equals a given emotion with calibrated confidence at or above `threshold.clarify`. An Evidence_Item with a null emotion distribution is never an Emotion_Message.
+- **Counting_Unit**: The Pattern_Policy `unit` setting, `day` or `message`, which selects the records the Recurrence_Posterior counts (Requirement 4, criteria 12 and 13).
+- **Topic_Unit**: A record counted on the topic side of the Recurrence_Posterior: a Topic_Day or a Topic_Message, as selected by the Counting_Unit.
+- **Non_Topic_Unit**: A record counted on the non-topic side of the Recurrence_Posterior: a Non_Topic_Day or a Non_Topic_Message, as selected by the Counting_Unit.
+- **Emotion_Unit**: A Topic_Unit or Non_Topic_Unit that counts as showing a given emotion: an Emotion_Day or an Emotion_Message, as selected by the Counting_Unit.
+- **Recurrence_Posterior**: For an emotion and a topic, the Beta posterior of the emotion rate among Topic_Units (theta_t) and among Non_Topic_Units (theta_i).
 - **Pi**: P(theta_t > theta_i | data), computed by Monte Carlo with a fixed seed.
-- **Pattern_Policy**: The versioned file `config/pattern_policy.yaml` holding pi_0, minimum topic-day count, minimum span in days, minimum non-topic days, Mann-Kendall minimum n and alpha, Monte Carlo sample count, seed, credible level and prior parameters.
+- **Spread_Gates**: The conditions of Requirement 4 criterion 5 that do not involve Pi: the Topic_Day count, the span between the first and last Topic_Day, and the number of distinct days holding a Non_Topic_Unit.
+- **Candidate_Pair**: A (topic, emotion) pair of one user, with the emotion one of sadness, fear_anxiety or anger, whose topic passes the Spread_Gates.
+- **m**: The number of Candidate_Pairs of one user (Requirement 4, criterion 14).
+- **Multiplicity_Setting**: The Pattern_Policy `multiplicity` setting, `none` or `bonferroni`, which selects the Corrected_Threshold (Requirement 4, criteria 15 and 16).
+- **Corrected_Threshold**: The value that Pi (primary) and Pi (Jeffreys) must reach for a Pattern_Insight.
+- **Pattern_Policy**: The versioned file `config/pattern_policy.yaml` holding pi_0, minimum topic-day count, minimum span in days, minimum non-topic days, Counting_Unit, Multiplicity_Setting, Mann-Kendall minimum n and alpha, Monte Carlo sample count, seed, credible level and prior parameters.
 - **Pattern_Insight**: A recurrence finding that passes the Pattern_Policy and is shown to the user as a hedged question with evidence.
 - **Mann_Kendall_Test**: The tie-corrected Mann-Kendall trend test with continuity correction, as defined in master plan section 6.
 - **Sen_Slope**: The median of pairwise slopes of a daily series.
@@ -84,16 +97,25 @@ Content boundary: topic cues, the concern ontology, alternative explanations and
 
 #### Acceptance Criteria
 
-1. WHEN k of n Topic_Days are Emotion_Days for an emotion and a prior parameter a is given, THE Reasoning_Engine SHALL compute theta_t as Beta(a + k, a + n - k).
-2. WHEN k_i of n_i non-topic days are Emotion_Days, THE Reasoning_Engine SHALL compute theta_i as Beta(a + k_i, a + n_i - k_i).
+1. WHEN k of the n Topic_Units of a topic are Emotion_Units for an emotion and a prior parameter a is given, THE Reasoning_Engine SHALL compute theta_t as Beta(a + k, a + n - k).
+2. WHEN k_i of the n_i Non_Topic_Units of that topic are Emotion_Units for the emotion, THE Reasoning_Engine SHALL compute theta_i as Beta(a + k_i, a + n_i - k_i).
 3. THE Reasoning_Engine SHALL compute Pi by Monte Carlo using the policy sample count and the policy seed, so that identical inputs return identical Pi.
 4. THE Reasoning_Engine SHALL compute Pi with a = 1 (primary) and with a = 0.5 (Jeffreys) and record both in the Reasoning_Trace.
-5. WHEN n >= minimum topic-days, the span between the first and last Topic_Day >= minimum span, the non-topic day count >= minimum non-topic days, Pi (primary) >= pi_0 and Pi (Jeffreys) >= pi_0, THE Reasoning_Engine SHALL create a Pattern_Insight for that emotion and topic.
+5. WHEN the Topic_Day count >= minimum topic-days, the span between the first and last Topic_Day >= minimum span, the number of distinct days holding a Non_Topic_Unit >= minimum non-topic days, Pi (primary) >= the Corrected_Threshold and Pi (Jeffreys) >= the Corrected_Threshold, THE Reasoning_Engine SHALL create a Pattern_Insight for that emotion and topic.
 6. IF any condition in criterion 5 is not met, THEN THE Reasoning_Engine SHALL create no Pattern_Insight for that emotion and topic.
 7. THE Reasoning_Engine SHALL consider only the emotions sadness, fear_anxiety and anger for Pattern_Insights.
 8. WHEN an Insight_Correction exists for an insight key, THE Reasoning_Engine SHALL create no Pattern_Insight with that key.
 9. FOR ALL valid counts and prior parameters, every posterior mean SHALL lie in [0, 1] and Pi SHALL lie in [0, 1].
 10. WHERE the hand-derived example inputs for Beta(5,2) and Beta(6,16) from the master plan are re-derived, THE unit tests SHALL reproduce means 0.714 and 0.273; IF the example inputs cannot be re-derived, THEN THE tests SHALL mark that example UNVERIFIED instead of fitting numbers.
+11. THE Pattern_Policy loader SHALL validate that the Counting_Unit is `day` or `message` and that the Multiplicity_Setting is `none` or `bonferroni`.
+12. WHILE the Counting_Unit is `day`, THE Reasoning_Engine SHALL count Topic_Days as Topic_Units, Non_Topic_Days as Non_Topic_Units and Emotion_Days as Emotion_Units.
+13. WHILE the Counting_Unit is `message`, THE Reasoning_Engine SHALL count Topic_Messages as Topic_Units, Non_Topic_Messages as Non_Topic_Units and Emotion_Messages as Emotion_Units.
+14. THE Reasoning_Engine SHALL compute m for a user as the number of that user's Candidate_Pairs, including pairs whose insight key has an Insight_Correction.
+15. WHILE the Multiplicity_Setting is `none`, THE Reasoning_Engine SHALL use pi_0 as the Corrected_Threshold.
+16. WHILE the Multiplicity_Setting is `bonferroni`, THE Reasoning_Engine SHALL use 1 - (1 - pi_0) / m as the Corrected_Threshold for the primary and the Jeffreys Pi alike.
+17. WHERE the Pattern_Policy sets the Counting_Unit to `day` and the Multiplicity_Setting to `none`, THE Reasoning_Engine SHALL return the same Pattern_Insights, counts, Pi values, evidence ids and questions as the `pattern-policy-0.1.0` detector for the same evidence and the same other policy values.
+18. THE shipped Pattern_Policy file SHALL have version `pattern-policy-0.2.0`, Counting_Unit `message` and Multiplicity_Setting `bonferroni`, with every other value equal to its `pattern-policy-0.1.0` value.
+19. WHEN a Pattern_Insight is created, THE Reasoning_Engine SHALL record the Counting_Unit, the Topic_Day count, m and the Corrected_Threshold on the Pattern_Insight and in the Reasoning_Trace.
 
 ### Requirement 5: Mood trend (S3)
 
@@ -233,6 +255,8 @@ Content boundary: topic cues, the concern ontology, alternative explanations and
 5. WHEN the script runs twice with the same seed and policy, THE report numbers SHALL be identical.
 6. THE report written to `docs/eval_reports/` SHALL contain only numbers from an actual run and SHALL state that the data is synthetic and that real-user performance is unmeasured.
 7. WHERE a synthetic user is generated, THE generator SHALL set emotion labels directly and SHALL NOT call the emotion model or the LLM.
+8. THE Synthetic_Evaluator SHALL report, per language, recall and both false-insight rates (control users and injected users) for each of the four combinations of Counting_Unit (`day`, `message`) and Multiplicity_Setting (`none`, `bonferroni`), at the shipped pi_0 and at every pi_0 of the sensitivity grid.
+9. WHEN the Synthetic_Evaluator runs Counting_Unit `day` with Multiplicity_Setting `none` at seed 20260101, the shipped Monte Carlo settings and 100 injected and 100 control users per language, THE Synthetic_Evaluator SHALL reproduce the committed task 10.4 numbers, including recall 100/100 in both languages and control false insights 96/100 (`en`) and 95/100 (`roman_ur`) at pi_0 0.90.
 
 ### Requirement 14: Non-diagnostic and content guardrails
 

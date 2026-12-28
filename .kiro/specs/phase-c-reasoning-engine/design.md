@@ -64,7 +64,7 @@ Module layout (all under `mindmate/backend/app`, following `structure.md`):
 | `db/repository.py`, `db/postgres.py` | Evidence, corrections, trace, export/delete | changed |
 | `api/insights.py` | `GET /v1/insights`, `POST /v1/insights/{key}/correction` | new |
 | `api/mood.py`, `api/schemas.py` | Optional trend fields | changed |
-| `ml/eval/synthetic_history.py` | Generator + report script | new |
+| `ml/eval/synthetic_history.py`, `ml/eval/synthetic_eval.py` | Seeded generator; evaluation runner with the unit and multiplicity ablation, and report writer | new |
 
 Import rules: `app/safety` is not touched and still imports nothing from `app/llm`. `app/validator` and `app/reasoning` do not import `app/llm`; only `chat/orchestrator.py` does, as today.
 
@@ -100,12 +100,14 @@ Beta example: with a = 1, Beta(5, 2) arises from k = 4, n = 5 (mean 5/7 = 0.714)
 
 ```yaml
 # PLACEHOLDER VALUES awaiting owner + supervisor approval (see docs/decisions).
-version: "pattern-policy-0.1.0"
+version: "pattern-policy-0.2.0"
 pi_0: 0.90
+unit: message                  # day | message; approach approved by the owner (decision 0006)
+multiplicity: bonferroni       # none | bonferroni; approach approved by the owner (decision 0006)
 min_topic_days: 3
 min_span_days: 14
 min_non_topic_days: 3          # design assumption, not in master plan; owner to confirm
-require_prior_robust: true     # Jeffreys Pi must also reach pi_0
+require_prior_robust: true     # Jeffreys Pi must also reach the corrected threshold
 priors: {primary: 1.0, jeffreys: 0.5}
 mk_min_n: 7
 mk_alpha: 0.05
@@ -116,6 +118,8 @@ mc_samples: 20000
 seed: 20260101
 observation_max_chars: 120
 ```
+
+`pattern-policy-0.2.0` differs from 0.1.0 only in `version`, `unit` and `multiplicity`. The combination `unit: day` with `multiplicity: none` is therefore the 0.1.0 policy, which task 10.5 uses to reproduce the task 10.4 numbers. In `PatternPolicy`, `unit` is `Literal["day", "message"]` and `multiplicity` is `Literal["none", "bonferroni"]`. Both are required, like every other field. A file without them (a 0.1.0 file, for example) fails validation, so the engine shows no insights instead of silently counting days without a correction. The meaning of both settings is in "Recurrence insights" below.
 
 `load_policy(path=None) -> PatternPolicy | None` validates ranges with Pydantic and returns `None` on a missing or invalid file; callers treat `None` as "no insights, trend not_enough_evidence" and the trace records `pattern_policy_version: "unavailable"`.
 
@@ -138,15 +142,37 @@ Emotion day rule: a day is an Emotion_Day for emotion e if any item that day has
 
 ### Recurrence insights (`reasoning/insights.py`)
 
-For each topic c and difficult emotion e (sadness, fear_anxiety, anger), not rejected by a correction:
+Why the comparison has two settings: the task 10.4 evaluation of `pattern-policy-0.1.0` (`docs/eval_reports/synthetic_patterns.md`) found recall 100/100 in both languages, but false insights for 96/100 (`en`) and 95/100 (`roman_ur`) control users at pi_0 0.90, and still 36/100 and 31/100 at 0.99. Two causes are likely but not yet measured. (1) Each user is tested on up to 18 (topic, emotion) pairs with no multiplicity correction. (2) Day-level counting links topic and emotion through the number of messages per day: a day with more messages is more likely to be both a topic-day and an emotion-day, even when topic and emotion are unrelated within each message. The owner approved two policy settings, `unit` (`day` or `message`) and `multiplicity` (`none` or `bonferroni`). `pattern-policy-0.2.0` ships `message` + `bonferroni`. `day` + `none` is the 0.1.0 behaviour and stays available so that task 10.5 can compare all four combinations.
 
-1. `T` = topic-days of c; `N` = all days with at least one item that are not in `T`.
-2. `k = |T ∩ E|`, `n = |T|`; `k_i = |N ∩ E|`, `n_i = |N|`.
-3. For `a` in (primary, jeffreys): `theta_t ~ Beta(a + k, a + n − k)`, `theta_i ~ Beta(a + k_i, a + n_i − k_i)`, `pi_a = prob_greater(...)`.
-4. Gate: `n >= min_topic_days`, `span(T) >= min_span_days`, `n_i >= min_non_topic_days`, `pi_primary >= pi_0` and (if `require_prior_robust`) `pi_jeffreys >= pi_0`.
-5. Key = `"<topic>:<emotion>"` (same format as today's `Insight.key`). The question text reuses the hedged templates from `patterns.py` (with "or am I off?" wording) and is moved to a shared helper so both detectors produce the same wording. Evidence = up to 5 most recent evidence item ids in `T ∩ E`.
+For each topic c and difficult emotion e (sadness, fear_anxiety, anger) of one user's history, `T` is the set of Topic_Days of c, `span(T)` is the number of days from the first to the last Topic_Day, and `E` is the set of Emotion_Days of e. `T` and `span(T)` are the same under both units. The counts depend on `unit`:
 
-Output `PatternInsight(key, topic, emotion, pi_primary, pi_jeffreys, n, k, n_i, k_i, evidence_ids, question)`. At most `max_insights` (2) are returned, sorted by `pi_primary` then key. No cause is asserted: the template says the two came up together.
+| Quantity | `unit: day` (0.1.0, unchanged) | `unit: message` |
+|---|---|---|
+| `n`, `k` (topic side) | `n = len(T)`; `k = len(T & E)` | `n` = items that contain c; `k` = those that are Emotion_Messages of e |
+| `n_i`, `k_i` (non-topic side) | `N` = days with at least one item, minus `T`; `n_i = len(N)`; `k_i = len(N & E)` | `n_i` = items that do not contain c; `k_i` = those that are Emotion_Messages of e |
+| Non-topic days (for the gate) | `len(N)` | distinct days with at least one item that does not contain c |
+| Evidence ids | up to 5 most recent items on days in `T & E` | up to 5 most recent items that contain c and are Emotion_Messages of e |
+
+An Emotion_Message applies the Emotion_Day rule to one item: top emotion e with confidence at or above `threshold.clarify`. Items with a null distribution or a lower confidence count in `n` or `n_i` but never in `k` or `k_i`, the same way such items count under `unit: day`. The per-item test reuses the `emotion_days` rule (for example by calling it on a one-item list), so the emotion rule keeps one definition and `evidence.py` is unchanged.
+
+1. Spread gates, the same for both units: `len(T) >= min_topic_days`, `span(T) >= min_span_days` and non-topic days `>= min_non_topic_days`. They stop one bad day from making a pattern: the topic must come up on separate days at least two weeks apart, and the baseline must come from several days.
+2. For `a` in (primary, jeffreys): `theta_t ~ Beta(a + k, a + n − k)`, `theta_i ~ Beta(a + k_i, a + n_i − k_i)`, `pi_a = prob_greater(...)` with the policy sample count and seed (unchanged).
+3. `m` = the number of (topic, difficult emotion) pairs of the history whose topic passes the spread gates: 3 per passing topic, at most 18 with the 6 shipped topics. Corrections do not change `m`. Rejecting one insight therefore never lowers the bar for another, and production computes `m` the same way as the evaluation, which passes no corrections.
+4. Threshold `t`: `pi_0` for `multiplicity: none`; `1 − (1 − pi_0) / m` for `bonferroni` (pi_0 0.90 with m = 18 gives about 0.99444). When `m = 0` no pair passes the spread gates, so `t` is never computed.
+5. Gate: the spread gates pass, `pi_primary >= t`, `pi_jeffreys >= t` if `require_prior_robust`, and the key has no correction. The Jeffreys robustness gate uses the same corrected threshold.
+6. Key = `"<topic>:<emotion>"` (same format as today's `Insight.key`). The question text reuses the hedged templates from `patterns.py` (with "or am I off?" wording) and is moved to a shared helper so both detectors produce the same wording. Evidence ids are chosen as in the table.
+
+`bonferroni` is a Bonferroni-style approximation. It treats Pi, a posterior probability of direction, like one minus a one-sided p-value. Bonferroni's family-wise bound holds for valid p-values under any dependence; Pi is not a p-value, so no family-wise error rate is guaranteed. The setting is evaluated on synthetic data only (task 10.5).
+
+Output `PatternInsight(key, topic, emotion, pi_primary, pi_jeffreys, n, k, n_i, k_i, evidence_ids, question, policy_version, unit, topic_days, m, threshold)`. The last four fields are new and have defaults, so existing constructors keep working. `n`, `k`, `n_i` and `k_i` are counts in the policy's unit. `topic_days` is `len(T)` under both units and is the value the Insight API reports as `n_topic_days`. `m` and `threshold` (the `t` actually applied) are recorded under both multiplicity settings. At most `max_insights` (2) are returned, sorted by `pi_primary` then key. No cause is asserted: the template says the two came up together.
+
+The public functions keep their signatures, so their callers (`chat/orchestrator.py`, `ml/eval/synthetic_eval.py`) keep working:
+
+- `score_candidates(items, *, policy, thresholds, topics)` counts in `policy.unit`. `ScoredCandidate` gains `unit`, `topic_days` and `non_topic_days` (the gate count). Its Pi values stay lazy and cached per candidate.
+- `select_insights(candidates, *, rejected_keys=frozenset(), pi_0=None, multiplicity=None)` takes the candidates of one history, computes `m` from them and applies the gate. `pi_0` and the new `multiplicity` replace the values of the policy the candidates were scored with (used by the sensitivity grid and the ablation); every other value stays as scored.
+- `detect_pattern_insights(...)` is unchanged: `score_candidates`, then `select_insights`.
+
+The only orchestrator change is in `_build_trace`: each trace pattern entry gains `unit`, `topic_days`, `m` and `threshold` (Requirement 4.19). The concern ranking (S4) keeps counting concern-days; only the recurrence comparison changes.
 
 ### Mood trend (`longitudinal/trend.py`)
 
@@ -228,9 +254,17 @@ Routes (`api/insights.py`, both behind `require_consent`):
 
 `POST /v1/chat` loads evidence (last 90 days, at most 2000 rows) and corrections through the repo, calls `respond(..., evidence_history=..., rejected_keys=..., mood_points=...)`, then stores the message, the analysis with `reasoning_trace`, and the new Evidence_Item. Any exception while loading evidence is caught, logged without content and the request continues with no insights. The client-sent `dismissed_insights` list is still honored and merged with stored corrections.
 
-### Synthetic evaluation (`ml/eval/synthetic_history.py`)
+### Synthetic evaluation (`ml/eval/synthetic_history.py`, `ml/eval/synthetic_eval.py`)
 
-Generator: seeded `random.Random`; each synthetic user has 60 to 90 days, 0 to 3 messages per day; topics drawn from the topic file; an injected pattern raises P(emotion e | topic c day) to a configured rate over a configured base rate; controls have the same base rate for all days. Labels are set directly (no model, no LLM). The runner feeds `EvidenceItem`s to the same `detect_pattern_insights` function as production and reports, per language: injected-pattern recall and false-insight rate (insights on controls, plus insights not matching an injected pair on pattern users), each as `x/n` with a Wilson 95% interval, at shipped policy values and across a grid of `pi_0`. Output: `mindmate/docs/eval_reports/synthetic_patterns.md`, written only by an actual run, with the seed and policy version in the header. Synthetic data cannot measure real-user performance; the report says so.
+Generator (`synthetic_history.py`, unchanged since task 10.1): seeded `random.Random`; each synthetic user has 60 to 90 days and 0 to 3 messages per day. Each topic appears in a message at a fixed rate. For an injected pair, a message that contains the injected topic is relabelled to the injected emotion with a configured probability; every other label comes from a base mix that does not depend on topic. Controls have no injected pair. Labels are set directly (no model, no LLM). Each message's emotion is drawn independently, so messages on the same day do not share a mood.
+
+Runner (`synthetic_eval.py`): for each language and each unit (`day`, `message`), each user is scored once with `score_candidates`, using the shipped policy copied with that unit. `select_insights` then applies each multiplicity (`none`, `bonferroni`) and each pi_0 (the shipped value plus the grid 0.80, 0.90, 0.95, 0.99) to the cached candidates, so each Monte Carlo estimate runs at most once per user and unit. A test checks that this cached path equals one `detect_pattern_insights` call per (unit, multiplicity, pi_0).
+
+Report: one section per language, never pooled. For each of the four combinations and each pi_0 it gives injected-pattern recall, the control false-insight rate and the injected-user false-insight rate, each as `x/n` with a Wilson 95% interval, and it marks the shipped combination and pi_0. The header gives the seed, policy version, real cohort sizes, Monte Carlo samples and generator settings. It also states that the generator draws emotions independently per message, so the evaluation cannot show the overconfidence that same-day mood dependence can cause in message-level posteriors. The report holds no timings or timestamps, so two runs with the same arguments produce byte-identical files.
+
+CLI (run from `mindmate/backend`): `--n` (injected users and control users per language, each), `--seed`, `--out` and `--units` (default `day,message`). Task 10.5 picks `--n` so that one run takes under about 15 minutes. If that `n` is not 100, a run with `--units day --n 100` and `--out` under `D:\mm-dev\tmp\` re-creates the task 10.4 cohort for the reproduction check (Requirement 13.9). The check is expected to hold because 0.2.0 differs from 0.1.0 only in `version`, `unit` and `multiplicity`, and each Pi depends only on its counts, the sample count and the seed.
+
+Output: `mindmate/docs/eval_reports/synthetic_patterns.md`, written only by an actual run, with the seed and policy version in the header. Synthetic data cannot measure real-user performance; the report says so.
 
 ## Data Models
 
@@ -282,7 +316,8 @@ Trace JSON (stored in `analyses.reasoning_trace`, no message text):
   "rule_id": "confident_distress_reflects",
   "strategy": "reflect",
   "emotion_probs": {"joy": 0.02, "sadness": 0.7, "fear_anxiety": 0.15, "anger": 0.03, "neutral": 0.10},
-  "patterns": [{"key": "study:fear_anxiety", "n": 5, "k": 4, "n_i": 20, "k_i": 5,
+  "patterns": [{"key": "study:fear_anxiety", "unit": "message", "n": 5, "k": 4, "n_i": 20, "k_i": 5,
+                "topic_days": 4, "m": 3, "threshold": 0.0,
                 "pi_primary": 0.0, "pi_jeffreys": 0.0, "surfaced": true}],
   "concern": {"ranking": [{"id": "academic_pressure", "mean": 0.0, "ci": [0.0, 0.0]}],
               "ambiguous": true, "total_days": 0},
@@ -329,9 +364,9 @@ For all pairs of Beta parameters, sample count and seed, calling `prob_greater` 
 
 ### Property 5: Pattern gate matches the reference rule
 
-For all generated evidence histories, policies and rejected-key sets, `detect_pattern_insights` returns exactly the (topic, emotion) pairs for which a reference implementation of the policy rule holds (topic-day count, span, non-topic days, both Pi values, difficult emotion, key not rejected), and no returned insight has an emotion outside sadness, fear_anxiety and anger or a key in the rejected set.
+For all generated evidence histories (including days with several messages and messages with several topics), policies (both units and both multiplicity settings) and rejected-key sets, `detect_pattern_insights` returns exactly the (topic, emotion) pairs for which a reference implementation of the policy rule holds (counts in the policy's unit, Topic_Day count, span, non-topic days, both Pi values against the corrected threshold computed from m before corrections, difficult emotion, key not rejected), and no returned insight has an emotion outside sadness, fear_anxiety and anger or a key in the rejected set.
 
-**Validates: Requirements 4.5, 4.6, 4.7, 4.8**
+**Validates: Requirements 4.5, 4.6, 4.7, 4.8, 4.12, 4.13, 4.14, 4.15, 4.16**
 
 ### Property 6: Mann-Kendall matches a brute-force reference
 
@@ -383,9 +418,9 @@ For all generated alternatives files, the loader accepts the file if and only if
 
 ### Property 14: Policy loader rejects out-of-range values
 
-For all policy documents, `load_policy` returns a policy if and only if every value is in its allowed range (pi_0 in (0,1), minimum topic-days >= 1, minimum span >= 0, Mann-Kendall minimum n >= 4, alpha in (0,1), samples >= 1000, credible level in (0,1)); otherwise it returns `None`.
+For all policy documents, `load_policy` returns a policy if and only if every value is in its allowed range (pi_0 in (0,1), minimum topic-days >= 1, minimum span >= 0, Mann-Kendall minimum n >= 4, alpha in (0,1), samples >= 1000, credible level in (0,1), `unit` in {day, message}, `multiplicity` in {none, bonferroni}); otherwise it returns `None`.
 
-**Validates: Requirements 3.1**
+**Validates: Requirements 3.1, 4.11**
 
 ### Property 15: Decision table is backward compatible
 
@@ -475,10 +510,18 @@ For all seeds and policies, running the generator and evaluator twice gives iden
 | `POST /v1/insights/{key}/correction` with an unknown key | 422. |
 | Missing or invalid token / no consent | 401 / 403 `consent_required` through existing dependencies. |
 | Monte Carlo inputs with `n = 0` | The prior alone is used; the policy gate (minimum counts) blocks the insight. No division by zero. |
+| `unit` or `multiplicity` missing from `pattern_policy.yaml`, or not an allowed value | The policy file is invalid, so the first row applies: no Pattern_Insight, trend `not_enough_evidence`, version `unavailable`. A 0.1.0 file has neither key and is rejected, not run with day counting and no correction. |
+| No (topic, emotion) pair passes the spread gates (m = 0) | No candidate reaches the Pi gate, so the corrected threshold is never computed. No division by zero. |
 | Mood series with all equal values | S = 0, Z = 0, p = 1, label `not_enough_evidence`. |
 | Zero-variance Mann-Kendall (all ties) | Var = 0 is handled: Z = 0 and p = 1. |
 
 Limitations stated openly: UTC days can split one user's evening across two days; keyword topic cues have low recall; emotion labels are noisy; days are not independent; the Roman Urdu cue list, concern labels and validator patterns are drafts until a human reviews them.
+
+Limitations of the recurrence settings in `pattern-policy-0.2.0`:
+
+- Message-level posteriors treat a user's messages as independent. Real users' messages on the same day often share a mood, so on real data the posteriors can be overconfident and Pi too high. The spread gates require the topic on several separate days, but they do not limit how much weight one busy day carries. The synthetic generator draws each message's emotion independently, so the evaluation cannot show this effect.
+- `bonferroni` is an approximation: it treats Pi, a posterior probability of direction, like one minus a one-sided p-value, so no family-wise error guarantee follows. It is evaluated on synthetic data only.
+- The corrected threshold approaches 1 as m grows (about 0.99944 for pi_0 0.99 and m = 18). Pi is a Monte Carlo fraction with step 1 / `mc_samples` (0.00005 at 20000 samples), and its standard error near such a threshold is about 0.0002, so decisions very close to the threshold depend on the fixed seed.
 
 ## Testing Strategy
 
@@ -495,7 +538,8 @@ Both unit and property tests are used. Property-based testing applies here becau
 - RLS integration with the `pg_dsn` fixture: two users cannot read, update or delete each other's evidence items or corrections; deleting a message cascades to its evidence item; `delete_all` removes new-table rows and counts them.
 - API tests with `TestClient` and the in-memory repository (`consented_dev_user` fixture): insights shape, correction suppresses the insight in both `/v1/insights` and `/v1/chat`, 401, 403, 422, mood trend fields.
 - Orchestrator tests with a fake gateway: crisis path never calls the gateway and creates no evidence; ambiguity routes to `clarify`; regeneration at most once; Phase B behavior unchanged when no evidence is passed.
-- Synthetic evaluation: a small-seed run in the test suite checks determinism and report structure. The real report in `docs/eval_reports/synthetic_patterns.md` is written by running the script, never by hand.
+- Recurrence settings (task 5.5): a fixture captured from the 0.1.0 detector before the change checks that `day` + `none` reproduces it field by field; hand-made histories with several messages per day check message counts, m, the corrected threshold and the Jeffreys gate at that threshold.
+- Synthetic evaluation: a small-seed run in the test suite checks determinism, report structure and the four unit and multiplicity combinations, and that the cached path equals `detect_pattern_insights` for each combination. The real report in `docs/eval_reports/synthetic_patterns.md` is written by running the script, never by hand.
 
 **Verification commands** (from `D:\MindMate FYP Project\mindmate\backend`, no servers, no network, no real LLM):
 
