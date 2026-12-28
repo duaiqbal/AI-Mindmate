@@ -298,7 +298,7 @@ Rules for all tasks: no dev servers, no network, no real LLM calls (`conftest.py
     - Verification: `pytest tests/test_mood_trend_api.py tests/test_api_endpoints.py`.
     - _Requirements: 5.4, 5.5, 11.10_
 
-- [ ] 10. Synthetic-history evaluation (evaluation; first cut-line candidate)
+- [x] 10. Synthetic-history evaluation (evaluation; first cut-line candidate)
   - [x] 10.1 Synthetic user generator
     - `ml/eval/synthetic_history.py`: seeded generator of users with 60 to 90 days, injected (topic, emotion) patterns with configured rates, no-pattern controls, per language (`en`, `roman_ur`); labels set directly; no model or LLM calls.
     - Tests (`tests/test_synthetic_generator.py`): same seed gives identical users; injected users contain the injected pair at the configured rate within tolerance; controls have equal rates across topic and non-topic days.
@@ -316,7 +316,7 @@ Rules for all tasks: no dev servers, no network, no real LLM calls (`conftest.py
     - File `tests/test_prop_synthetic.py`.
     - **Validates: Requirements 13.2, 13.5**
 
-  - [ ] 10.4 Run the evaluation and write the report
+  - [x] 10.4 Run the evaluation and write the report
     - Run `.\.venv\Scripts\python.exe -m ml.eval.synthetic_history` (or the module path chosen in 10.2) once; keep the generated `docs/eval_reports/synthetic_patterns.md` unedited; add a UNVERIFIED line in `docs/data_manifest.md` stating that the synthetic data is not a real dataset. If the run shows poor recall or false insights, report the numbers as they are and note policy values stay placeholders.
     - Verification: the report exists and its numbers match a second run with the same seed.
     - _Requirements: 13.5, 13.6_

@@ -97,3 +97,20 @@ Label maps version: `label-maps-0.1.0`.
   any "you have X" output. The output validator blocks such replies regardless
   of retrieved context.
 - Not used as emotion training data (it is not labelled emotion text).
+
+## Generated data
+
+### Synthetic user histories (pattern-detection evaluation)
+
+- Status: **UNVERIFIED as a proxy for real users.** These are generated data,
+  not a real dataset: `ml/eval/synthetic_history.py` builds seeded users whose
+  emotion labels are set directly (no emotion model, no LLM, no message text,
+  nothing collected from people). Real-user performance is unmeasured.
+- Used only by `ml/eval/synthetic_eval.py`, which wrote
+  `docs/eval_reports/synthetic_patterns.md` (seed 20260101, 100 injected and
+  100 control users per language, `pattern-policy-0.1.0`). No file is stored
+  under `ml/data`.
+- Result as measured: at the placeholder `pi_0` of 0.90, recall was 100/100 in
+  both languages, and false insights appeared for 96/100 (`en`) and 95/100
+  (`roman_ur`) control users. The policy values remain placeholders awaiting
+  owner and supervisor approval.
