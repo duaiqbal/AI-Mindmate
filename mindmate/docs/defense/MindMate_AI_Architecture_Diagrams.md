@@ -30,7 +30,7 @@ flowchart LR
     GW["llm/gateway + pii mask"]
     VAL["validator/output_validator + guards"]
   end
-  OR["OpenRouter API (free models: currently 429/404)"]
+  OR["Cloudflare Workers AI first, then OpenRouter free chain (live Cloudflare UNVERIFIED; OpenRouter free models gave 429/404 in 2026-12)"]
   MEM[("InMemoryRepository (development fallback only)")]
   PG[("Supabase Postgres + RLS via PostgresRepository (live run UNVERIFIED)")]
   ONNX[("ml/export/en/model_quantized.onnx (gitignored)")]
@@ -184,7 +184,7 @@ flowchart LR
   USER["User browser"] --> FE["Static frontend host (Vite build)"]
   FE -->|HTTPS| BE["Docker: FastAPI + ONNX Runtime (CPU)"]
   BE --> SB[("Supabase: Postgres + Auth + RLS")]
-  BE --> LLM["OpenRouter (masked text, data_collection: deny)"]
+  BE --> LLM["Cloudflare Workers AI, then OpenRouter (masked text; OpenRouter data_collection: deny)"]
   CI["GitHub Actions: ruff, pytest, vitest, audits, gitleaks"] --> BE
   MODELS["fetch_models.py at build time (models not in git)"] --> BE
 ```

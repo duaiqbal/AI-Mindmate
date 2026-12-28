@@ -19,13 +19,22 @@ One task updates the defense docs and the master plan to match the code, git his
   - Verify: grep the defense docs for `about 52%`, `52%`, and `Today: none`; recompute the 2.5 table sum; confirm doc test counts equal the fresh run; `git status` shows only the five doc files modified.
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 4.1, 4.2_
 
+- [x] 2. Fix stale LLM provider and logging claims in the defense docs and master plan
+  - Environment first: `$env:TEMP='D:\mm-dev\tmp'; $env:TMP='D:\mm-dev\tmp'; $env:PYTHONDONTWRITEBYTECODE='1'`. C: is full. No npx, no dev servers, do not commit, write nothing to C:. Edit only `mindmate/docs/defense/*.md` and `mindmate/docs/MINDMATE_MASTER_PLAN.md` (if affected).
+  - (a) LLM providers: read `backend/app/llm/cloudflare.py`, `openrouter.py`, `chain.py`, the config, and `docs/decisions/0003-free-llm-providers.md` to confirm model names and order (Cloudflare Workers AI first, then OpenRouter free chain, then templates; commit d6db965). Update every LLM provider row or sentence that describes OpenRouter as the only provider. Keep the 2026-12-16 429/404 observation as a dated historical fact. Mark live Cloudflare behavior UNVERIFIED (live check not run, no credentials configured). State free-tier limits only as written in 0003; mark anything else UNVERIFIED.
+  - The "LLM connection" row in the section 2.5 table keeps its weight. Change its percentage only with a one-line justification, then recompute the total with the arithmetic shown and keep the roadmap progress table consistent.
+  - (b) Logging: grep `mindmate/backend/app` for `logging` and `getLogger`. Rewrite section 5.1 of `MindMate_AI_Master_Technical_Documentation.md` to describe what is actually logged. Confirm no message text, tokens, or secrets are logged by reading the log calls; if that cannot be confirmed, write UNVERIFIED. State whether the rule "log lexicon, threshold, rule-table, and model version per analysis" is met through `analyses.provenance`.
+  - Keep structure and tone, no em-dash chains, leave Roman Urdu content unchanged.
+  - Verify: grep the docs and confirm no present-tense claim that OpenRouter is the only provider or that the backend has no logging; re-add the 2.5 table sum; `git status --short` shows only doc files modified.
+  - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 1.1, 1.3, 1.4, 1.5, 1.6, 3.2, 3.5, 4.2_
+
 ## Notes
 
-- This spec has one task with no sub-tasks and nothing optional.
+- This spec has two tasks with no sub-tasks and nothing optional.
 - Do not run this workflow's task as implementation of any code change.
 
 ## Task Dependency Graph
 
 ```json
-{"waves":[{"id":0,"tasks":["1"]}]}
+{"waves":[{"id":0,"tasks":["1"]},{"id":1,"tasks":["2"]}]}
 ```

@@ -141,7 +141,8 @@ One function runs every message through, in this exact order:
 | Opener | `backend/app/chat/opener.py:43 choose_opener`, `config/opener_seeds.yaml`, `POST /v1/chat/opener` | one of four owner-written English openings; Roman Urdu returns null | IMPLEMENTED (10 tests) |
 | Quality metrics and harness | `backend/app/chat/quality.py`, `backend/tools/dialogue_scenarios.py` | question count, mood questions, repetition, language match over 16 scripted scenarios | IMPLEMENTED (7 tests; stub run 16/16) |
 | LLM gateway | `backend/app/llm/gateway.py:39 LlmGateway` | PII masking, retry with exponential backoff, model name from config | IMPLEMENTED (5 tests) |
-| OpenRouter provider | `backend/app/llm/openrouter.py:41 make_openrouter_provider` | model fallback chain on 404/429/502/503, `data_collection: deny` | IMPLEMENTED (17 tests, mocked); live service currently unavailable |
+| OpenRouter provider | `backend/app/llm/openrouter.py:41 make_openrouter_provider` | model fallback chain on 404/429/502/503, `data_collection: deny` | IMPLEMENTED (17 tests, mocked); second in the chain; free models returned 429/404 in 2026-12 (historical) |
+| Cloudflare provider and chain | `backend/app/llm/cloudflare.py make_cloudflare_provider`, `backend/app/llm/chain.py make_chain_provider`, `backend/app/api/chat.py get_gateway` | Cloudflare Workers AI first (only if account id and token are set), then OpenRouter (only if the key is set), else templates; commit `d6db965`, decision `0003` | IMPLEMENTED (`test_cloudflare_provider.py`, `test_llm_chain.py`, mocked; 30 passed in a fresh filtered run); live Cloudflare call UNVERIFIED (no credentials configured, live check not run) |
 | PII masking | `backend/app/llm/pii.py:19 mask_pii` | masks emails, http(s) URLs, phone-like digit runs | IMPLEMENTED (names and addresses not masked) |
 | Output validator | `backend/app/validator/output_validator.py:78 validate_reply` | English regexes for diagnosis, medication and unstated cause; templates | IMPLEMENTED; no Roman Urdu patterns |
 | Chat API | `backend/app/api/chat.py:72 chat`, `:60 split_history` | history with roles and acts, untrusted values coerced, returns `dialogue_act` | IMPLEMENTED (8 contract tests) |
@@ -158,7 +159,7 @@ One function runs every message through, in this exact order:
 
 | Item | Status | Problem | Consequence |
 |---|---|---|---|
-| LLM replies | PARTIAL | On 2026-12-15 both free Gemma models returned HTTP 429 and ERNIE returned HTTP 404 under the privacy filter | Every reply is currently a template; real conversation quality is unmeasured |
+| LLM replies | PARTIAL | Provider chain (Cloudflare Workers AI, then OpenRouter free chain, then templates) is coded and mocked-tested; no live reply has been verified. OpenRouter free models returned 429/404 on 2026-12-15 and again in a 2026-12 probe (decision 0003) | Replies are templates unless a provider answers; live Cloudflare call UNVERIFIED; real conversation quality is unmeasured |
 | Crisis content | PARTIAL | No lexicon file, no helplines in the database, crisis resources not passed | Safety layer cannot trigger |
 | Login and persistence | PARTIAL | Done: JWT verification, `PostgresRepository`, stored conversations, messages and analyses. Not done: memory tiers (only flat `memory_items`), live Supabase test (UNVERIFIED) | Data survives restarts only against a real database; pattern and memory tiers do not exist |
 | Consent enforcement | IMPLEMENTED | Server returns 403 `consent_required` before chat unless the latest `data_processing` consent is unrevoked (`backend/app/api/deps.py require_consent`) | None known; live Supabase check UNVERIFIED |
@@ -182,7 +183,7 @@ The percentage is a **weighted estimate**, not a measurement. Weights reflect ea
 | Conversational intelligence layer | 10 | 90% | 9.0 | Completed (Roman Urdu wording pending review) |
 | Database schema and RLS | 4 | 95% | 3.8 | Completed and wired (live Supabase run UNVERIFIED) |
 | Documentation | 3 | 80% | 2.4 | Partial |
-| LLM connection | 4 | 70% | 2.8 | Partial (provider blocked) |
+| LLM connection | 4 | 70% | 2.8 | Partial (chain Cloudflare, then OpenRouter, then templates is coded and mocked-tested; no live reply verified) |
 | Mood, memory, consent, export APIs | 4 | 90% | 3.6 | Mostly done (authenticated, stored, consent-gated; live Supabase UNVERIFIED) |
 | Frontend | 8 | 75% | 6.0 | Partial (login, stored consent, real API screens; no reasoning UI, no browser run) |
 | Safety layer | 8 | 50% | 4.0 | Partial (content missing) |
@@ -209,7 +210,7 @@ The percentage is a **weighted estimate**, not a measurement. Weights reflect ea
 |---|---|---|
 | Root `README.md`: supported "English, Urdu script, Roman Urdu" | Urdu script is out of scope; `identify` routes it to `en` with confidence 0.1 | **Fixed 2026-12-27**: README rewritten (scope, setup, model fetch) |
 | Proposal 7.2: pooled XLM-R fine-tuned on both languages | Pre-trained models, one per language (owner decision, no local training) | Proposal needs an update; `.kiro/specs/emotion-model/` is superseded by `.kiro/specs/emotion-pretrained/` |
-| Proposal 7.7: provider "Qwen or Llama via Groq" | OpenRouter with Gemma and ERNIE free models (`docs/decisions/0001-llm-provider.md`) | Proposal out of date |
+| Proposal 7.7: provider "Qwen or Llama via Groq" | Cloudflare Workers AI first, OpenRouter free chain second, templates last (`docs/decisions/0003-free-llm-providers.md`, extends 0001) | Proposal out of date |
 | Proposal 10: `GET /v1/crisis-resources` implemented | Exists only as a frontend mock | Proposal overstates |
 | Proposal 13: "backend 126 tests, frontend 14" | 383 backend and 48 frontend in the latest run at HEAD `6ecea69` | Proposal out of date |
 | `.kiro/specs/emotion-model/design.md`: threshold "currently 0.65" | `config/thresholds.yaml` has 0.55 | Old spec is superseded |
@@ -366,10 +367,10 @@ Rules are validated when loaded (an unknown strategy or condition raises an erro
 
 ## 3.10 LLM integration and context management
 
-- **Provider:** OpenRouter's OpenAI-compatible API (`backend/app/llm/openrouter.py`). Defaults in `backend/app/config.py`: primary `google/gemma-4-31b-it:free`, fallbacks `google/gemma-4-26b-a4b-it:free`, `baidu/ernie-5.5-flash-preview:free`; `max_tokens` 350, `temperature` 0.7; every request sets `provider.data_collection: "deny"` so only providers that do not collect user data are used. Decision record: `docs/decisions/0001-llm-provider.md` (Groq was ruled out by the owners; Gemini's free tier may use content to improve products; local models conflict with the no-local-weights rule).
+- **Provider chain (order verified in `backend/app/api/chat.py get_gateway` and `backend/app/llm/chain.py`):** (1) Cloudflare Workers AI, model `@cf/google/gemma-4-26b-a4b-it` (`CLOUDFLARE_LLM_MODEL`), used only when both `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` are set; (2) the OpenRouter free chain, used only when `OPENROUTER_API_KEY` is set: `google/gemma-4-31b-it:free`, then `google/gemma-4-26b-a4b-it:free`, then `z-ai/glm-5.3:free` (defaults in `backend/app/config.py`; ERNIE was removed); (3) the safe reply templates when no provider answers or none is configured. The chain moves on only for HTTP 429, 5xx, timeouts and network errors; other errors stop it. The answering provider is recorded as `"<provider>:<model>"`. `max_tokens` 350, `temperature` 0.7. Every OpenRouter request sets `provider.data_collection: "deny"`. Decision records: `docs/decisions/0001-llm-provider.md` and `docs/decisions/0003-free-llm-providers.md` (commit `d6db965`). Groq was ruled out by the owners; Gemini's free tier may use content to improve products; local models conflict with the no-local-weights rule.
 - **Gateway** (`gateway.py:39 LlmGateway`): masks PII, retries with exponential backoff `0.2 * 2^attempt` seconds, takes the model name from config, and has no tool or function-calling access.
 - **Context:** the prompt contains the last 10 turns (each capped at 400 characters, configurable) plus the current message. No long-term memory is sent yet.
-- **Current status:** on 2026-12-15 a diagnostic call returned HTTP 429 (rate limited or busy) for both Gemma models and HTTP 404 for ERNIE under the privacy filter. The code handles this correctly by falling back to templates, but **live LLM replies are not working right now**. Free-tier limits are UNVERIFIED.
+- **Live status:** the Cloudflare path has not been called live (no credentials configured, live check not run), so its reply quality, including Roman Urdu, is UNVERIFIED. Historical fact: on 2026-12-15 a diagnostic call returned HTTP 429 for both Gemma models and HTTP 404 for ERNIE under the privacy filter, and a later probe in 2026-12 (decision 0003) returned 429 for Gemma 4 31B, Gemma 4 26B and GLM 5.3, and 404 for two other models. Without a working live provider, replies are templates, which is the designed degradation. Free-tier limits as stated in 0003 (rephrased): Cloudflare 10,000 Neurons per day free; OpenRouter free variants 20 requests per minute and 50 per day with under 10 credits purchased. Any other limit is UNVERIFIED. The roughly 23 Neurons per turn figure in 0003 is an estimate, not a measurement.
 
 ## 3.11 Memory management and personalised responses
 
@@ -445,13 +446,14 @@ Not implemented (section 3.9).
 # 5. Security, Privacy and Responsible AI
 
 ## 5.1 Privacy by design
-- Data minimisation: no analytics; logs are not used for message text (the backend uses no logging module at all today, so there is also no audit trail, which is a gap).
+- Data minimisation: no analytics. A search of `backend/app` for `logging` and `getLogger` finds the standard `logging` module in two files only: `api/deps.py` (one warning that `SUPABASE_DB_URL` is not set and the in-memory repository is used) and `api/data_rights.py` (two errors and one warning around account deletion: Admin API failure, Admin API not configured, auth user not deleted in development). No logging is configured in `main.py`, so output follows the server defaults. The deletion error log prints the `AdminApiError` text, which `app/auth/admin.py` builds from a fixed message, the exception class name or the HTTP status code. Reading these calls, no message text, token or secret is logged, and the provider modules build error text from provider names and status codes without echoing bodies or headers (`cloudflare.py`, `chain.py`). This is a code reading only; no runtime log capture was done, so "nothing sensitive is ever logged" is UNVERIFIED.
+- Audit trail: application code writes no request or access log, so an audit trail of who did what is a gap. Per-analysis reproducibility does not rely on logs. The orchestrator builds a provenance dict (`backend/app/chat/orchestrator.py`) and `analyses.provenance` stores it as JSON (`backend/app/db/postgres.py`). The columns `lexicon_version`, `threshold_version`, `rule_table_version` and `model_version` are also filled from it (`ANALYSIS_VERSION_FIELDS` in `backend/app/db/repository.py`). The rule "log lexicon, threshold, rule-table and model version for each analysis" is therefore met in the database, not in log files. Caveats: `lexicon_version` is set only when the crisis check returns one, and `model_version` is `model-missing` when no emotion model is loaded. Other stored versions: normalizer, language id, persona, taxonomy, patterns, dialogue rules, acts, validator, and `llm_model_used`. Not run against live Supabase (UNVERIFIED).
 - User control: export and delete endpoints exist; memory is user-visible and editable (both implemented against Postgres since Phase B; live Supabase run UNVERIFIED).
 - Per-user isolation enforced by the database (RLS), not by application code alone.
 
 ## 5.2 Encryption, secrets and environment variables
-- Secrets only in environment variables; `.env` and `.env.*` are gitignored and only `.env.example` (names, no values) is tracked. The OpenRouter key is held as a `SecretStr` and never logged (`backend/app/config.py:LlmSettings`). CI runs gitleaks.
-- Transport: HTTPS to OpenRouter. Encryption at rest depends on Supabase once connected (UNVERIFIED in this repo).
+- Secrets only in environment variables; `.env` and `.env.*` are gitignored and only `.env.example` (names, no values) is tracked. The OpenRouter key and the Cloudflare token are held as `SecretStr` (`backend/app/config.py:LlmSettings`); no log call prints them (code reading, see section 5.1). CI runs gitleaks.
+- Transport: HTTPS to Cloudflare Workers AI and to OpenRouter. Encryption at rest depends on Supabase once connected (UNVERIFIED in this repo).
 - Known development pitfall: in PowerShell, setting `$env:OPENROUTER_API_KEY=""` deletes the variable, so the key in `backend/.env` is used. Tests block the key inside the process (`backend/tests/conftest.py`).
 
 ## 5.3 Authentication and access control
@@ -465,7 +467,7 @@ Section 4.7. `/v1/chat` now requires a verified Bearer token, stored consent (40
 
 ## 5.5 Sensitive information handling
 - `mask_pii` (`backend/app/llm/pii.py:19`) masks emails, `http(s)` URLs and phone-like digit runs before any text leaves the server. Names, addresses, school names and social handles are **not** masked (residual risk).
-- OpenRouter requests set `data_collection: deny`.
+- OpenRouter requests set `data_collection: deny`. For Cloudflare Workers AI, decision 0003 records (rephrased) zero data retention for standard inference and no training on customer content, taken from Cloudflare's data-usage page; not re-checked here and not tested live (UNVERIFIED).
 - Planned: a "template-only" mode for users who do not want any text sent to a third-party model.
 
 ## 5.6 Independent safety layer and crisis detection
@@ -503,7 +505,8 @@ Costs: all tools used are free or open source. "Free tier" limits for hosted ser
 | **SamLowe/roberta-base-go_emotions-onnx** | English 28-label emotion model | Ready int8 ONNX, MIT licence, GoEmotions labels map to our 5 | Reddit domain; multi-label outputs need aggregation | **7-label Ekman DistilRoBERTa**: fewer labels and no int8 ONNX file shipped. **Fine-tune our own**: needs a GPU and time, ruled out |
 | **Inferencelab/roman-urdu-emotion-xlmr-v2** (planned) | Roman Urdu 7-label model | One of very few public Roman Urdu emotion models; Apache-2.0 | Trained on our test corpus (contamination); custom head; PyTorch only | **Fine-tune XLM-R ourselves on Colab**: possible fallback. **TF-IDF + logistic regression**: planned as a baseline |
 | **Temperature scaling** | One-parameter calibration fitted on validation | Simple, keeps predictions' order, works with small data | Assumes validation text resembles real chat | **Isotonic regression**, **Platt scaling** (section 3.6) |
-| **OpenRouter** (Gemma, ERNIE free models) | LLM provider behind our gateway | Free open-weight models, OpenAI-compatible API, per-request privacy routing | Free models are rate limited or withdrawn (currently failing); quotas UNVERIFIED | **Groq**: ruled out by owners. **Gemini free tier**: content may be used to improve products. **Local Ollama**: violates no-local-weights rule and too slow on CPU |
+| **Cloudflare Workers AI** (Gemma 4 26B) | Primary LLM provider behind our gateway | Free daily allocation (10,000 Neurons per day per decision 0003), OpenAI-compatible endpoint, no training on customer content per its data-usage page | Needs an account and token; live call UNVERIFIED; Roman Urdu quality UNVERIFIED; other limits UNVERIFIED | **OpenRouter free chain** (second in our chain). **Groq**: ruled out by owners. **Gemini free tier**: content may be used to improve products. **Local Ollama**: violates no-local-weights rule and too slow on CPU |
+| **OpenRouter** (Gemma, GLM free models) | Fallback LLM provider behind our gateway | Free open-weight models, OpenAI-compatible API, per-request privacy routing | Free models rate limited or withdrawn (429/404 seen in 2026-12); upstream capacity is shared | **Cloudflare Workers AI** (first in the chain) |
 | **Supabase Postgres + RLS** (designed) | Database, auth, per-user isolation | Auth and RLS built in; one store for app data and future vectors | Free-tier limits UNVERIFIED; vendor dependency | **Firebase**: document store, weaker relational modelling, no SQL RLS. **Self-hosted Postgres**: we would build auth ourselves. **SQLite**: no multi-user isolation |
 | **pgvector** (optional, planned) | Vector search for RAG inside Postgres | Same database and RLS | Needs an embedding model | **FAISS**: no persistence or access control. **Chroma**: extra service |
 | **React 19 + Vite + TypeScript** | Frontend | Fast dev server, type safety, large ecosystem | Client-side only, no server rendering | **Next.js**: server rendering not needed and adds complexity. **Vue**: team familiarity favoured React |
@@ -667,7 +670,7 @@ Walk through diagram D2 (`MindMate_AI_Architecture_Diagrams.md`), using one Engl
 5. Show a Roman Urdu message giving `clarify` and explain why (no model yet), honestly.
 6. Open `docs/eval_reports/emotion_en.md` and the confusion matrix.
 7. Run `pytest -q` live (about 40 seconds) to show 383 passing tests (about 36 seconds in the last run), including the safety-independence test.
-8. **Risk:** if the LLM provider is still failing, replies will be templates. Prepare for this: either fix the provider before the viva (roadmap step 1), or present the template behaviour as the designed safe degradation, which it is.
+8. **Risk:** if no LLM provider answers, replies will be templates. Prepare for this: either complete the live Cloudflare check before the viva (roadmap step 1), or present the template behaviour as the designed safe degradation, which it is.
 
 ## 10.4 Research contribution (how to phrase it)
 "The combination of calibrated, uncertainty-gated emotion estimates, decision tables for strategy and dialogue acts, a safety layer that is architecturally independent of generation, and separate English and Roman Urdu evaluation was not found in the sources we reviewed." Then list the measured English results and the implemented safety architecture as the evidence.
@@ -680,7 +683,7 @@ Walk through diagram D2 (`MindMate_AI_Architecture_Diagrams.md`), using one Engl
 | Safety never triggers yet | "The mechanism is built and tested; the content must be written and reviewed by people, by design, so no machine-generated crisis phrases or invented helplines exist." |
 | Not tested on a live Supabase project | "Login, persistence, consent and deletion are implemented and tested against mocks and an ephemeral Postgres with RLS; a live Supabase run is still to be done." |
 | No memory tiers | "Memory is a flat, user-visible, editable list. The three-tier design is planned and not built." |
-| LLM replies failing | "The free provider is rate limiting; the system degrades to safe templates, which is the intended failure behaviour; we will switch or retry models." |
+| LLM replies failing | "Cloudflare Workers AI is tried first, then the OpenRouter free chain; if none answers (rate limit, outage, no credentials) the system degrades to safe templates, which is the intended failure behaviour." |
 | Easier English test set | "We state it: ambiguous comments were excluded during preparation, so real chat performance is likely lower." |
 | Heuristic language ID | "It is a rule-based baseline; we will measure it on a labelled code-mixed sample." |
 

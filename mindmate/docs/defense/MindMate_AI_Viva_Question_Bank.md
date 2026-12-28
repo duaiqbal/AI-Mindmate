@@ -62,7 +62,7 @@ A neural network built from self-attention layers, where every token weighs ever
 Each token vector is projected to a query Q, key K and value V. Attention is `softmax(Q K^T / sqrt(d_k)) V`: queries are compared with keys to get weights, the weights are normalised by softmax, and values are mixed by those weights. Dividing by `sqrt(d_k)` keeps the scores from growing too large as dimensions increase, which would make the softmax too peaked.
 
 **[I] Q16. What is the difference between BERT-style models and GPT-style LLMs?**
-BERT and RoBERTa are encoders that read the whole sentence in both directions and are good at classification; we use one to detect emotion. GPT-style models are decoders that generate text one token at a time; we use one (through OpenRouter) only to write replies.
+BERT and RoBERTa are encoders that read the whole sentence in both directions and are good at classification; we use one to detect emotion. GPT-style models are decoders that generate text one token at a time; we use one (Cloudflare Workers AI first, OpenRouter as fallback) only to write replies.
 
 **[A] Q17. What is quantisation and what did it cost you?**
 Storing weights as 8-bit integers instead of 32-bit floats, about four times smaller and faster on a CPU. The model's author reports almost no loss on their split; we measured our own results on the int8 model directly, so our 0.7575 accuracy already includes any quantisation cost. (master 3.1.2)
@@ -185,7 +185,7 @@ Partly. Phase B is done: the API verifies Supabase JWTs (ES256 and RS256 only), 
 ## 8. LLM integration
 
 **[B] Q47. Which LLM do you use?**
-Free open-weight models through OpenRouter: primary `google/gemma-4-31b-it:free`, with two fallbacks. The choice is recorded in `docs/decisions/0001-llm-provider.md`. (master 3.10)
+Free open-weight Gemma models behind one gateway. Order: Cloudflare Workers AI `@cf/google/gemma-4-26b-a4b-it` first, then the OpenRouter free chain (`google/gemma-4-31b-it:free`, `google/gemma-4-26b-a4b-it:free`, `z-ai/glm-5.3:free`), then safe templates. The live Cloudflare call has not been run yet (UNVERIFIED). Recorded in `docs/decisions/0001-llm-provider.md` and `docs/decisions/0003-free-llm-providers.md`. (master 3.10)
 
 **[I] Q48. Why not just let the LLM do everything?**
 Because the LLM could diagnose, invent causes, ignore uncertainty, or fail at safety. In MindMate it is step 9 of 11 and only writes the wording; safety, emotion, strategy and the dialogue act are decided by our own modules, and its output is validated afterwards. With no LLM at all, the pipeline still returns safe replies.

@@ -28,8 +28,8 @@ Rules for every task: one task per run; record the raw output of `pytest`, `ruff
 
 ## Step 1. LLM provider
 
-- **Problem:** both free Gemma models returned HTTP 429 and ERNIE HTTP 404 on 2026-12-15; all chat replies are templates.
-- **How:** (a) retry after the provider's free quota resets; (b) if still failing, list currently free models on OpenRouter that are allowed under `data_collection: deny`, check each one's licence, and set `LLM_MODEL_NAME` and `LLM_FALLBACK_MODELS` in `backend/.env`; (c) record the change in `docs/decisions/0003-llm-models.md`. No code change is expected; the gateway already supports a fallback chain.
+- **Problem:** the OpenRouter free models returned HTTP 429 and 404 (2026-12-15, and again in a 2026-12 probe in decision 0003). Done in code (commit `d6db965`, decision `0003`): Cloudflare Workers AI first, OpenRouter free chain second, templates last. Not done: the live Cloudflare check (no credentials configured), so live replies are UNVERIFIED and replies are templates until it runs.
+- **How:** (a) the owner adds `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` to `backend/.env`; (b) make one deliberate test call; (c) record the result in `docs/decisions/0003-free-llm-providers.md`. No code change is expected; `get_gateway` builds the chain from whichever credentials are set.
 - **Test:** one deliberate real call with a fixed test sentence, then `python tools/dialogue_scenarios.py --real` (uses free quota).
 - **Acceptance:** real replies (not templates) in most scenarios; failures listed and inspected.
 - **Risks and alternatives:** free models change often; a paid model costs money and needs owner approval; template-only mode is the safe degradation.

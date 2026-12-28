@@ -62,3 +62,17 @@ Phase B (authentication, persistence, consent, rate limiting, data rights) is im
 
 1. THE Doc_Updater SHALL set TEMP, TMP, PIP_CACHE_DIR, npm_config_cache, and PYTHONDONTWRITEBYTECODE to D: paths before running commands.
 2. THE Doc_Updater SHALL write nothing to the C: drive, start no dev servers, use no npx, and make no commit.
+
+### Requirement 5: LLM provider chain and logging described accurately
+
+**User Story:** As a reviewer, I want the LLM provider and logging statements to match the code, so that stale claims do not appear at the defense.
+
+#### Acceptance Criteria
+
+1. THE Defense_Docs and the Master_Plan SHALL describe the LLM provider order verified in the code and in decision record 0003: Cloudflare Workers AI first, then the OpenRouter free chain, then templates.
+2. THE Doc_Updater SHALL mark live Cloudflare behavior UNVERIFIED and SHALL keep the dated OpenRouter 429/404 observation as a historical fact.
+3. THE Doc_Updater SHALL mark UNVERIFIED any free-tier limit not stated in decision record 0003.
+4. IF the Doc_Updater changes the percentage of the "LLM connection" row, THEN THE Doc_Updater SHALL give a one-line justification, recompute the total with the arithmetic shown, and apply the same figures in the roadmap progress table.
+5. THE Master Technical Documentation SHALL state in section 5.1 what the backend logs, based on a search of `mindmate/backend/app` for `logging` and `getLogger`.
+6. IF the Doc_Updater cannot confirm that no message text, token, or secret is logged, THEN THE Doc_Updater SHALL mark that statement UNVERIFIED.
+7. THE Master Technical Documentation SHALL state whether the per-analysis version logging rule is met through `analyses.provenance`.
