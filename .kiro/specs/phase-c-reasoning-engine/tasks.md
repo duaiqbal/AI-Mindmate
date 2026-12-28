@@ -190,7 +190,7 @@ Rules for all tasks: no dev servers, no network, no real LLM calls (`conftest.py
     - File `tests/test_prop_alternatives_loader.py`.
     - **Validates: Requirements 6.2**
 
-- [ ] 7. Decision table, ReasoningFrame and prompt (S5)
+- [x] 7. Decision table, ReasoningFrame and prompt (S5)
   - [x] 7.1 Extend the decision table
     - In `app/reasoning/engine.py` add defaulted `ReasoningInput` fields (`pattern_available`, `concern_available`, `concern_ambiguous`, `trend`) and conditions `pattern_available`, `concern_available`, `concern_ambiguous`, `trend_in`; unknown condition keys still raise `ValueError` naming the rule. Update `config/reasoning_rules.yaml` to `reasoning-rules-0.2.0`: add rule `ambiguous_concern_clarifies` after `low_confidence_clarifies`; update the header comment with the new inputs.
     - Tests: add cases to `tests/test_reasoning.py` (existing assertions unchanged; version prefix still `reasoning-rules-`).
@@ -223,7 +223,7 @@ Rules for all tasks: no dev servers, no network, no real LLM calls (`conftest.py
     - File `tests/test_prop_observations.py`.
     - **Validates: Requirements 8.3**
 
-  - [ ] 7.7 Frame-driven `build_prompt`
+  - [x] 7.7 Frame-driven `build_prompt`
     - In `app/chat/persona.py` add `frame: ReasoningFrame | None = None` to `build_prompt`; when given, read strategy, emotion, possible feelings and pattern from the frame only and print possible feelings as "unconfirmed"; observations go in a delimited untrusted block. Bump `PERSONA_VERSION` to `persona-0.3.0`. Behavior without a frame is unchanged.
     - Tests: extend `tests/test_persona_prompt.py` (frame prompt contains the pattern question and the word unconfirmed; no-frame prompts identical to before).
     - Verification: `pytest tests/test_persona_prompt.py`.
@@ -234,14 +234,14 @@ Rules for all tasks: no dev servers, no network, no real LLM calls (`conftest.py
     - File `tests/test_prop_prompt_frame.py`.
     - **Validates: Requirements 8.6**
 
-- [ ] 8. Validator extensions
+- [x] 8. Validator extensions
   - [x] 8.1 DOTALL and Roman Urdu pattern loader
     - In `app/validator/output_validator.py` compile patterns with `re.IGNORECASE | re.DOTALL`, add a `language` argument and `hard_violation` to `ValidationResult`, bump `VALIDATOR_VERSION` to `output-validator-0.2.0`. Add `app/validator/roman_ur_patterns.py` (schema, loader, `ValueError` naming an invalid regex) and `config/validator_roman_ur.yaml` (empty lists, `status: PENDING HUMAN REVIEW`, version). Apply Roman Urdu patterns when `language == "roman_ur"`; expose `roman_ur_patterns_loaded`.
     - Tests (`tests/test_validator_phase_c.py`, fixtures in `tests/fixtures/`): existing `test_output_validator.py` still passes; newline-split violation detected; fixture pattern file loads and matches; invalid regex raises; shipped empty file reports `roman_ur_patterns_loaded` false; `app/validator` imports nothing from `app.llm` (static scan).
     - Verification: `pytest tests/test_validator_phase_c.py tests/test_output_validator.py tests/test_safety_no_llm_import.py`.
     - _Requirements: 9.1, 9.8, 9.9, 9.10_
 
-  - [ ] 8.2 Grounding check
+  - [x] 8.2 Grounding check
     - Add `app/validator/grounding.py` and call it from `validate_reply(..., frame=...)`: `ungrounded_claim`, `missing_question`, `missing_alternative` per design.md. `validate_or_fallback` accepts `frame`.
     - Tests (`tests/test_grounding.py`): a concern term outside `allowed_claims` is flagged; allowed term passes; trailing quote or bracket after `?` is fine; missing alternative flagged only when a pattern is offered; no frame means no grounding checks.
     - Verification: `pytest tests/test_grounding.py tests/test_output_validator.py`.
@@ -299,13 +299,13 @@ Rules for all tasks: no dev servers, no network, no real LLM calls (`conftest.py
     - _Requirements: 5.4, 5.5, 11.10_
 
 - [ ] 10. Synthetic-history evaluation (evaluation; first cut-line candidate)
-  - [-] 10.1 Synthetic user generator
+  - [x] 10.1 Synthetic user generator
     - `ml/eval/synthetic_history.py`: seeded generator of users with 60 to 90 days, injected (topic, emotion) patterns with configured rates, no-pattern controls, per language (`en`, `roman_ur`); labels set directly; no model or LLM calls.
     - Tests (`tests/test_synthetic_generator.py`): same seed gives identical users; injected users contain the injected pair at the configured rate within tolerance; controls have equal rates across topic and non-topic days.
     - Verification: `pytest tests/test_synthetic_generator.py`.
     - _Requirements: 13.1, 13.7_
 
-  - [ ] 10.2 Evaluation runner and report writer
+  - [x] 10.2 Evaluation runner and report writer
     - Runner feeds synthetic evidence into `detect_pattern_insights` with the shipped policy and a `pi_0` grid; reports per language: injected-pattern recall and false-insight rate as `x/n` with Wilson 95% intervals, policy version and seed in the header; never pools languages. Writes `mindmate/docs/eval_reports/synthetic_patterns.md` only when run as a script.
     - Tests (`tests/test_synthetic_eval.py`): small-seed run is deterministic; report text contains per-language sections, sample sizes and intervals, and the sentence that real-user performance is unmeasured.
     - Verification: `pytest tests/test_synthetic_eval.py`.

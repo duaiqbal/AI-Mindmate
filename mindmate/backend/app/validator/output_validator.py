@@ -18,8 +18,13 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
+from app.validator.grounding import check_grounding
 from app.validator.roman_ur_patterns import default_patterns
+
+if TYPE_CHECKING:
+    from app.reasoning.frame import ReasoningFrame
 
 VALIDATOR_VERSION = "output-validator-0.2.0"
 
@@ -88,11 +93,14 @@ class ValidationResult:
         return any(v in _HARD_CATEGORIES for v in self.violations)
 
 
-def validate_reply(text: str, language: str = "en") -> ValidationResult:
+def validate_reply(
+    text: str, language: str = "en", frame: ReasoningFrame | None = None
+) -> ValidationResult:
     """Return a ValidationResult; ok=False lists the violated categories.
 
     English hard rules always apply. For language "roman_ur" the human-authored
-    Roman Urdu patterns are applied as well (empty until reviewed).
+    Roman Urdu patterns are applied as well (empty until reviewed). When a
+    frame is given, grounding checks add non-hard violations.
     """
     violations: list[str] = []
     for category, patterns in _COMPILED.items():
@@ -105,6 +113,9 @@ def validate_reply(text: str, language: str = "en") -> ValidationResult:
         for category in ru.violations(text):
             if category not in violations:
                 violations.append(category)
+    for category in check_grounding(text, frame):
+        if category not in violations:
+            violations.append(category)
     return ValidationResult(
         ok=not violations, violations=violations, roman_ur_patterns_loaded=loaded
     )
@@ -120,12 +131,14 @@ def neutral_fallback_template(language: str) -> str:
     return _NEUTRAL_TEMPLATES.get(language, _NEUTRAL_TEMPLATES["en"])
 
 
-def validate_or_fallback(text: str, language: str = "en") -> tuple[str, ValidationResult]:
+def validate_or_fallback(
+    text: str, language: str = "en", frame: ReasoningFrame | None = None
+) -> tuple[str, ValidationResult]:
     """Return the reply if valid, otherwise a safe template.
 
     Always returns something safe to show the user, plus the result for logging.
     """
-    result = validate_reply(text, language)
+    result = validate_reply(text, language, frame)
     if result.ok:
         return text, result
     return fallback_template(language), result
