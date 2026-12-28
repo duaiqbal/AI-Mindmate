@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import uuid
 from collections import defaultdict
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any, Protocol
 
 
@@ -92,7 +92,30 @@ class Repository(Protocol):
         strategy: str | None,
         dialogue_act: str | None,
         provenance: dict[str, Any],
+        reasoning_trace: dict | None = None,
     ) -> dict: ...
+    def add_evidence(
+        self,
+        user_id: str,
+        message_id: str,
+        *,
+        day: date,
+        language: str | None,
+        topics: list[str],
+        emotion_probs: dict[str, float] | None,
+        topic_cues_version: str,
+        model_version: str | None,
+    ) -> dict: ...
+    def list_evidence(
+        self, user_id: str, since: date | None = None, limit: int = 2000
+    ) -> list[dict]: ...
+    def list_message_snippets(
+        self, user_id: str, message_ids: list[str]
+    ) -> dict[str, str]: ...
+    def upsert_insight_correction(
+        self, user_id: str, insight_key: str, status: str
+    ) -> dict: ...
+    def list_insight_corrections(self, user_id: str) -> list[dict]: ...
     def list_recent_turns(
         self, user_id: str, conversation_id: str, limit: int
     ) -> list[dict]: ...
@@ -110,6 +133,8 @@ class InMemoryRepository:
         self._conversations: dict[str, list[dict]] = defaultdict(list)
         self._messages: dict[str, list[dict]] = defaultdict(list)
         self._analyses: dict[str, list[dict]] = defaultdict(list)
+        self._evidence: dict[str, list[dict]] = defaultdict(list)
+        self._corrections: dict[str, list[dict]] = defaultdict(list)
 
     def add_mood(self, user_id: str, mood: int, note: str | None) -> dict:
         row = {"id": _new_id(), "mood": mood, "note": note, "created_at": _now()}
@@ -204,6 +229,7 @@ class InMemoryRepository:
         strategy: str | None,
         dialogue_act: str | None,
         provenance: dict[str, Any],
+        reasoning_trace: dict | None = None,
     ) -> dict:
         if not any(m["id"] == message_id for m in self._messages[user_id]):
             raise LookupError("message not found")
@@ -215,12 +241,80 @@ class InMemoryRepository:
             "strategy": strategy,
             "dialogue_act": dialogue_act,
             "provenance": dict(provenance),
+            "reasoning_trace": None if reasoning_trace is None else dict(reasoning_trace),
             "created_at": _now(),
         }
         for name in ANALYSIS_VERSION_FIELDS:
             row[name] = provenance.get(name)
         self._analyses[user_id].append(row)
         return row
+
+    def add_evidence(
+        self,
+        user_id: str,
+        message_id: str,
+        *,
+        day: date,
+        language: str | None,
+        topics: list[str],
+        emotion_probs: dict[str, float] | None,
+        topic_cues_version: str,
+        model_version: str | None,
+    ) -> dict:
+        """Store derived evidence for one message (never the message text)."""
+        if not any(m["id"] == message_id for m in self._messages[user_id]):
+            raise LookupError("message not found")
+        row = {
+            "id": _new_id(),
+            "message_id": message_id,
+            "day": day,
+            "language": language,
+            "topics": list(topics),
+            "emotion_probs": None if emotion_probs is None else dict(emotion_probs),
+            "topic_cues_version": topic_cues_version,
+            "model_version": model_version,
+            "created_at": _now(),
+        }
+        # One evidence item per message (unique message_id): replace.
+        items = self._evidence[user_id]
+        items[:] = [r for r in items if r["message_id"] != message_id]
+        items.append(row)
+        return row
+
+    def list_evidence(
+        self, user_id: str, since: date | None = None, limit: int = 2000
+    ) -> list[dict]:
+        """The most recent ``limit`` items from ``since``, oldest first."""
+        rows = [r for r in self._evidence[user_id] if since is None or r["day"] >= since]
+        rows.sort(key=lambda r: (r["day"], r["created_at"]))
+        return [dict(r) for r in rows[-limit:]] if limit > 0 else []
+
+    def list_message_snippets(
+        self, user_id: str, message_ids: list[str]
+    ) -> dict[str, str]:
+        wanted = set(message_ids)
+        return {
+            m["id"]: m["content"] for m in self._messages[user_id] if m["id"] in wanted
+        }
+
+    def upsert_insight_correction(
+        self, user_id: str, insight_key: str, status: str
+    ) -> dict:
+        for row in self._corrections[user_id]:
+            if row["insight_key"] == insight_key:
+                row["status"] = status
+                return dict(row)
+        row = {
+            "id": _new_id(),
+            "insight_key": insight_key,
+            "status": status,
+            "created_at": _now(),
+        }
+        self._corrections[user_id].append(row)
+        return dict(row)
+
+    def list_insight_corrections(self, user_id: str) -> list[dict]:
+        return [dict(r) for r in self._corrections[user_id]]
 
     def list_recent_turns(
         self, user_id: str, conversation_id: str, limit: int
@@ -253,12 +347,16 @@ class InMemoryRepository:
             "analyses": [dict(r) for r in self._analyses[user_id]],
             "moods": [dict(r) for r in self._moods[user_id]],
             "memory": [dict(r) for r in self._memory[user_id]],
+            "evidence_items": [dict(r) for r in self._evidence[user_id]],
+            "insight_corrections": [dict(r) for r in self._corrections[user_id]],
         }
 
     def delete_all(self, user_id: str) -> int:
         """Delete all of a user's data; return the number of rows removed."""
         count = 0
         for store in (
+            self._evidence,
+            self._corrections,
             self._analyses,
             self._messages,
             self._conversations,

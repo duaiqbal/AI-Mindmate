@@ -1,0 +1,8 @@
+# TEST FIXTURE ONLY. Not product content. Placeholder tokens, not real patterns.
+version: "fixture-0.0.1"
+status: "FIXTURE"
+diagnosis:
+  - "\\bfixturediag\\b.*\\bzzdiag\\b"
+medication: []
+unstated_cause:
+  - "\\bfixturecause\\b"

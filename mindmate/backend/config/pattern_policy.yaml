@@ -1,0 +1,20 @@
+# Pattern policy for the Phase C reasoning engine.
+# PLACEHOLDER VALUES awaiting owner + supervisor approval (see docs/decisions).
+# Every number below is a placeholder, not a tuned or validated value.
+version: "pattern-policy-0.1.0"
+pi_0: 0.90                     # PLACEHOLDER: min P(theta_t > theta_i)
+min_topic_days: 3              # PLACEHOLDER
+min_span_days: 14              # PLACEHOLDER
+min_non_topic_days: 3          # PLACEHOLDER; design assumption, owner to confirm
+require_prior_robust: true     # Jeffreys Pi must also reach pi_0
+priors:
+  primary: 1.0                 # PLACEHOLDER
+  jeffreys: 0.5                # PLACEHOLDER
+mk_min_n: 7                    # PLACEHOLDER
+mk_alpha: 0.05                 # PLACEHOLDER
+mk_window_days: 30             # PLACEHOLDER
+min_concern_days: 3            # PLACEHOLDER
+credible_level: 0.95           # PLACEHOLDER
+mc_samples: 20000              # PLACEHOLDER
+seed: 20260101
+observation_max_chars: 120     # PLACEHOLDER

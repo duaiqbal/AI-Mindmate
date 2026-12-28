@@ -1,0 +1,7 @@
+# TEST FIXTURE ONLY. Contains an invalid regular expression on purpose.
+version: "fixture-bad"
+status: "FIXTURE"
+diagnosis:
+  - "(unclosed"
+medication: []
+unstated_cause: []

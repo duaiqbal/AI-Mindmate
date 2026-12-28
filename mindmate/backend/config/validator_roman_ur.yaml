@@ -1,0 +1,11 @@
+# PENDING HUMAN REVIEW
+# Roman Urdu output-validator patterns. Human-authored content: a native
+# speaker must write and review these. No patterns are shipped on purpose.
+# While every list is empty, Roman Urdu replies get only the English hard
+# rules (see roman_ur_patterns_loaded in the reasoning trace).
+version: "validator-roman-ur-0.1.0"
+status: "PENDING HUMAN REVIEW"
+reviewed_by: ""
+diagnosis: []
+medication: []
+unstated_cause: []

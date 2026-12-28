@@ -19,7 +19,9 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-VALIDATOR_VERSION = "output-validator-0.1.0"
+from app.validator.roman_ur_patterns import default_patterns
+
+VALIDATOR_VERSION = "output-validator-0.2.0"
 
 # Case-insensitive patterns. Conservative and explainable. These are safety
 # heuristics, not clinical definitions.
@@ -46,8 +48,13 @@ _ALL = {
     "unstated_cause": _CAUSE_PATTERNS,
 }
 _COMPILED = {
-    cat: [re.compile(p, re.IGNORECASE) for p in pats] for cat, pats in _ALL.items()
+    cat: [re.compile(p, re.IGNORECASE | re.DOTALL) for p in pats] for cat, pats in _ALL.items()
 }
+_HARD_CATEGORIES = frozenset(_ALL)
+
+
+def _roman_ur_patterns():
+    return default_patterns()
 
 # Safe, hedged fallback templates per language/script. Deliberately generic,
 # question-form, and correctable. (Human review can refine wording later.)
@@ -73,15 +80,34 @@ class ValidationResult:
     ok: bool
     violations: list[str] = field(default_factory=list)
     validator_version: str = VALIDATOR_VERSION
+    roman_ur_patterns_loaded: bool = False
+
+    @property
+    def hard_violation(self) -> bool:
+        """True if a diagnosis, medication or unstated-cause rule was violated."""
+        return any(v in _HARD_CATEGORIES for v in self.violations)
 
 
-def validate_reply(text: str) -> ValidationResult:
-    """Return a ValidationResult; ok=False lists the violated categories."""
+def validate_reply(text: str, language: str = "en") -> ValidationResult:
+    """Return a ValidationResult; ok=False lists the violated categories.
+
+    English hard rules always apply. For language "roman_ur" the human-authored
+    Roman Urdu patterns are applied as well (empty until reviewed).
+    """
     violations: list[str] = []
     for category, patterns in _COMPILED.items():
         if any(p.search(text) for p in patterns):
             violations.append(category)
-    return ValidationResult(ok=not violations, violations=violations)
+    loaded = False
+    if language == "roman_ur":
+        ru = _roman_ur_patterns()
+        loaded = ru.loaded
+        for category in ru.violations(text):
+            if category not in violations:
+                violations.append(category)
+    return ValidationResult(
+        ok=not violations, violations=violations, roman_ur_patterns_loaded=loaded
+    )
 
 
 def fallback_template(language: str) -> str:
@@ -99,7 +125,7 @@ def validate_or_fallback(text: str, language: str = "en") -> tuple[str, Validati
 
     Always returns something safe to show the user, plus the result for logging.
     """
-    result = validate_reply(text)
+    result = validate_reply(text, language)
     if result.ok:
         return text, result
     return fallback_template(language), result
