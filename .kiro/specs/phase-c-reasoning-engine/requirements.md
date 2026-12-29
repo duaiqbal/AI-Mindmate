@@ -269,3 +269,13 @@ Content boundary: topic cues, the concern ontology, alternative explanations and
 3. THE test suite SHALL fail if any user-facing template string in Phase C code or config contains a term from the condition denylist fixture.
 4. THE Phase C work SHALL NOT add crisis lexicon entries, crisis test items, phone numbers, URLs or helpline names.
 5. WHEN a pytest run completes, THE ruff check SHALL report no violations.
+
+### Requirement 15: Guardrails and documentation currency
+
+**User Story:** As the project owner, I want the import boundary, the review markers and the defense documents to stay correct after the final checkpoint, so that the safety separation, the human-review rule and the claims I make to examiners can be trusted.
+
+#### Acceptance Criteria
+
+1. THE test suite SHALL scan `app/safety`, `app/validator` and `app/reasoning` with the `ast` module and fail when any import statement, absolute or relative (`import app.llm`, `from app.llm import ...`, `from app import llm`, `from ..llm import ...`, `from .. import llm`), touches the `llm` package, and THE test suite SHALL show that the scan catches a violating fixture for each of these five import forms.
+2. WHILE a config file contains Roman Urdu content written by the project and records no named reviewer, THE config file SHALL carry a `PENDING HUMAN REVIEW` marker, and the content list checked by `test_content_guardrails.py` SHALL include `config/emotion_taxonomy.yaml` (its Roman Urdu marker words currently have no marker).
+3. THE defense documents and the master plan SHALL describe the code as it is after Phase C (routes, tables, versions, test counts from a fresh run, the evaluation results with their limits, and the completion estimate with its arithmetic), and SHALL mark anything unconfirmed as UNVERIFIED.
