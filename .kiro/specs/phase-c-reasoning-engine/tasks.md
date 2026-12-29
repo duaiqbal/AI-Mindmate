@@ -304,7 +304,7 @@ Rules for all tasks: no dev servers, no network, no real LLM calls (`conftest.py
     - Verification: `pytest tests/test_insights_api.py tests/test_auth_jwt.py`.
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.8, 11.9_
 
-  - [ ] 9.7 Mood trend fields
+  - [-] 9.7 Mood trend fields
     - In `app/api/mood.py` and `app/api/schemas.py` add an optional `trend` object (`label`, `n`, `s`, `z`, `p`, `sen_slope`, `policy_version`) computed with `classify_trend` over `mk_window_days`; `window_days` and `points` unchanged. Record in decision 0006 whether higher mood means better (checked against the frontend mood UI).
     - Tests (`tests/test_mood_trend_api.py`): fewer than 7 days gives `not_enough_evidence`; a rising 8-day log gives `rising`; old response fields unchanged.
     - Verification: `pytest tests/test_mood_trend_api.py tests/test_api_endpoints.py`.

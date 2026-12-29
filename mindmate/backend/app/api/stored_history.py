@@ -2,9 +2,12 @@
 
 Shared by ``/v1/chat`` and ``/v1/insights``, so both read the same window of
 evidence with the same corrections and show the same words as proof.
+``load_trend_points`` is also shared with ``/v1/mood/trends``, so the chat trace and
+the mood endpoint label the same mood series.
 
-Loading never raises: any failure is logged by exception class name only (never
-message content) and the caller answers without insights (Requirement 12.6).
+``load_stored_history`` never raises: any failure is logged by exception class name
+only (never message content) and the caller answers without insights
+(Requirement 12.6).
 """
 
 from __future__ import annotations
@@ -18,7 +21,7 @@ from typing import Any
 from app.db.repository import Repository
 from app.longitudinal import compute_trend
 from app.longitudinal.patterns import _snippet
-from app.reasoning import load_policy
+from app.reasoning import PatternPolicy, load_policy
 from app.reasoning.insights import PatternInsight
 
 log = logging.getLogger(__name__)
@@ -35,6 +38,19 @@ class StoredHistory:
     evidence: list[dict]  # repository rows, oldest first; empty for a new user
     rejected_keys: frozenset[str]  # insight keys the user said were wrong
     mood_points: list[dict]  # daily mood averages over the trend window
+
+
+def load_trend_points(
+    repo: Repository, user_id: str, policy: PatternPolicy, *, now: datetime | None = None
+) -> list[dict]:
+    """Daily mood averages over the policy's trend window: the series ``classify_trend`` labels.
+
+    Several logs on one day are one point (their average). Unlike
+    ``load_stored_history`` this does not catch: a repository error reaches the caller.
+    """
+    now = now or datetime.now(UTC)
+    moods = repo.list_moods(user_id, now - timedelta(days=policy.mk_window_days))
+    return compute_trend(moods, policy.mk_window_days)
 
 
 def load_stored_history(
@@ -57,8 +73,7 @@ def load_stored_history(
         mood_points: list[dict] = []
         policy = load_policy() if with_moods else None
         if policy is not None:  # without a policy the trend is not_enough_evidence anyway
-            moods = repo.list_moods(user_id, now - timedelta(days=policy.mk_window_days))
-            mood_points = compute_trend(moods, policy.mk_window_days)
+            mood_points = load_trend_points(repo, user_id, policy, now=now)
     except Exception as exc:
         log.warning(
             "loading stored history failed (%s); answering without insights", type(exc).__name__

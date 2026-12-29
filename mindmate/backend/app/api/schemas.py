@@ -30,9 +30,28 @@ class TrendPoint(BaseModel):
     count: int
 
 
+class TrendResultOut(BaseModel):
+    """Mann-Kendall label for the daily mood series over the pattern policy's window.
+
+    ``rising`` or ``falling`` needs at least ``mk_min_n`` daily values and
+    ``p < mk_alpha``; anything else is ``not_enough_evidence``. A higher mood value is
+    better (decision 0006), so ``rising`` means improving mood.
+    """
+
+    label: Literal["rising", "falling", "not_enough_evidence"]
+    n: int  # daily values in the window
+    s: int  # Mann-Kendall S
+    z: float
+    p: float  # two-sided
+    sen_slope: float  # mood points per logged day
+    policy_version: str  # "unavailable" when the pattern policy cannot be loaded
+
+
 class MoodTrends(BaseModel):
     window_days: int
     points: list[TrendPoint]
+    # Computed over the policy's own window, whatever ``window_days`` is.
+    trend: TrendResultOut | None = None
 
 
 # ---- Memory ----

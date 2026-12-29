@@ -62,7 +62,7 @@ def classify_trend(
     average of that day's logs, so several logs on one day count once). Plain
     numbers are also accepted and treated as one value per day. Dict points are
     sorted by day and restricted to the last ``mk_window_days`` calendar days
-    ending at the latest day. A higher mood value is assumed to be better.
+    ending at the latest day. A higher mood value is better (decision 0006, item 5).
     Label only when n >= mk_min_n and p < mk_alpha; otherwise
     ``not_enough_evidence``. ``policy is None`` gives ``not_enough_evidence``.
     """
