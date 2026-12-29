@@ -1,4 +1,4 @@
-# Data manifest
+﻿# Data manifest
 
 Every dataset and knowledge source used by MindMate. Licenses are taken from the
 official dataset cards (links below), not assumed.
@@ -107,10 +107,7 @@ Label maps version: `label-maps-0.1.0`.
   emotion labels are set directly (no emotion model, no LLM, no message text,
   nothing collected from people). Real-user performance is unmeasured.
 - Used only by `ml/eval/synthetic_eval.py`, which wrote
-  `docs/eval_reports/synthetic_patterns.md` (seed 20260101, 100 injected and
-  100 control users per language, `pattern-policy-0.1.0`). No file is stored
+  `docs/eval_reports/synthetic_patterns.md` (seed 20260101, 50 injected and
+  50 control users per language, `pattern-policy-0.2.0`). No file is stored
   under `ml/data`.
-- Result as measured: at the placeholder `pi_0` of 0.90, recall was 100/100 in
-  both languages, and false insights appeared for 96/100 (`en`) and 95/100
-  (`roman_ur`) control users. The policy values remain placeholders awaiting
-  owner and supervisor approval.
+- Result as measured (shipped combination: message counting with Bonferroni-style correction): at the placeholder `pi_0` of 0.90, recall was 50/50 in both languages, control false insights were 4/50 (`en`) and 4/50 (`roman_ur`), and injected-user false insights were 5/50 and 8/50. The report also gives day + none, which a separate 100 + 100 run reproduced from the earlier `pattern-policy-0.1.0` report (recall 100/100; control false insights 96/100 `en`, 95/100 `roman_ur`). The policy values remain placeholders awaiting owner and supervisor approval.

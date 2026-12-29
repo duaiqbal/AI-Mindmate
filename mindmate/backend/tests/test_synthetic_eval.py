@@ -38,18 +38,35 @@ def test_small_run_is_deterministic(small_run):
 def test_counts_are_consistent_and_per_language(small_run):
     run = small_run
     assert set(run["results"]) == {"en", "roman_ur"}
-    for by_pi in run["results"].values():
-        assert run["shipped_pi_0"] in by_pi
-        for c in by_pi.values():
-            assert (c.n_injected, c.n_controls) == (2, 2)
-            assert 0 <= c.recalled <= 2
-            assert 0 <= c.injected_false <= 2
-            assert 0 <= c.control_false <= 2
+    for by_combo in run["results"].values():
+        assert set(by_combo) == {
+            ("day", "none"),
+            ("day", "bonferroni"),
+            ("message", "none"),
+            ("message", "bonferroni"),
+        }
+        for by_pi in by_combo.values():
+            assert run["shipped_pi_0"] in by_pi
+            for c in by_pi.values():
+                assert (c.n_injected, c.n_controls) == (2, 2)
+                assert 0 <= c.recalled <= 2
+                assert 0 <= c.injected_false <= 2
+                assert 0 <= c.control_false <= 2
+
+
+def test_units_option_limits_combinations():
+    run = se.run_evaluation(**{**SMALL, "n_injected": 1, "n_controls": 1, "units": ("day",)})
+    for by_combo in run["results"].values():
+        assert set(by_combo) == {("day", "none"), ("day", "bonferroni")}
 
 
 def test_report_text(small_run):
     text = se.render_report(small_run)
-    assert "## Language: en" in text and "## Language: roman_ur" in text
+    assert "## Language: en, unit day, multiplicity none" in text
+    assert (
+        "## Language: roman_ur, unit message, multiplicity bonferroni (shipped combination)" in text
+    )
+    assert "independently per message" in text
     assert "Seed: 5" in text
     assert "Pattern policy version: pattern-policy-" in text
     assert "2 injected users, 2 control users" in text
@@ -83,16 +100,18 @@ def test_cached_path_matches_one_detect_call_per_pi_0():
     for language in se.sh.LANGUAGES:
         for user in se.sh.generate_cohort(language, 2, 2, config, cues):
             cached = se.insights_by_pi(user.items, pis, policy=FAST, topics=cues)
-            assert list(cached) == pis
-            for pi_0 in pis:
+            assert len(cached) == 2 * 2 * len(pis)
+            for (unit, mult, pi_0), got in cached.items():
                 direct = detect_pattern_insights(
                     user.items,
-                    policy=FAST.model_copy(update={"pi_0": pi_0}),
+                    policy=FAST.model_copy(
+                        update={"pi_0": pi_0, "unit": unit, "multiplicity": mult}
+                    ),
                     thresholds=se.THRESHOLDS,
                     topics=cues,
                 )
-                assert cached[pi_0] == direct
+                assert got == direct
                 compared += 1
                 surfaced += bool(direct)
-    assert compared == 2 * 4 * len(pis)
+    assert compared == 2 * 4 * 4 * len(pis)
     assert surfaced > 0  # not vacuous: insights surfaced and were compared field by field

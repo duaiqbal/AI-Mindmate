@@ -23,7 +23,7 @@ out an injected pair; this is the behavior users would see.
 
 The report is written only when this file is run as a script:
 
-    python ../ml/eval/synthetic_eval.py [--n USERS] [--seed SEED] [--out PATH]
+    python ../ml/eval/synthetic_eval.py [--n USERS] [--seed SEED] [--out PATH] [--units day,message]
 
 run from ``mindmate/backend``. ``--n`` is the number of injected users and of
 control users per language (default 100 each).
@@ -86,16 +86,34 @@ class Counts:
     control_false: int
 
 
+UNITS = ("day", "message")
+MULTIPLICITIES = ("none", "bonferroni")
+Combo = tuple[str, str]  # (unit, multiplicity)
+
+
 def insights_by_pi(
     items: Sequence[EvidenceItem],
     pi_values: Iterable[float],
     *,
     policy: PatternPolicy,
     topics: TopicCues,
-) -> dict[float, list[PatternInsight]]:
-    """Score one history once, then apply each ``pi_0`` to the cached candidates."""
-    candidates = score_candidates(items, policy=policy, thresholds=THRESHOLDS, topics=topics)
-    return {pi_0: select_insights(candidates, pi_0=pi_0) for pi_0 in pi_values}
+    units: Sequence[str] = UNITS,
+    multiplicities: Sequence[str] = MULTIPLICITIES,
+) -> dict[tuple[str, str, float], list[PatternInsight]]:
+    """Score one history once per unit, then apply each multiplicity and ``pi_0``."""
+    pi_values = list(pi_values)
+    out: dict[tuple[str, str, float], list[PatternInsight]] = {}
+    for unit in units:
+        candidates = score_candidates(
+            items,
+            policy=policy.model_copy(update={"unit": unit}),
+            thresholds=THRESHOLDS,
+            topics=topics,
+        )
+        for mult in multiplicities:
+            for pi_0 in pi_values:
+                out[(unit, mult, pi_0)] = select_insights(candidates, pi_0=pi_0, multiplicity=mult)
+    return out
 
 
 def run_evaluation(
@@ -105,6 +123,7 @@ def run_evaluation(
     n_controls: int = DEFAULT_N,
     grid: tuple[float, ...] = DEFAULT_GRID,
     policy: PatternPolicy | None = None,
+    units: Sequence[str] = UNITS,
 ) -> dict:
     """Run the evaluation. Deterministic for fixed arguments. Writes nothing.
 
@@ -114,33 +133,39 @@ def run_evaluation(
     policy = policy if policy is not None else load_policy()
     if policy is None:
         raise RuntimeError("pattern policy unavailable")
+    units = tuple(units)
     shipped = policy.pi_0
     pi_values = sorted({*grid, shipped})
     cues = TopicCues.load()
     config = sh.GeneratorConfig(seed=seed)
+    combos = [(u, m) for u in units for m in MULTIPLICITIES]
 
-    results: dict[str, dict[float, Counts]] = {}
+    results: dict[str, dict[Combo, dict[float, Counts]]] = {}
     for language in sh.LANGUAGES:
         cohort = sh.generate_cohort(language, n_injected, n_controls, config, cues)
-        # Per pi_0: [recalled, injected_false, control_false]
-        tally = {pi_0: [0, 0, 0] for pi_0 in pi_values}
+        # Per (unit, multiplicity, pi_0): [recalled, injected_false, control_false]
+        tally = {(u, m, p): [0, 0, 0] for u, m in combos for p in pi_values}
         for user in cohort:
             injected = {f"{t}:{e}" for t, e in user.injected_pairs}
-            by_pi = insights_by_pi(user.items, pi_values, policy=policy, topics=cues)
-            for pi_0, insights in by_pi.items():
+            cached = insights_by_pi(user.items, pi_values, policy=policy, topics=cues, units=units)
+            for key, insights in cached.items():
                 found = {i.key for i in insights}
                 if user.is_control:
-                    tally[pi_0][2] += bool(found)
+                    tally[key][2] += bool(found)
                 else:
-                    tally[pi_0][0] += bool(found & injected)
-                    tally[pi_0][1] += bool(found - injected)
+                    tally[key][0] += bool(found & injected)
+                    tally[key][1] += bool(found - injected)
         results[language] = {
-            pi_0: Counts(n_injected, n_controls, *tally[pi_0]) for pi_0 in pi_values
+            (u, m): {p: Counts(n_injected, n_controls, *tally[(u, m, p)]) for p in pi_values}
+            for u, m in combos
         }
 
     return {
         "seed": seed,
         "policy_version": policy.version,
+        "shipped_unit": policy.unit,
+        "shipped_multiplicity": policy.multiplicity,
+        "units": units,
         "mc_samples": policy.mc_samples,
         "clarify": THRESHOLDS["clarify"],
         "topic_cues_version": cues.version,
@@ -192,22 +217,38 @@ def render_report(run: dict) -> str:
         "any insight. Injected-user false-insight rate counts injected users with an "
         "insight for a pair that was not injected. Intervals are 95% Wilson intervals.",
     ]
-    for language, by_pi in run["results"].items():
-        lines += [
-            "",
-            f"## Language: {language}",
-            "",
-            "| pi_0 | Recall | False insight (controls) | False insight (injected users) |",
-            "|---|---|---|---|",
-        ]
-        for pi_0 in run["grid"]:
-            c = by_pi[pi_0]
-            mark = " (shipped)" if pi_0 == shipped else ""
-            lines.append(
-                f"| {pi_0}{mark} | {_rate(c.recalled, c.n_injected)} "
-                f"| {_rate(c.control_false, c.n_controls)} "
-                f"| {_rate(c.injected_false, c.n_injected)} |"
+    lines[-1:] = [
+        lines[-1],
+        "",
+        "Counting units: day counts days, message counts messages. Multiplicity: none uses "
+        "pi_0 as the threshold; bonferroni uses 1 - (1 - pi_0) / m. The shipped "
+        f"combination is {run['shipped_unit']} + {run['shipped_multiplicity']}. "
+        "The generator draws emotions independently per message, so the overconfidence "
+        "that same-day mood dependence can cause in message-level posteriors cannot "
+        "show up in this evaluation.",
+    ]
+    for language, by_combo in run["results"].items():
+        for (unit, mult), by_pi in by_combo.items():
+            mark = (
+                " (shipped combination)"
+                if (unit, mult) == (run["shipped_unit"], run["shipped_multiplicity"])
+                else ""
             )
+            lines += [
+                "",
+                f"## Language: {language}, unit {unit}, multiplicity {mult}{mark}",
+                "",
+                "| pi_0 | Recall | False insight (controls) | False insight (injected users) |",
+                "|---|---|---|---|",
+            ]
+            for pi_0 in run["grid"]:
+                c = by_pi[pi_0]
+                pmark = " (shipped)" if pi_0 == shipped else ""
+                lines.append(
+                    f"| {pi_0}{pmark} | {_rate(c.recalled, c.n_injected)} "
+                    f"| {_rate(c.control_false, c.n_controls)} "
+                    f"| {_rate(c.injected_false, c.n_injected)} |"
+                )
     return "\n".join(lines) + "\n"
 
 
@@ -220,13 +261,19 @@ def main(argv: Sequence[str] | None = None) -> None:
         help="injected users and control users per language (each)",
     )
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    parser.add_argument("--units", default="day,message", help="comma list of day,message")
     parser.add_argument("--out", type=Path, default=REPORT_PATH, help="report file")
     args = parser.parse_args(argv)
     if args.n < 1:
         parser.error("--n must be at least 1")
+    units = tuple(u.strip() for u in args.units.split(",") if u.strip())
+    if not units or any(u not in UNITS for u in units):
+        parser.error("--units must be a comma list of day, message")
 
     start = time.perf_counter()
-    text = render_report(run_evaluation(seed=args.seed, n_injected=args.n, n_controls=args.n))
+    text = render_report(
+        run_evaluation(seed=args.seed, n_injected=args.n, n_controls=args.n, units=units)
+    )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(text, encoding="utf-8", newline="\n")
     print(f"wrote {args.out} in {time.perf_counter() - start:.1f} s")

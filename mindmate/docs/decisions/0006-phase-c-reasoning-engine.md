@@ -1,4 +1,4 @@
-# 0006 - Reasoning engine stages S2 to S5 (Phase C)
+﻿# 0006 - Reasoning engine stages S2 to S5 (Phase C)
 
 ## Status and date
 
@@ -81,4 +81,4 @@ The owner approved this change after the task 10.4 evaluation. The code is in co
 - The synthetic generator (`ml/eval/synthetic_history.py`) draws each message's emotion independently, so the synthetic evaluation cannot show this overconfidence.
 - The generator uses the same settings for both languages. The language changes only the random seed and the ids and `language` field it writes, so the `en` and `roman_ur` results are two samples of the same process and do not compare the languages.
 
-**Results.** There are no evaluation numbers for `pattern-policy-0.2.0` yet. They will come from task 10.5, which has not run yet; it reports the four combinations (`day` or `message`, each with `none` or `bonferroni`) per language. Until then `docs/eval_reports/synthetic_patterns.md` and the "Generated data" section of `docs/data_manifest.md` describe the 0.1.0 run. The policy values stay placeholders and are not tuned.
+**Results (task 10.5, seed 20260101, 50 injected and 50 control users per language, `pattern-policy-0.2.0`, 20000 Monte Carlo samples, synthetic data only).** At pi_0 0.90 recall is 50/50 in both languages for all four combinations. Control false insights, `en` / `roman_ur`: day + none 48/50 and 50/50; day + bonferroni 10/50 and 9/50; message + none 41/50 and 43/50; message + bonferroni (shipped) 4/50 and 4/50. Injected-user false insights for the shipped combination are 5/50 (`en`) and 8/50 (`roman_ur`). Intervals are in `docs/eval_reports/synthetic_patterns.md`; with n = 50 they are wide (for 4/50, 95% Wilson 3.2 to 18.8%). A separate day + none run with 100 + 100 users reproduced the 10.4 numbers (recall 100/100, control false insights 96/100 `en` and 95/100 `roman_ur`). The false-insight rate is lower under the shipped combination but not zero, and these figures say nothing about real users. The policy values stay placeholders.
