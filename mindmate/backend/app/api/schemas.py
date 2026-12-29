@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints, field_validator
@@ -138,3 +138,50 @@ class OpenerResponse(BaseModel):
     language: str
     seeds_version: str
     source: Literal["seed", "none"]
+
+
+# ---- Insights (the Insights page) ----
+class InsightEvidenceOut(BaseModel):
+    """One of the user's own messages behind an insight."""
+
+    day: date  # UTC calendar day of the message
+    snippet: str  # the user's own words, shortened
+
+
+class InsightPiOut(BaseModel):
+    """P(feeling is more likely with the topic than without), for two priors."""
+
+    primary: float
+    jeffreys: float
+
+
+class InsightDetailOut(BaseModel):
+    """A hedged, correctable observation with its evidence.
+
+    ``question`` and the snippets are the only free text. ``topic`` is a
+    configured topic key and ``emotion`` one of the difficult feelings.
+    """
+
+    key: str  # "<topic>:<emotion>"; what a correction refers to
+    topic: str
+    emotion: str
+    question: str
+    pi: InsightPiOut
+    n_topic_days: int  # days the topic came up
+    evidence: list[InsightEvidenceOut]  # oldest first; never empty
+
+
+class InsightListResponse(BaseModel):
+    insights: list[InsightDetailOut]
+    policy_version: str  # "unavailable" when the pattern policy cannot be loaded
+
+
+class InsightCorrectionRequest(BaseModel):
+    """Body of a correction. Optional: no reason is asked for or stored."""
+
+    status: Literal["rejected"] = "rejected"
+
+
+class InsightCorrectionResponse(BaseModel):
+    key: str
+    status: Literal["rejected"]

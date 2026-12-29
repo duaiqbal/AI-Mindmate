@@ -28,7 +28,7 @@ A provenance dict (versions) is returned for reproducible logging.
 from __future__ import annotations
 
 import logging
-from collections.abc import Collection, Iterable, Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from functools import lru_cache
@@ -67,7 +67,13 @@ from app.reasoning.concerns import (
     load_concern_ontology_or_none,
     rank_concerns,
 )
-from app.reasoning.evidence import UNAVAILABLE, EvidenceItem, TopicCues, build_evidence
+from app.reasoning.evidence import (
+    UNAVAILABLE,
+    EvidenceItem,
+    TopicCues,
+    build_evidence,
+    coerce_evidence,
+)
 from app.reasoning.frame import ReasoningFrame, ReasoningTrace, build_frame
 from app.reasoning.insights import PatternInsight, detect_pattern_insights
 from app.safety.detector import build_fixed_response, check_crisis
@@ -215,23 +221,6 @@ def _analyse(
         concern_available=any(counts[cid] >= 1 for cid in touched),
         concern_ambiguous=concern.ambiguous and seen < 2,
     )
-
-
-def _coerce_evidence(rows: Iterable[EvidenceItem | Mapping[str, Any]]) -> list[EvidenceItem]:
-    """Typed evidence items; invalid rows are skipped and only counted in the log."""
-    items: list[EvidenceItem] = []
-    skipped = 0
-    for row in rows:
-        if isinstance(row, EvidenceItem):
-            items.append(row)
-            continue
-        try:
-            items.append(EvidenceItem.model_validate(dict(row)))
-        except (TypeError, ValueError):  # pydantic's ValidationError is a ValueError
-            skipped += 1
-    if skipped:
-        log.warning("skipped %d invalid evidence rows", skipped)
-    return items
 
 
 def _roman_ur_loaded() -> bool:
@@ -406,7 +395,7 @@ def respond(
         else:
             assert phase_c.policy is not None and phase_c.ontology is not None
             analysis = _analyse(
-                [*_coerce_evidence(evidence_history), evidence_item],
+                [*coerce_evidence(evidence_history), evidence_item],
                 current_topics=evidence_item.topics,
                 policy=phase_c.policy,
                 ontology=phase_c.ontology,

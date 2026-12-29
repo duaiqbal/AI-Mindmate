@@ -1,8 +1,10 @@
+import logging
 from datetime import date
 
 from app.reasoning.evidence import (
     TopicCues,
     build_evidence,
+    coerce_evidence,
     emotion_days,
     extract_topics,
     topic_days,
@@ -74,3 +76,21 @@ def test_missing_or_invalid_cue_file_gives_no_topics(tmp_path):
     bad.write_text("version: x\ntopics: {a: {label: {en: a}}}\n", encoding="utf-8")
     assert TopicCues.load(bad).topic_keys == []
     assert extract_topics("exam", "en", missing) == []
+
+
+def test_coerce_evidence_types_repository_rows_and_skips_invalid_ones(caplog):
+    item = build_evidence("exam", "en", PROBS, date(2026, 1, 1), message_id="a", cues=CUES)
+    # A repository row is a plain dict; a day that is a string is still a valid day.
+    row = {**item.model_dump(), "id": "e1", "message_id": "b", "day": "2026-01-02"}
+    broken = {"message_id": "c", "day": "not-a-date", "topics": "exam"}
+
+    with caplog.at_level(logging.WARNING, logger="app.reasoning.evidence"):
+        out = coerce_evidence([item, row, broken])
+
+    assert out[0] is item  # typed items pass through
+    assert [i.message_id for i in out] == ["a", "b"]
+    assert out[1].id == "e1" and out[1].day == date(2026, 1, 2)
+    assert out[1].emotion_probs == PROBS
+    assert "skipped 1 invalid evidence rows" in caplog.text
+    assert "not-a-date" not in caplog.text  # only a count is logged
+    assert coerce_evidence([]) == []

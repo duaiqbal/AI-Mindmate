@@ -18,8 +18,6 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -34,6 +32,7 @@ from app.api.schemas import (
     OpenerRequest,
     OpenerResponse,
 )
+from app.api.stored_history import StoredWords, load_stored_history, stored_words
 from app.chat import respond
 from app.chat.opener import choose_opener
 from app.chat.orchestrator import CURRENT_MESSAGE_ID, ChatResult
@@ -44,9 +43,7 @@ from app.llm.chain import make_chain_provider
 from app.llm.cloudflare import make_cloudflare_provider
 from app.llm.gateway import GatewayConfig, LlmGateway, Provider
 from app.llm.openrouter import make_openrouter_provider
-from app.longitudinal import compute_trend
 from app.longitudinal.patterns import Turn, _snippet
-from app.reasoning import load_policy
 from app.reasoning.evidence import EvidenceItem
 from app.reasoning.frame import ReasoningTrace
 from app.reasoning.insights import PatternInsight
@@ -59,9 +56,6 @@ router = APIRouter(prefix="/v1", tags=["chat"])
 STORED_TURNS = 10
 # Values allowed by messages.language that the pipeline can produce.
 _STORED_LANGUAGES = frozenset({"en", "roman_ur"})
-# Stored evidence read back per request for patterns (design: Repository and API).
-EVIDENCE_WINDOW_DAYS = 90
-EVIDENCE_LIMIT = 2000
 
 
 def get_gateway() -> LlmGateway | None:
@@ -135,48 +129,6 @@ def split_stored(
     recent_turns = [(t["role"], t["text"]) for t in turns]
     recent_acts = [t["act"] for t in turns if t["role"] == "assistant" and t["act"]]
     return user_turns, recent_turns, recent_acts
-
-
-@dataclass(frozen=True)
-class StoredHistory:
-    """What the user's stored data gives the pipeline for one message."""
-
-    evidence: list[dict]  # repository rows, oldest first; empty for a new user
-    rejected_keys: frozenset[str]  # insight keys the user said were wrong
-    mood_points: list[dict]  # daily mood averages over the trend window
-
-
-def _load_stored_history(repo: Repository, user_id: str) -> StoredHistory | None:
-    """Load the user's evidence, corrections and mood points, or None on any failure.
-
-    The exception is logged by class name only, never with message content, and
-    the request answers without insights (Requirement 12.6).
-    """
-    now = datetime.now(UTC)
-    try:
-        evidence = repo.list_evidence(
-            user_id,
-            since=(now - timedelta(days=EVIDENCE_WINDOW_DAYS)).date(),
-            limit=EVIDENCE_LIMIT,
-        )
-        corrections = repo.list_insight_corrections(user_id)
-        mood_points: list[dict] = []
-        policy = load_policy()
-        if policy is not None:  # without a policy the trend is not_enough_evidence anyway
-            moods = repo.list_moods(user_id, now - timedelta(days=policy.mk_window_days))
-            mood_points = compute_trend(moods, policy.mk_window_days)
-    except Exception as exc:
-        log.warning(
-            "loading stored history failed (%s); answering without insights", type(exc).__name__
-        )
-        return None
-    return StoredHistory(
-        evidence=evidence,
-        rejected_keys=frozenset(
-            c["insight_key"] for c in corrections if c.get("status") == "rejected"
-        ),
-        mood_points=mood_points,
-    )
 
 
 def _store_evidence(
@@ -260,23 +212,8 @@ def _store_turn(
     return conversation_id
 
 
-def _load_snippets(repo: Repository, user_id: str, message_ids: list[str]) -> dict[str, str]:
-    """The user's own stored words by message id; empty if none are asked for or on failure."""
-    if not message_ids:
-        return {}
-    try:
-        return repo.list_message_snippets(user_id, message_ids)
-    except Exception as exc:
-        log.warning("loading evidence snippets failed (%s)", type(exc).__name__)
-        return {}
-
-
 def _pattern_evidence(
-    insight: PatternInsight,
-    *,
-    message: str,
-    message_of: Mapping[str, str],
-    snippets: Mapping[str, str],
+    insight: PatternInsight, *, message: str, words: Mapping[str, StoredWords]
 ) -> list[str]:
     """The user's own words behind one Phase C insight, oldest first.
 
@@ -284,13 +221,13 @@ def _pattern_evidence(
     message being answered. That message is not stored yet, so its words come
     from the request. An id that cannot be resolved is skipped.
     """
-    words: list[str] = []
+    out: list[str] = []
     for evidence_id in insight.evidence_ids:
         if evidence_id == CURRENT_MESSAGE_ID:
-            words.append(message)
-        elif evidence_id in message_of and message_of[evidence_id] in snippets:
-            words.append(snippets[message_of[evidence_id]])
-    return [_snippet(w) for w in words]
+            out.append(_snippet(message))
+        elif evidence_id in words:
+            out.append(words[evidence_id].snippet)
+    return out
 
 
 def _insights_out(
@@ -300,29 +237,15 @@ def _insights_out(
     message: str,
     evidence_rows: Sequence[Mapping[str, Any]],
 ) -> list[InsightOut]:
-    """Response insights, each with the user's own words as evidence.
-
-    Evidence ids are evidence-item ids, not message ids: they map to message
-    ids through the loaded rows, and only message ids go to the repository (an
-    id that is not a uuid matches nothing, and Postgres drops it silently).
-    """
+    """Response insights, each with the user's own words as evidence."""
     if not result.insights:
         return []
-    message_of = {row["id"]: row["message_id"] for row in evidence_rows}
-    wanted = dict.fromkeys(
-        message_of[e]
-        for i in result.insights
-        if isinstance(i, PatternInsight)
-        for e in i.evidence_ids
-        if e in message_of
-    )
-    snippets = _load_snippets(repo, user_id, list(wanted))
+    patterns = [i for i in result.insights if isinstance(i, PatternInsight)]
+    words = stored_words(repo, user_id, patterns, evidence_rows)
     out: list[InsightOut] = []
     for insight in result.insights:
         if isinstance(insight, PatternInsight):
-            evidence = _pattern_evidence(
-                insight, message=message, message_of=message_of, snippets=snippets
-            )
+            evidence = _pattern_evidence(insight, message=message, words=words)
         else:
             evidence = list(insight.evidence)
         out.append(InsightOut(key=insight.key, question=insight.question, evidence=evidence))
@@ -355,7 +278,7 @@ def chat(
     # When loading fails, the stored corrections are unknown as well and that
     # detector could re-offer an insight the user rejected, so the request answers
     # without insights (Requirement 12.6).
-    stored_history = _load_stored_history(repo, user_id)
+    stored_history = load_stored_history(repo, user_id)
     rejected = set(body.dismissed_insights)
     if stored_history is not None:
         rejected |= stored_history.rejected_keys

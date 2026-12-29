@@ -298,7 +298,7 @@ Rules for all tasks: no dev servers, no network, no real LLM calls (`conftest.py
     - Verification: `pytest tests/test_chat_phase_c_route.py tests/test_chat_endpoint.py tests/test_chat_persistence.py tests/test_chat_api_contract.py`.
     - _Requirements: 1.1, 1.3, 10.2, 12.1, 12.4, 12.6_
 
-  - [ ] 9.6 Insight API
+  - [x] 9.6 Insight API
     - Add `app/api/insights.py` (register in `app/main.py`): `GET /v1/insights` and `POST /v1/insights/{key}/correction` behind `require_consent`, key validated against configured topics and difficult emotions (422 otherwise), response models added to `app/api/schemas.py`. Evidence entries carry day and the user's own message snippet from `list_message_snippets`.
     - Tests (`tests/test_insights_api.py`): shape, correction suppresses the insight, repeated correction keeps one row, 401 without token (with dev mode off), 403 without consent, 422 for unknown key, a second user sees nothing of the first user's data, no reason required.
     - Verification: `pytest tests/test_insights_api.py tests/test_auth_jwt.py`.

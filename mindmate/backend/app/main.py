@@ -10,7 +10,7 @@ CORS allows only the configured frontend origins (default: the Vite dev server).
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import chat, consent, data_rights, health, memory, mood
+from app.api import chat, consent, data_rights, health, insights, memory, mood
 from app.api.deps import check_auth_settings
 from app.config import AuthSettings, CorsSettings
 
@@ -28,6 +28,7 @@ def create_app(cors: CorsSettings | None = None) -> FastAPI:
     )
     app.include_router(health.router)
     app.include_router(chat.router)
+    app.include_router(insights.router)
     app.include_router(mood.router)
     app.include_router(memory.router)
     app.include_router(consent.router)

@@ -8,9 +8,10 @@ from __future__ import annotations
 
 import logging
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import yaml
 from pydantic import BaseModel, ValidationError
@@ -129,6 +130,23 @@ def build_evidence(
         topic_cues_version=cues.version,
         model_version=model_version,
     )
+
+
+def coerce_evidence(rows: Iterable[EvidenceItem | Mapping[str, Any]]) -> list[EvidenceItem]:
+    """Typed evidence items; invalid rows are skipped and only counted in the log."""
+    items: list[EvidenceItem] = []
+    skipped = 0
+    for row in rows:
+        if isinstance(row, EvidenceItem):
+            items.append(row)
+            continue
+        try:
+            items.append(EvidenceItem.model_validate(dict(row)))
+        except (TypeError, ValueError):  # pydantic's ValidationError is a ValueError
+            skipped += 1
+    if skipped:
+        log.warning("skipped %d invalid evidence rows", skipped)
+    return items
 
 
 def topic_days(items: Iterable[EvidenceItem], topic: str) -> set[date]:
