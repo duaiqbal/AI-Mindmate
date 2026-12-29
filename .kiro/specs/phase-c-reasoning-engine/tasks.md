@@ -292,7 +292,7 @@ Rules for all tasks: no dev servers, no network, no real LLM calls (`conftest.py
     - File `tests/test_prop_trace.py`.
     - **Validates: Requirements 10.3, 10.5**
 
-  - [ ] 9.5 Chat route loads and stores evidence
+  - [x] 9.5 Chat route loads and stores evidence
     - In `app/api/chat.py`: after the consent gate, load evidence (last 90 days, at most 2000 rows), corrections and mood points through the repo (wrapped so any exception logs without content and falls back to no evidence), merge stored corrections with the client `dismissed_insights`, call `respond` with the new arguments, store the analysis with `reasoning_trace` and, for non-crisis messages, the new evidence item. `ChatResponse` shape stays compatible (insights built from Phase C insights).
     - Tests (`tests/test_chat_phase_c_route.py`, `consented_dev_user` fixture): after several seeded days of evidence a pattern is offered with evidence snippets; a stored correction suppresses it; repo failure still returns a reply; crisis stores no evidence; trace stored on the analysis; existing chat endpoint and persistence tests pass.
     - Verification: `pytest tests/test_chat_phase_c_route.py tests/test_chat_endpoint.py tests/test_chat_persistence.py tests/test_chat_api_contract.py`.

@@ -106,7 +106,11 @@ def test_endpoint_rejects_oversized_history():
 
 def test_endpoint_override_still_works():
     app = create_app()
-    gw = LlmGateway(GatewayConfig(model_name="t"), lambda m, p: "I'm here.")
+    # The route now runs the Phase C pipeline. Without an emotion model the turn is
+    # "clarify", and the frame requires such a reply to end with a question; a reply
+    # without one is regenerated once and then replaced by the template.
+    reply = "I'm here. What's on your mind?"
+    gw = LlmGateway(GatewayConfig(model_name="t"), lambda m, p: reply)
     app.dependency_overrides[get_gateway] = lambda: gw
     r = TestClient(app).post("/v1/chat", json={"message": "hi"})
-    assert r.json()["reply"] == "I'm here."
+    assert r.json()["reply"] == reply
