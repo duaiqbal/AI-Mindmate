@@ -30,7 +30,14 @@ VERSIONED = [
     "reasoning_rules.yaml",
 ]
 # Human-reviewed content files: marker required while reviewed_by is empty.
-CONTENT = ["pattern_topics.yaml", "concerns.yaml", "alternatives.yaml", "validator_roman_ur.yaml"]
+# emotion_taxonomy.yaml holds project-written Roman Urdu marker words (task 12, Req 15.2).
+CONTENT = [
+    "pattern_topics.yaml",
+    "concerns.yaml",
+    "alternatives.yaml",
+    "validator_roman_ur.yaml",
+    "emotion_taxonomy.yaml",
+]
 MARKER = "PENDING HUMAN REVIEW"
 
 
