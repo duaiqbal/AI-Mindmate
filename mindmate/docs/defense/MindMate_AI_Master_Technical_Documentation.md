@@ -2,7 +2,7 @@
 
 **Project:** MindMate AI: An Emotion-Aware Multilingual Conversational AI Companion for Personalized Mental Wellness Support
 **Institution:** Department of Information Technology, The University of Haripur (Final Year Project)
-**Document date:** 2026-12-16. Evidence was collected from the repository at commit `586d318` plus a live re-run of the test suites on that date. **Progress update (Phase B):** sections 1.2, 2.4, 2.5, 4.2, 4.5, 4.7, 5.3, 8.1 and the status rows in 2.3 were updated against HEAD `6ecea69` with fresh test runs (backend 383 passed, frontend 48 passed). Sections not named here still describe the 2026-12-16 state.
+**Document date:** 2026-12-16. Evidence was collected from the repository at commit `586d318` plus a live re-run of the test suites on that date. **Progress update (Phase B):** sections 1.2, 2.4, 2.5, 4.2, 4.5, 4.7, 5.3, 8.1 and the status rows in 2.3 were updated against HEAD `6ecea69` with fresh test runs (backend 383 passed, frontend 48 passed). **Progress update (Phase C):** sections 1.2, 2.1 to 2.6, 3.3 to 3.5, 3.7, 3.8, 3.10, 3.11, 4 (diagram list), 4.2, 4.4, 4.5, 5.1, 5.6, 5.8, 5.9, 6, 7, 8.1, 8.9, 8.10 (new), 9 and 10.1 to 10.7 were updated against HEAD `4a64397` with fresh runs (backend 731 passed, 0 skipped; frontend 48 passed; ruff and ESLint clean). Sections not named in either update still describe the 2026-12-16 state, and counts labelled with an older commit are kept as records of that commit.
 **Companion documents (same folder):** `MindMate_AI_Architecture_Diagrams.md`, `MindMate_AI_Implementation_Roadmap.md`, `MindMate_AI_Viva_Question_Bank.md`. This master document is the reference; the others expand on it and must not contradict it.
 
 ## How to read this document
@@ -37,10 +37,10 @@ MindMate addresses a narrower, defensible problem: **a non-diagnostic companion 
 | 2 | Transformer emotion detection with calibrated confidence | **PARTIAL**: English IMPLEMENTED and evaluated; Roman Urdu PLANNED |
 | 3 | Route low-confidence cases to "clarify" instead of guessing | **IMPLEMENTED** (threshold 0.55 is a placeholder; tuning PLANNED) |
 | 4 | Strategy chosen by an auditable decision table | **IMPLEMENTED** |
-| 5 | Self-discovery: nuances and patterns offered as questions with evidence | **PARTIAL**: rules implemented; patterns use client-sent history, not stored history |
+| 5 | Self-discovery: nuances and patterns offered as questions with evidence | **PARTIAL**: the backend is IMPLEMENTED since Phase C (patterns come from stored per-message evidence, are offered as hedged questions with the user's own words, and the user can reject one through the API; sections 3.4 and 8.10). Not done: no insights screen or correction button in the frontend; topic cues, concerns and alternatives are drafts PENDING HUMAN REVIEW; no Roman Urdu pattern insight until a Roman Urdu emotion model exists; real-user performance is unmeasured |
 | 6 | Mood tracking, user-visible memory, consent, export and delete | **PARTIAL**: JWT login, Postgres persistence with RLS, stored consent, export and delete via the Admin API are implemented and tested; a live Supabase run is UNVERIFIED (commits `85cff6c` to `7050cb6`) |
 | 7 | Independent safety layer the LLM cannot control | **PARTIAL**: mechanism implemented; crisis phrases and helplines not yet written by humans |
-| 8 | Per-language evaluation with 95% confidence intervals | **PARTIAL**: English emotion evaluated; everything else PLANNED |
+| 8 | Per-language evaluation with 95% confidence intervals | **PARTIAL**: English emotion evaluated; pattern detection evaluated per language on synthetic users only (section 8.10); everything else PLANNED |
 | 9 | Voice input | **PLANNED** (lowest priority, optional) |
 
 ## 1.3 Existing solutions and the research gap
@@ -87,36 +87,38 @@ A conventional chatbot sends the user's text to an LLM and returns whatever come
 - Read the source of every backend module, the frontend, the SQL migration, configuration files, notebooks, datasets metadata and documents.
 - Re-ran the test suites on 2026-12-16 with the LLM key blocked: **backend 270 passed** (`pytest -q`), **ruff: all checks passed**. One earlier run the same day reported 4 errors in the live-database (RLS) tests; rerunning them alone twice gave 4 passed each time. The machine's C: drive was found completely full (0.00 GB free), which most likely caused the intermittent failure. Status: **IMPLEMENTED, intermittently UNVERIFIED on a full disk**.
 - **Frontend:** 20 tests passed, ESLint and TypeScript clean at commit `586d318` (verified 2026-12-15). Re-running on 2026-12-16 failed with `ENOSPC: no space left on device` before any test ran, so today's frontend status is **UNVERIFIED (environment, not code)**.
-- **Fresh runs at HEAD `6ecea69` (Phase B update):** backend `pytest -q`: **383 passed**, 1 warning (a pytest cache permission warning, not a test failure). Frontend `vitest run`: **48 passed** in 6 test files. Ruff and ESLint were not re-run for this update (UNVERIFIED).
+- **Fresh runs at HEAD `6ecea69` (Phase B update):** backend `pytest -q`: **383 passed**, 1 warning (a pytest cache permission warning, not a test failure). Frontend `vitest run`: **48 passed** in 6 test files. Ruff and ESLint were not re-run for that update (UNVERIFIED there); the next bullet is the current state.
+- **Fresh runs at HEAD `4a64397` (Phase C update):** backend `pytest -q -rs`: **731 passed**, 0 failed, 0 skipped, no warnings, in 153 s (61 test files). The Postgres-backed tests ran against an ephemeral Postgres with an auth shim, not a live Supabase project. Frontend `vitest run`: **48 passed** in 6 test files. Backend `ruff check --no-cache .`: all checks passed. Frontend `eslint .`: no findings (exit code 0). The TypeScript type check, the frontend build, `pip-audit` and `npm audit` were not re-run for this update (UNVERIFIED).
 - Size (2026-12-16, before Phase B): backend application code 2,560 lines of Python, backend tests 1,947 lines, frontend 1,146 lines of TypeScript/TSX.
 
 ## 2.2 Repository layout (actual)
 
 ```
 mindmate/
-  backend/   FastAPI app (app/), YAML config (config/), tests (32 test files), tools/
+  backend/   FastAPI app (app/), YAML config (config/), tests (61 test files), tools/
   frontend/  React + Vite + TypeScript, Tailwind, TanStack Query, react-i18next, MSW
   ml/        data/ (datasets + preparation), models/ (fetch + manifests), eval/ (evaluation), export/ (gitignored model files), notebooks/
-  supabase/  migrations/20250101000000_init_schema.sql
+  supabase/  migrations/ (20250101000000_init_schema.sql, 20261227000000_analyses_provenance.sql, 20270101000000_phase_c_reasoning.sql)
   docs/      master plan, data manifest, decisions, eval reports, proposal, defense/ (this folder)
 .kiro/      specs and steering rules used for spec-driven development
 ```
 
 ## 2.3 What is implemented, and how it works
 
-### Request pipeline: `backend/app/chat/orchestrator.py:88 respond`
-One function runs every message through, in this exact order:
+### Request pipeline: `backend/app/chat/orchestrator.py:295 respond`
+One function runs every message through, in this exact order. Phase C extended steps 5 to 9 and 11. The chat route (`backend/app/api/chat.py:256 chat`) loads the user's stored evidence (last 90 days, at most 2000 rows), the stored corrections and the mood points, and passes them as `evidence_history`, `rejected_keys` and `mood_points`; `respond` then runs the Phase C form. If loading fails, the route answers without pattern insights. A direct call to `respond` without `evidence_history` runs the Phase B form unchanged, including the older `detect_patterns` over client-sent history.
 1. `normalize(user_text)` and `identify(user_text)` (language).
-2. **Safety:** `check_crisis(normalized)`; on a match, return `build_fixed_response(...)` immediately. The LLM is never reached on this path.
-3. **Emotion:** `classifier.predict(user_text, language=...)` with the long-lived classifier from `get_classifier()`. The model receives the raw text because it was evaluated on raw text. A missing model raises `ModelNotAvailable`, which sets confidence to 0.0.
+2. **Safety:** `check_crisis(normalized)`; on a match, return `build_fixed_response(...)` immediately. The LLM is never reached on this path, and no evidence item, frame or trace is created.
+3. **Emotion:** `classifier.predict(user_text, language=...)` with the long-lived classifier from `get_classifier()`. The model receives the raw text because it was evaluated on raw text. A missing model raises `ModelNotAvailable`, which sets confidence to 0.0 and leaves the emotion distribution null.
 4. **Nuances:** `tag_nuances(emotion, normalized, language)` when an emotion is known.
-5. **Strategy:** `load_engine().decide(ReasoningInput(emotion, confidence))` from `config/reasoning_rules.yaml`.
-6. **Patterns:** `detect_patterns(...)` over client-sent user history when the strategy is reflect or support.
-7. **Dialogue state and act:** `build_state(...)`, `extract_features(...)`, `choose(...)` from `config/dialogue_acts.yaml`.
-8. **Prompt:** `build_prompt(...)` with the act guide, recent turns as untrusted data, and the user message in its own delimited block.
-9. **LLM:** `gateway.complete(prompt)`; failure returns an empty draft.
-10. **Validation:** `validate_or_fallback(...)`; then the repetition and mood-question guard regenerates once and otherwise falls back to `neutral_fallback_template`.
-11. Return `ChatResult` with `reply`, `strategy`, `emotion`, `confidence`, `dialogue_act`, `nuances`, `insights` and a `provenance` dictionary of every component version.
+5. **Evidence and analysis (Phase C, S2 to S4):** build this message's `EvidenceItem` (topic keys, calibrated distribution, UTC day, no text). Over the stored evidence plus this item compute the recurrence insights (S3), the Mann-Kendall mood trend (S3) and the concern ranking (S4). Stored corrections are merged with the client's `dismissed_insights`.
+6. **Strategy (S5):** `load_engine().decide(ReasoningInput(...))` from `config/reasoning_rules.yaml` (`reasoning-rules-0.2.0`). The input now also carries `pattern_available`, `concern_available`, `concern_ambiguous` and `trend`; their defaults reproduce version 0.1.0.
+7. **Patterns:** when the strategy is reflect or support, the Phase C insights are offered. The older `detect_patterns(...)` over client-sent history runs only on the Phase B form (no evidence history given).
+8. **Dialogue state and act:** `build_state(...)`, `extract_features(...)`, `choose(...)` from `config/dialogue_acts.yaml`. An act that forbids a question (`summarize`, `offer_guidance`, or `discuss` answering a direct question) drops the pattern question for that turn.
+9. **Frame and prompt:** `build_frame(...)` builds the `ReasoningFrame` (none for crisis), the only psychology content passed on. `build_prompt(..., frame=frame)` adds the act guide, recent turns as untrusted data, and the user message in its own delimited block.
+10. **LLM:** `gateway.complete(prompt)`; failure returns an empty draft.
+11. **Validation:** with a frame, `validate_reply(draft, language, frame)` checks the hard rules and the grounding checks. A hard violation returns the template at once. A grounding failure, or a repetitive or uninvited mood-question draft, gets one regeneration with a stricter instruction (the budget is at most two LLM calls per message), and a second failure returns `neutral_fallback_template`. Without a frame, `validate_or_fallback(...)` and the repetition and mood-question guard work as in Phase B.
+12. Return `ChatResult` with `reply`, `strategy`, `emotion`, `confidence`, `dialogue_act`, `nuances`, `insights`, a `provenance` dictionary of every component version and, in Phase C, the `frame`, the `reasoning_trace` and this message's `evidence_item`. The route then stores the analysis with its trace and the evidence item.
 
 ### Component inventory with evidence
 
@@ -126,17 +128,23 @@ One function runs every message through, in this exact order:
 | Language identifier | `backend/app/language/identifier.py:57 identify` | Urdu-script ratio, then Roman Urdu function-word density; returns `en` or `roman_ur` with a heuristic confidence | IMPLEMENTED; accuracy UNVERIFIED (not measured) |
 | Crisis detector | `backend/app/safety/detector.py:28 check_crisis`, `lexicon.py:20 load_crisis_lexicon` | Substring match against `backend/lexicons/crisis_lexicon.json` | PARTIAL: file does not exist, so it never fires |
 | Crisis response | `backend/app/safety/detector.py:35 build_fixed_response` | Fixed prefix plus helplines passed in | PARTIAL: `/v1/chat` passes no helplines |
-| Safety independence | `backend/tests/test_safety_no_llm_import.py` | AST check that `app.safety` never imports `app.llm` | IMPLEMENTED |
+| Safety independence | `backend/tests/test_safety_no_llm_import.py`, `backend/tests/test_no_llm_import_scan.py` | AST check that `app.safety` never imports `app.llm`; a second AST scan covers `app/safety`, `app/validator` and `app/reasoning`, resolves relative imports (`from .. import llm`) and shows on fixtures that it catches each of five import forms. Dynamic imports (`importlib`) are out of scope of both | IMPLEMENTED (2 and 25 tests) |
 | English emotion model | `backend/app/emotion/classifier.py:70 EnglishGoEmotionsAdapter`, `:200 EmotionClassifier`, `:253 get_classifier` | int8 ONNX RoBERTa (GoEmotions, 28 labels), CPU, one shared session | IMPLEMENTED (17 inference tests incl. real model) |
 | Calibration | `backend/app/emotion/calibration.py:46 core_log_odds`, `:67 calibrate` | 28 sigmoids aggregated to 5 core log-odds, then softmax with temperature 1.706 | IMPLEMENTED; evaluated (section 8.2) |
 | Roman Urdu emotion | registry in `classifier.py` | raises `ModelNotAvailable` | PLANNED (conversion notebook not yet created) |
-| Nuance tagger | `backend/app/emotion/nuance.py:38 tag_nuances`, `config/emotion_taxonomy.yaml` | whole-word marker match for 17 finer feelings under 5 core emotions | IMPLEMENTED (6 tests) |
-| Strategy decision table | `backend/app/reasoning/engine.py:51 ReasoningEngine`, `config/reasoning_rules.yaml` | first-match rules: crisis, low confidence to clarify, distress to reflect, positive to support | IMPLEMENTED (8 tests); crisis rule unreachable via pipeline (handled earlier) |
-| Pattern detector | `backend/app/longitudinal/patterns.py:94 detect_patterns` | topic keyword + difficult emotion in 2+ user turns gives a hedged question with evidence; dismissed keys suppressed | IMPLEMENTED at unit level; reads client-sent history only |
-| Mood trend | `backend/app/longitudinal/trend.py:9 compute_trend` | per-day mean of 1-5 mood ratings | IMPLEMENTED (simple) |
+| Nuance tagger | `backend/app/emotion/nuance.py:38 tag_nuances`, `config/emotion_taxonomy.yaml` | whole-word marker match for 17 finer feelings under 5 core emotions | IMPLEMENTED (6 tests); the Roman Urdu marker words are a project draft, marked PENDING HUMAN REVIEW since task 12 |
+| Strategy decision table | `backend/app/reasoning/engine.py:60 ReasoningEngine`, `config/reasoning_rules.yaml` (`reasoning-rules-0.2.0`) | first-match rules: crisis, low confidence to clarify, ambiguous concern to clarify, distress to reflect, positive to support; also accepts the conditions `pattern_available`, `concern_available`, `concern_ambiguous` and `trend_in` | IMPLEMENTED (21 tests); crisis rule unreachable via pipeline (handled earlier) |
+| Pattern detector (Phase B form) | `backend/app/longitudinal/patterns.py:100 detect_patterns` | topic keyword + difficult emotion in 2+ user turns gives a hedged question with evidence; dismissed keys suppressed | IMPLEMENTED at unit level; `respond` uses it only when no stored evidence is passed, and the chat route no longer passes client history to it; superseded by the Phase C rows below |
+| Mood trend | `backend/app/longitudinal/trend.py:17 compute_trend`, `:56 classify_trend` | per-day mean of 1-5 mood ratings; Mann-Kendall label `rising`, `falling` or `not_enough_evidence` over the last 30 days (placeholder) with Sen's slope | IMPLEMENTED (`classify_trend` 8 tests, API 10 tests); no screen shows the label |
+| Evidence, S2 (Phase C) | `backend/app/reasoning/evidence.py:112 build_evidence`, `config/pattern_topics.yaml` | one `EvidenceItem` per non-crisis message: topic keys (whole-word marker match, 6 everyday topics), calibrated 5-label distribution (null when no model), UTC day, language, versions; never the message text | IMPLEMENTED (9 tests); topic cues are a draft PENDING HUMAN REVIEW |
+| Pattern policy (Phase C) | `backend/app/reasoning/policy.py:63 load_policy`, `config/pattern_policy.yaml` (`pattern-policy-0.2.0`) | every statistical threshold in one versioned file, validated on load; a missing or invalid file gives no insights and trend `not_enough_evidence` | IMPLEMENTED (34 tests); every value is a placeholder awaiting owner and supervisor approval |
+| Statistics (Phase C) | `backend/app/longitudinal/stats.py` | tie-corrected Mann-Kendall, Sen slope, Beta posteriors, seeded Monte Carlo `P(theta_t > theta_i)`, Dirichlet means and credible intervals, Wilson interval; standard library only | IMPLEMENTED (14 tests: hand-computed values and smoke tests) |
+| Recurrence insights, S3 (Phase C) | `backend/app/reasoning/insights.py:186 score_candidates`, `:256 select_insights`, `:315 detect_pattern_insights` | Beta-Binomial comparison of the emotion rate among messages with a topic and among the other messages, two priors, spread gates, Bonferroni-style corrected threshold, at most 2 insights | IMPLEMENTED (37 tests); evaluated on synthetic users only (section 8.10) |
+| Concern ranking, S4 (Phase C) | `backend/app/reasoning/concerns.py:205 rank_concerns`, `config/concerns.yaml`, `config/alternatives.yaml` | Dirichlet(1 + N) over a closed, non-clinical list of 7 concerns, credible intervals, ambiguity flag, 2 to 3 alternatives per concern and language | IMPLEMENTED (27 tests); ontology and alternatives are drafts PENDING HUMAN REVIEW |
+| ReasoningFrame and trace (Phase C) | `backend/app/reasoning/frame.py:34 ReasoningFrame`, `:50 ReasoningTrace` | typed object that is the only psychology content passed to the prompt; JSON audit record stored in `analyses.reasoning_trace`, never with message text | IMPLEMENTED (12 tests, plus 21 orchestrator tests) |
 | Dialogue state | `backend/app/chat/dialogue.py:99 build_state` | topics, consecutive topic turns, assistant questions, mood-question history | IMPLEMENTED (7 tests) |
 | Dialogue-act table | `backend/app/chat/acts.py:134 ActEngine`, `config/dialogue_acts.yaml` | 7 rules choosing discuss, offer_guidance, summarize, challenge_gently, reflect, ask_one_question | IMPLEMENTED (15 tests) |
-| Persona and prompt | `backend/app/chat/persona.py:127 build_prompt` | hard rules, act guidance, untrusted conversation block | IMPLEMENTED (10 tests) |
+| Persona and prompt | `backend/app/chat/persona.py:225 build_prompt` (`persona-0.3.0`) | hard rules, act guidance, untrusted conversation block; given a `ReasoningFrame`, the strategy, emotion, possible feelings (printed as unconfirmed) and pattern are read from the frame only | IMPLEMENTED (18 tests) |
 | Repetition guard | `backend/app/chat/repetition.py:80 is_repetitive` | word 3-gram containment and repeated-question Jaccard | IMPLEMENTED (6 tests) |
 | Opener | `backend/app/chat/opener.py:43 choose_opener`, `config/opener_seeds.yaml`, `POST /v1/chat/opener` | one of four owner-written English openings; Roman Urdu returns null | IMPLEMENTED (10 tests) |
 | Quality metrics and harness | `backend/app/chat/quality.py`, `backend/tools/dialogue_scenarios.py` | question count, mood questions, repetition, language match over 16 scripted scenarios | IMPLEMENTED (7 tests; stub run 16/16) |
@@ -144,10 +152,12 @@ One function runs every message through, in this exact order:
 | OpenRouter provider | `backend/app/llm/openrouter.py:41 make_openrouter_provider` | model fallback chain on 404/429/502/503, `data_collection: deny` | IMPLEMENTED (17 tests, mocked); second in the chain; free models returned 429/404 in 2026-12 (historical) |
 | Cloudflare provider and chain | `backend/app/llm/cloudflare.py make_cloudflare_provider`, `backend/app/llm/chain.py make_chain_provider`, `backend/app/api/chat.py get_gateway` | Cloudflare Workers AI first (only if account id and token are set), then OpenRouter (only if the key is set), else templates; commit `d6db965`, decision `0003` | IMPLEMENTED (`test_cloudflare_provider.py`, `test_llm_chain.py`, mocked; 30 passed in a fresh filtered run); live Cloudflare call UNVERIFIED (no credentials configured, live check not run) |
 | PII masking | `backend/app/llm/pii.py:19 mask_pii` | masks emails, http(s) URLs, phone-like digit runs | IMPLEMENTED (names and addresses not masked) |
-| Output validator | `backend/app/validator/output_validator.py:78 validate_reply` | English regexes for diagnosis, medication and unstated cause; templates | IMPLEMENTED; no Roman Urdu patterns |
-| Chat API | `backend/app/api/chat.py:72 chat`, `:60 split_history` | history with roles and acts, untrusted values coerced, returns `dialogue_act` | IMPLEMENTED (8 contract tests) |
-| Mood, memory, consent, export, delete APIs | `backend/app/api/mood.py`, `memory.py`, `consent.py`, `data_rights.py` | CRUD behind `get_current_user_id` (Bearer JWT); `PostgresRepository` when `SUPABASE_DB_URL` is set, `InMemoryRepository` only when `APP_ENV=development` | IMPLEMENTED against mocks and an ephemeral Postgres; live Supabase run UNVERIFIED (commits `85cff6c`, `acde7a0`, `1d94318`) |
-| Database schema with RLS | `supabase/migrations/20250101000000_init_schema.sql` | 9 tables, RLS on all, cascade delete | IMPLEMENTED in SQL (static + 4 live tests); wired: `backend/app/db/postgres.py PostgresRepository` queries it under `SET LOCAL ROLE authenticated` (commit `acde7a0`); live Supabase run UNVERIFIED |
+| Output validator | `backend/app/validator/output_validator.py:96 validate_reply`, `grounding.py`, `roman_ur_patterns.py` (`output-validator-0.2.0`) | regexes compiled with `re.DOTALL` for diagnosis, medication and unstated cause; given a frame, a grounding check (`ungrounded_claim`, `missing_question`, `missing_alternative`); a loader for Roman Urdu patterns (`config/validator_roman_ur.yaml`) that names an invalid regex | IMPLEMENTED (15 + 11 + 10 tests); the Roman Urdu pattern lists are empty and PENDING HUMAN REVIEW, so Roman Urdu drafts get only the English hard-rule patterns and the grounding checks; the trace records `roman_ur_patterns_loaded` false |
+| Chat API | `backend/app/api/chat.py:256 chat`, `:111 split_history` | history with roles and acts, untrusted values coerced, returns `dialogue_act`; loads the user's stored evidence (last 90 days, at most 2000 rows), corrections and mood points, stores the analysis with its `reasoning_trace` and, for a non-crisis message, one evidence item; a load failure answers without insights | IMPLEMENTED (8 contract tests, 16 Phase C route tests) |
+| Insights API (Phase C) | `backend/app/api/insights.py`, `backend/app/api/stored_history.py` | `GET /v1/insights` recomputes the current pattern insights from stored evidence, each with the day and a short snippet of the user's own message; `POST /v1/insights/{key}/correction` stores "that's not right" (idempotent, no reason, 422 for an unknown key); both behind the consent gate | IMPLEMENTED (31 tests); no frontend screen uses it yet |
+| Mood, memory, consent, export, delete APIs | `backend/app/api/mood.py`, `memory.py`, `consent.py`, `data_rights.py` | CRUD behind `get_current_user_id` (Bearer JWT); `GET /v1/mood/trends` also returns an optional Mann-Kendall `trend` object; export and delete cover `evidence_items`, `insight_corrections` and `reasoning_trace`; `PostgresRepository` when `SUPABASE_DB_URL` is set, `InMemoryRepository` only when `APP_ENV=development` | IMPLEMENTED against mocks and an ephemeral Postgres; live Supabase run UNVERIFIED (commits `85cff6c`, `acde7a0`, `1d94318`, and `eb32844`, `4a7cb9e` for Phase C) |
+| Database schema with RLS | `supabase/migrations/20250101000000_init_schema.sql`, `20270101000000_phase_c_reasoning.sql` | 11 tables (9 in the init migration, plus `evidence_items` and `insight_corrections` in Phase C), RLS on all, cascade delete; `analyses.reasoning_trace jsonb` | IMPLEMENTED in SQL (static: `test_migration_schema` 8, `test_phase_c_migration` 10; ephemeral Postgres: `test_rls_isolation` 4, `test_rls_phase_c` 5); wired: `backend/app/db/postgres.py PostgresRepository` queries it under `SET LOCAL ROLE authenticated` (commit `acde7a0`; Phase C: migration in `9363821`, Postgres repository in `028e9a5`); live Supabase run UNVERIFIED |
+| Synthetic evaluation (Phase C) | `ml/eval/synthetic_history.py`, `ml/eval/synthetic_eval.py`, `docs/eval_reports/synthetic_patterns.md` | seeded synthetic users with injected patterns and controls; recall and false-insight rates per language with Wilson intervals for four combinations of counting unit and multiplicity | IMPLEMENTED (13 tests); synthetic data only (section 8.10) |
 | Frontend chat | `frontend/src/chat/ChatScreen.tsx`, `Composer.tsx`, `MessageBubble.tsx` | opener, bubbles, last 10 turns with acts, thinking and error states, retry, accessibility | IMPLEMENTED (tests at `586d318`) |
 | Login and consent | `frontend/src/auth/` (`LoginScreen.tsx`, `AuthProvider.tsx`, `supabase.ts`), `frontend/src/AppShell.tsx` | Supabase sign-in, Bearer token sent by `api/client.ts`, consent read from and posted to `/v1/consent`, 403 `consent_required` returns the user to the consent screen | IMPLEMENTED (commit `7050cb6`; 48 frontend tests); no browser run recorded, UNVERIFIED |
 | Other screens | `frontend/src/mood`, `dashboard`, `memory`, `settings`, `consent` | UI over the real API (`screens.api.test.tsx`); MSW still serves mocks in `import.meta.env.DEV` | PARTIAL: no live-backend browser check recorded |
@@ -161,15 +171,16 @@ One function runs every message through, in this exact order:
 |---|---|---|---|
 | LLM replies | PARTIAL | Provider chain (Cloudflare Workers AI, then OpenRouter free chain, then templates) is coded and mocked-tested; no live reply has been verified. OpenRouter free models returned 429/404 on 2026-12-15 and again in a 2026-12 probe (decision 0003) | Replies are templates unless a provider answers; live Cloudflare call UNVERIFIED; real conversation quality is unmeasured |
 | Crisis content | PARTIAL | No lexicon file, no helplines in the database, crisis resources not passed | Safety layer cannot trigger |
-| Login and persistence | PARTIAL | Done: JWT verification, `PostgresRepository`, stored conversations, messages and analyses. Not done: memory tiers (only flat `memory_items`), live Supabase test (UNVERIFIED) | Data survives restarts only against a real database; pattern and memory tiers do not exist |
+| Login and persistence | PARTIAL | Done: JWT verification, `PostgresRepository`, stored conversations, messages and analyses. Not done: memory tiers (only flat `memory_items`), live Supabase test (UNVERIFIED) | Data survives restarts only against a real database; memory tiers do not exist |
 | Consent enforcement | IMPLEMENTED | Server returns 403 `consent_required` before chat unless the latest `data_processing` consent is unrevoked (`backend/app/api/deps.py require_consent`) | None known; live Supabase check UNVERIFIED |
 | Roman Urdu emotion | PLANNED | Model not converted | Roman Urdu messages always get "clarify" |
 | Clarify threshold | PARTIAL | `config/thresholds.yaml` `clarify: 0.55` is a placeholder | Not yet tuned on validation |
-| Psychological reasoning on stored history | PLANNED | No persisted evidence; patterns use client-sent history | No reasoning across sessions |
+| Psychological reasoning on stored history | PARTIAL: core path IMPLEMENTED (Phase C, section 3.4) | Evidence store, recurrence, trend, concern ranking, decision table 0.2.0, ReasoningFrame, grounding check, trace and insights API are built and tested. Open: the topic cues, concern ontology, alternatives and Roman Urdu validator patterns are drafts PENDING HUMAN REVIEW; every policy value is a placeholder; 27 optional property-test entries are deferred; tested on synthetic users only | Real-user performance is unmeasured; a Roman Urdu message has no emotion distribution while the Roman Urdu model is missing, so no Roman Urdu pattern insight can appear yet |
+| Insights screen and correction button | PLANNED | The API exists (`GET /v1/insights`, `POST /v1/insights/{key}/correction`) but no screen lists insights or sends a correction, and the chat client still sends an empty `dismissed_insights` list | A user cannot say "that's not right" from the app yet |
 | Cognitive-distortion detection | PARTIAL / PLANNED | Only an overgeneralisation cue list ("always", "never", "everyone") triggers `challenge_gently` | No distortion tagger |
 | RAG and embeddings | PLANNED (optional) | No code, pgvector unused | No knowledge grounding |
 | 100+ feeling vocabulary | PLANNED | Human-authored content not written | Only 17 nuances exist |
-| Roman Urdu output validation | PARTIAL | Validator is English-only | A Roman Urdu diagnosis would not be caught |
+| Roman Urdu output validation | PARTIAL | The loader, schema and tests exist, but the Roman Urdu pattern lists are empty (PENDING HUMAN REVIEW); Roman Urdu drafts get only the English hard-rule patterns, the grounding check and the question check | A diagnosis written only in Roman Urdu words would probably not be caught (UNVERIFIED: not red-teamed) |
 | Deployment | PLANNED | No Dockerfile, no hosting | Not deployable yet |
 
 ## 2.5 Feature completion matrix and percentage
@@ -184,25 +195,31 @@ The percentage is a **weighted estimate**, not a measurement. Weights reflect ea
 | Database schema and RLS | 4 | 95% | 3.8 | Completed and wired (live Supabase run UNVERIFIED) |
 | Documentation | 3 | 80% | 2.4 | Partial |
 | LLM connection | 4 | 70% | 2.8 | Partial (chain Cloudflare, then OpenRouter, then templates is coded and mocked-tested; no live reply verified) |
-| Mood, memory, consent, export APIs | 4 | 90% | 3.6 | Mostly done (authenticated, stored, consent-gated; live Supabase UNVERIFIED) |
+| Mood, memory, consent, export APIs | 4 | 95% | 3.8 | Mostly done (authenticated, stored, consent-gated; trend label, insights list and corrections added in Phase C; live Supabase UNVERIFIED) |
 | Frontend | 8 | 75% | 6.0 | Partial (login, stored consent, real API screens; no reasoning UI, no browser run) |
 | Safety layer | 8 | 50% | 4.0 | Partial (content missing) |
 | Emotion model (English done end to end; Roman Urdu and threshold pending) | 12 | 50% | 6.0 | Partial |
-| Evaluation and ablation | 8 | 25% | 2.0 | Partial |
-| Reasoning engine on stored history | 10 | 15% | 1.5 | Pending |
+| Evaluation and ablation | 8 | 40% | 3.2 | Partial (English emotion and synthetic pattern evaluation done; the rest PLANNED) |
+| Reasoning engine on stored history | 10 | 85% | 8.5 | Core path done and tested (content pending human review, real-user performance unmeasured) |
 | Deployment | 4 | 10% | 0.4 | Pending |
 | Login, persistence, memory tiers | 12 | 65% | 7.8 | Partial (auth, persistence, consent, rate limit, deletion done; memory tiers not built) |
-| **Total** | **100** | | **61.5** | **estimate, about 62%** |
+| **Total** | **100** | | **69.9** | **estimate, about 70%** |
 
-**Arithmetic (Points = Weight x Done).** 5.0 + 7.2 + 9.0 + 3.8 + 2.4 + 2.8 + 3.6 + 6.0 + 4.0 + 6.0 + 2.0 + 1.5 + 0.4 + 7.8 = **61.5** out of 100. The weights are unchanged and sum to 100. The total is an estimate, not a measurement. It was 51.7 before Phase B.
+**Arithmetic (Points = Weight x Done).** 5.0 + 7.2 + 9.0 + 3.8 + 2.4 + 2.8 + 3.8 + 6.0 + 4.0 + 6.0 + 3.2 + 8.5 + 0.4 + 7.8 = **69.9** out of 100. The weights are unchanged and sum to 100 (5 + 8 + 10 + 4 + 3 + 4 + 4 + 8 + 8 + 12 + 8 + 10 + 4 + 12). The total is an estimate, not a measurement. It was 51.7 before Phase B and 61.5 after Phase B, before Phase C.
 
-**Why each row changed (evidence):**
+**Why each row changed in Phase C (evidence; total 61.5 to 69.9, +7.0, +1.2 and +0.2 points):**
+- Reasoning engine on stored history, 15% to 85% (1.5 to 8.5): the evidence store, the recurrence test (Beta-Binomial, message level, Bonferroni-style correction), the Mann-Kendall trend, the Dirichlet concern ranking, decision table 0.2.0, the ReasoningFrame, the grounding check, the reasoning trace, the insights API and the synthetic evaluation are implemented, wired into `/v1/chat` and tested (commits `9363821` to `4a64397`, decision `0006`, 731 backend tests). Not 100% because: the topic cues, concerns, alternatives and Roman Urdu validator patterns are unreviewed drafts; every policy value is a placeholder; 27 property-test entries are deferred; the only measurements are on synthetic users; and no screen shows insights (that part is counted in the Frontend row, which did not change). The Roman Urdu half also waits for a Roman Urdu emotion model, counted in the Emotion model row.
+- Evaluation and ablation, 25% to 40% (2.0 to 3.2): a per-language synthetic pattern evaluation with Wilson intervals and an ablation of counting unit and multiplicity (commits `b4383da`, `922225a`, section 8.10), plus the requirements-to-tests map (`docs/eval_reports/phase_c_traceability.md`, commit `779a310`). This is the most judgmental of the three changes, because it adds one component measured on synthetic data only. Roman Urdu emotion, language ID, gate curves, safety recall, the validator red-team, the trend simulation, conversation quality and the A0 to A3 ablation are not done.
+- Mood, memory, consent, export APIs, 90% to 95% (3.6 to 3.8): `GET /v1/mood/trends` returns the Mann-Kendall label (`4a7cb9e`), the insights list and correction endpoints sit behind the consent gate (`eb32844`), and export and delete cover the new tables and the trace (`9363821`, `028e9a5`). Not 100% for the same live-run reason, and memory tiers are counted elsewhere.
+- Unchanged in Phase C: Database schema and RLS stays at 95% (two tables and four policies each were added and tested on an ephemeral Postgres, but a live Supabase run is still UNVERIFIED); Frontend stays at 75% (no insights screen, no correction button, no trend display); Login, persistence, memory tiers stays at 65% (`evidence_items` and `insight_corrections` are only a first piece of tier C, with no tier code, no `user_confirmed` status and no confirmation workflow); Documentation stays at 80% (the defense documents are now current, but the thesis chapters are not written).
+
+**Why each row changed in Phase B (evidence; total 51.7 to 61.5):**
 - Database schema and RLS, 90% to 95%: `PostgresRepository` now queries it under `SET LOCAL ROLE authenticated` with `request.jwt.claim.sub` set (`backend/app/db/postgres.py`, commit `acde7a0`). Not 100% because no live Supabase run is recorded.
 - Mood, memory, consent, export APIs, 70% to 90%: routes require a verified Bearer token, read and write Postgres, and export and delete are complete (commits `85cff6c`, `acde7a0`, `1d94318`). Not 100% for the same live-run reason.
 - Frontend, 55% to 75%: Supabase login, stored consent and screens over the real API (commit `7050cb6`), plus a dependency security fix (commit `6ecea69`); 48 tests pass. No reasoning UI and no browser run.
 - Login, persistence, memory tiers, 5% to 65%: JWT verification via JWKS, stored conversations, messages and analyses, consent gate, per-user rate limit (`CHAT_RATE_LIMIT_PER_MINUTE`, default 20) and account deletion are done (commits `85cff6c` to `7050cb6`, decision `0004`). Memory tiers are not built: a search of `backend/app` finds no tier code, only the flat `memory_items` table.
 
-**About the 57% figure.** 57% was a projected value for after the remaining emotion steps (Roman Urdu and threshold tuning) and the LLM provider fix. Those are still not done. The 62% above comes from Phase B, not from them.
+**About the 57% figure.** 57% was a projected value for after the remaining emotion steps (Roman Urdu and threshold tuning) and the LLM provider fix. Those are still not done. The rise from 51.7 to 61.5 came from Phase B and the rise from 61.5 to 69.9 from Phase C, not from them.
 
 ## 2.6 Contradictions between documents and code
 
@@ -212,7 +229,7 @@ The percentage is a **weighted estimate**, not a measurement. Weights reflect ea
 | Proposal 7.2: pooled XLM-R fine-tuned on both languages | Pre-trained models, one per language (owner decision, no local training) | Proposal needs an update; `.kiro/specs/emotion-model/` is superseded by `.kiro/specs/emotion-pretrained/` |
 | Proposal 7.7: provider "Qwen or Llama via Groq" | Cloudflare Workers AI first, OpenRouter free chain second, templates last (`docs/decisions/0003-free-llm-providers.md`, extends 0001) | Proposal out of date |
 | Proposal 10: `GET /v1/crisis-resources` implemented | Exists only as a frontend mock | Proposal overstates |
-| Proposal 13: "backend 126 tests, frontend 14" | 383 backend and 48 frontend in the latest run at HEAD `6ecea69` | Proposal out of date |
+| Proposal 13: "backend 126 tests, frontend 14" | 731 backend and 48 frontend in the latest run at HEAD `4a64397` (383 and 48 at `6ecea69`) | Proposal out of date |
 | `.kiro/specs/emotion-model/design.md`: threshold "currently 0.65" | `config/thresholds.yaml` has 0.55 | Old spec is superseded |
 | `.kiro/steering/tech.md`: shadcn/ui, supabase-js, Framer Motion | shadcn/ui is not installed; `@supabase/supabase-js` is installed since Phase B (`frontend/package.json`); Framer Motion is installed but unused | Steering file or frontend needs alignment |
 | Owner request: "100 emotions" | 5 core labels drive decisions; 28 English fine labels shown; a 100+ word vocabulary is PLANNED and human-authored | No dataset with 100+ labels was found (largest: GoEmotions 27 + neutral; EmpatheticDialogues 32) |
@@ -290,39 +307,51 @@ Evidence: `ml/data/processed/stats.json`, `docs/data_manifest.md`, `ml/data/prep
 
 **DSM-5 (`dsm5.pdf`):** a reference source only. It is not training data, not a retrieval corpus, and no code reads it. Its legitimate uses are background for the literature chapter and, in future, a block-list of condition names for the output validator.
 
+**Synthetic user histories (Phase C):** `ml/eval/synthetic_history.py` generates seeded users for the pattern evaluation only (section 8.10). They are not a real dataset: emotion labels are set directly, with no model and no message text, and `docs/data_manifest.md` marks them as such.
+
 ## 3.4 Psychological reasoning and cognitive patterns
 
-What exists today, mechanism by mechanism:
+Since Phase C (commits `9363821` to `4a64397`, decision record `docs/decisions/0006-phase-c-reasoning-engine.md`) MindMate reasons over the user's stored history, not only within one conversation. What exists, mechanism by mechanism:
 
 | Capability | Mechanism | Status |
 |---|---|---|
 | Core emotion | calibrated classifier | IMPLEMENTED (English) |
-| Finer feelings ("possible feelings, unconfirmed") | keyword taxonomy, 17 nuances, `config/emotion_taxonomy.yaml` | IMPLEMENTED |
-| Recurring topic with a difficult feeling | `patterns.py:94 detect_patterns`: topic markers from `config/pattern_topics.yaml` (work, study, family, friends, sleep, money) and a difficult emotion in at least 2 user turns | IMPLEMENTED on client-sent history only |
-| Evidence | each insight carries 80-character snippets of the user's own words | IMPLEMENTED |
-| User correction | dismissed insight keys are never shown again | IMPLEMENTED (API), UI PLANNED |
+| Finer feelings ("possible feelings, unconfirmed") | keyword taxonomy, 17 nuances, `config/emotion_taxonomy.yaml` | IMPLEMENTED; the Roman Urdu marker words are a draft PENDING HUMAN REVIEW |
+| Evidence per message (S2) | `reasoning/evidence.py`: topic keys from `config/pattern_topics.yaml` (work, study, family, friends, sleep, money), calibrated 5-label distribution, UTC day; one row per non-crisis message in `evidence_items`, never the message text | IMPLEMENTED; topic cues are a draft PENDING HUMAN REVIEW |
+| Recurring topic with a difficult feeling (S3) | Beta-Binomial comparison with spread gates and a corrected threshold (below) | IMPLEMENTED; tested on synthetic users only |
+| Mood trend (S3) | Mann-Kendall with Sen's slope | IMPLEMENTED; no screen shows it |
+| Concern ranking with alternatives (S4) | Dirichlet over a closed, non-clinical list of 7 concerns, with an ambiguity flag | IMPLEMENTED; concerns and alternatives are drafts PENDING HUMAN REVIEW |
+| Evidence shown to the user | `GET /v1/insights` returns each insight with the day and an 80-character snippet of the user's own message | IMPLEMENTED (API); UI PLANNED |
+| User correction | `POST /v1/insights/{key}/correction` stores "rejected" on the server; that insight key is never offered again | IMPLEMENTED (API); UI PLANNED |
 | All-or-nothing thinking | overgeneralisation cues (`always`, `never`, `everyone`, `hamesha`, `sab log` ...) trigger `challenge_gently`, at most once per 4 turns | IMPLEMENTED as a cue list |
 | Cognitive-distortion tagger (catastrophising, mind reading, ...) | none | PLANNED (optional) |
-| Reasoning across sessions | none | PLANNED (Phase C) |
+| Older single-conversation pattern detector | `patterns.py:100 detect_patterns`: topic marker and difficult emotion in at least 2 user turns | IMPLEMENTED; used only when `respond` gets no stored evidence (Phase B form) |
 
-**Honest verdict:** today MindMate reasons per conversation with explicit rules. It does not yet build an evidence-based model of the user across sessions. That requires login and stored evidence (roadmap Phases B and C).
+**Honest verdict:** MindMate now builds a correctable view of the user across sessions, but only as far as the stored evidence supports it, and it offers it only as a question. Four limits matter. Every statistical setting is a placeholder. The content files (topic cues, concerns, alternatives) are drafts nobody has reviewed. Only synthetic users have been tested, so real-user performance is unmeasured. And a Roman Urdu message is stored with a null emotion distribution while the Roman Urdu model is missing, which never counts as a difficult-emotion message, so a Roman Urdu user cannot yet receive a pattern insight.
 
-**Planned reasoning engine (PLANNED, Phase C).** Each statistical method is chosen so that its output can be explained and shown to the user:
-- **Recurrence (Beta-Binomial).** For a topic c and emotion e, count topic-days `n` and how many of them carried emotion e (`k`). Posterior `theta_topic ~ Beta(1 + k, 1 + n - k)`, and the same for non-topic days. Show an insight only if `P(theta_topic > theta_other) >= pi_0` with at least 3 topic-days over 2 or more weeks. `pi_0` (placeholder 0.90) is a policy value set with the supervisor.
-- **Mood trend (Mann-Kendall with Sen's slope).** `S = sum over i<j of sign(x_j - x_i)`, with tie-corrected variance. It needs at least 7 daily values and says "not enough evidence yet" unless `p < 0.05`. Worked check: for mood values 4,3,3,2,2,3,2, S = -11, Var = 37, Z = -1.64, p of about 0.10, so the app reports no trend. That is intended: a visible dip is not yet evidence.
-- **Concern ranking (Dirichlet-multinomial)** over a closed, non-clinical list of concerns (for example academic pressure, sleep, money) reviewed by a human, with 2-3 alternative explanations per concern that the reply must offer.
+**The reasoning engine (IMPLEMENTED for the core path, Phase C).** Each statistical method is chosen so that its output can be explained and shown to the user. Every threshold lives in `config/pattern_policy.yaml` (`pattern-policy-0.2.0`), and every number in it is a PLACEHOLDER awaiting owner and supervisor approval. The statistics use only the Python standard library (decision `0006`, item 1).
+- **S2 Evidence.** For each non-crisis user message the chat route stores one `EvidenceItem`: user id, message id, UTC day, language, topic keys, the calibrated 5-label distribution (null when no model exists for the language), and the topic-cue and model versions. A topic counts only as a whole word (a marker inside a longer word is not a match). A crisis message creates no evidence. Limitation: UTC days can split a user's local day, because there is no timezone field (effect unmeasured).
+- **S3 Recurrence (Beta-Binomial, counted per message).** For a topic c and a difficult emotion e (sadness, fear_anxiety or anger), n is the number of the user's messages that contain c, and k is how many of them are emotion messages for e (top emotion e with calibrated confidence at or above the clarify threshold). The user's other messages give n_i and k_i. Posteriors: `theta_t ~ Beta(a + k, a + n - k)` and `theta_i ~ Beta(a + k_i, a + n_i - k_i)`, with a = 1 (primary) and a = 0.5 (Jeffreys). `Pi = P(theta_t > theta_i | data)` is estimated by Monte Carlo (20,000 samples, seed 20260101), so identical inputs give identical `Pi`. An insight needs all of: at least 3 topic-days, at least 14 days between the first and last topic-day, at least 3 non-topic days, and `Pi` under both priors at or above the corrected threshold `1 - (1 - pi_0) / m`, where `pi_0` = 0.90 (placeholder) and m is the number of the user's (topic, emotion) pairs that pass the first three gates (at most 6 topics x 3 emotions = 18; pairs the user rejected still count). At most 2 insights are returned, and one is offered only for the strategies reflect and support and only when the dialogue act allows a question. Worked values, reproduced by tests: Beta(5,2) from k = 4, n = 5 has mean 0.714 and Beta(6,16) from k = 5, n = 20 has mean 0.273; `P(Beta(5,2) > Beta(6,16))` computes to about 0.985, so the master plan's "about 0.99" is only approximately right (UNVERIFIED as stated, decision `0006`).
+  - **Why messages and a correction.** The first version (`pattern-policy-0.1.0`) counted days and applied no correction. In the task 10.4 run (100 control users per language, none with a real pattern) it surfaced an insight for 96/100 (`en`) and 95/100 (`roman_ur`) users at `pi_0` 0.90 (decision `0006`). The owner approved counting messages and raising the threshold with m. In the committed run (section 8.10, 50 control users per language), control users with a false insight fell from 48/50 (`en`) and 50/50 (`roman_ur`) with day counting and no correction to 4/50 in both languages with the shipped setting, with recall unchanged at 50/50. Most of that fall came from the correction (day + bonferroni: 10/50 and 9/50); counting messages alone helped little (41/50 and 43/50).
+  - **What the correction is not.** It is a Bonferroni-style approximation. `Pi` is a posterior probability of direction, not a p-value, so Bonferroni's family-wise error guarantee does not carry over and none is claimed. Messages on one day often share a mood, but message-level counting treats them as independent, so on real data `Pi` can be overconfident. The synthetic generator draws each message's emotion independently and cannot show this.
+- **S3 Mood trend (Mann-Kendall with Sen's slope).** `S = sum over i<j of sign(x_j - x_i)`, `Var(S) = [n(n-1)(2n+5) - sum t(t-1)(2t+5)] / 18` (tie correction), `Z = (S-1)/sqrt(Var)` for S > 0 and `(S+1)/sqrt(Var)` for S < 0 (continuity correction), and a two-sided p from the normal distribution. `classify_trend` needs at least 7 daily mean values within the last 30 days (placeholders) and returns `rising` or `falling` only when `p < 0.05`, otherwise `not_enough_evidence`; it also returns n, S, Z, p and the Sen slope. Worked check, reproduced by a test: for mood values 4,3,3,2,2,3,2, S = -11, Var = 37, Z = -1.64, p of about 0.10, so the app reports no trend. That is intended: a visible dip is not yet evidence. Assumption: a higher mood value means a better mood. This was confirmed against the API schema description only, and how users read the unlabelled 1 to 5 buttons is UNVERIFIED (decision `0006`, item 5).
+- **S4 Concern ranking (Dirichlet-multinomial).** A closed, non-clinical list of 7 concerns in `config/concerns.yaml` (for example academic pressure, sleep and overload, money worry), each mapped to topics, with 2 to 3 alternative explanations per concern and language in `config/alternatives.yaml`. Both files are drafts PENDING HUMAN REVIEW, and a test checks every label and alternative against a denylist of condition names. N_c is the number of days on which a topic mapped to concern c occurred on a day with a difficult emotion. The posterior is `Dirichlet(1 + N)`; concerns are ranked by posterior mean with seeded 95% credible intervals. If the intervals of the top two overlap, or there are fewer than 3 concern-days in total, the Ambiguity_Flag is true, and the system presents the top two together, asks, or presents none, but never a single concern as the answer. When a pattern question is offered with a presented concern, that concern's alternatives go into the frame.
+- **S5 Strategy and the ReasoningFrame:** sections 3.5 and 5.8.
 - **Why not let the LLM reason about the user:** an LLM can invent causes, and this product must never state a cause the user did not state. A counting model can be traced back to specific entries ("based on these 6 entries").
 
 ## 3.5 Response strategy selection
 
-`backend/app/reasoning/engine.py:51 ReasoningEngine` evaluates `config/reasoning_rules.yaml` top to bottom; the first match wins:
+`backend/app/reasoning/engine.py:60 ReasoningEngine` evaluates `config/reasoning_rules.yaml` (version `reasoning-rules-0.2.0`) top to bottom; the first match wins:
 
 1. `crisis_overrides_everything`: crisis to `crisis_response` (in practice the pipeline returns earlier).
 2. `low_confidence_clarifies`: confidence below `threshold.clarify` (0.55) to `clarify`.
-3. `confident_distress_reflects`: sadness, fear_anxiety or anger to `reflect`.
-4. `confident_positive_supports`: joy or neutral to `support`.
+3. `ambiguous_concern_clarifies`: a concern is available and ambiguous to `clarify`. "Available" means that a topic of the current message belongs to a concern that already has at least one concern-day, so an unrelated message on an ambiguous history keeps its usual strategy.
+4. `confident_distress_reflects`: sadness, fear_anxiety or anger to `reflect`.
+5. `confident_positive_supports`: joy or neutral to `support`.
 
-Rules are validated when loaded (an unknown strategy or condition raises an error), and every decision records `rule_table_version` and `threshold_version`. **Why data, not code:** a supervisor can read and change the table without reading Python, and each decision is reproducible.
+The table accepts the inputs `pattern_available`, `concern_available`, `concern_ambiguous` and `trend` (conditions `pattern_available`, `concern_available`, `concern_ambiguous` and `trend_in`). With each input at its default the table decides exactly as version 0.1.0 did. The shipped rules use only `concern_available` and `concern_ambiguous` (rule 3); `pattern_available` and `trend` are available to future rules, and the pattern candidates and the trend label are recorded in the reasoning trace. Rules are validated when loaded (an unknown strategy or condition raises an error naming the rule), and every decision records `rule_table_version` and `threshold_version`. **Why data, not code:** a supervisor can read and change the table without reading Python, and each decision is reproducible.
+
+**The ReasoningFrame** (`backend/app/reasoning/frame.py:34`) is the only psychology content passed to the LLM. It is a strict Pydantic model (unknown fields are rejected) with `strategy` (clarify, reflect or support), `language`, `band`, `observations` (the user's current message, whitespace-collapsed and cut to 120 characters, a placeholder), `possible_feelings` (printed as unconfirmed in the prompt), `pattern_question` (null when no insight is offered), `evidence_ids`, `alternatives` (empty without a pattern question), `allowed_claims` (the concern labels the reply may mention: one when clear, two when ambiguous, otherwise none) and `must_end_with_question`. A crisis turn builds no frame and calls no LLM. A turn whose dialogue act forbids a question gets no pattern question and no required closing question, and the insight can surface on a later turn. The frame serialises to JSON and parses back to an equal object (tested). The chat pipeline passes only the current message as an observation; the frame can carry evidence snippets, but no caller supplies them yet.
 
 ## 3.6 Uncertainty-aware prediction and confidence thresholds
 
@@ -342,16 +371,17 @@ Rules are validated when loaded (an unknown strategy or condition raises an erro
 
 - **Dialogue state** (`dialogue.py:99 build_state`): from recent turns it derives the current topic and how many consecutive turns it has lasted, the last 5 assistant questions, whether the last assistant turn was a question, and whether a mood question was asked in the last 4 assistant turns. All phrase lists live in `config/dialogue_rules.yaml` (marked PENDING HUMAN REVIEW).
 - **Dialogue acts** (`acts.py`, `config/dialogue_acts.yaml`), first match wins: a direct question leads to `discuss` (answer it, no counter-question); asking for advice leads to `offer_guidance`; 4 or more turns on one topic lead to `summarize`; an overgeneralisation cue leads to `challenge_gently` (cooldown of 4 turns); an existing insight with strategy reflect or support leads to `reflect`; an answer to the assistant's question leads to `discuss`; a message of 3 words or fewer leads to `ask_one_question`; otherwise `discuss`. No act asks about mood, and a missing emotion model never produces a feelings question.
-- **Persona and prompt** (`persona.py:127 build_prompt`, version `persona-0.2.1`): hard rules (no diagnosis, no medication advice, no unstated cause, insights only as questions), act-specific guidance with at most one question, and the conversation and current message placed in delimited blocks labelled as untrusted text.
-- **Guards:** after validation, a draft that repeats an earlier question or phrasing (word 3-gram containment of at least 0.6, `repetition.py`) or asks a mood question the user did not invite is regenerated once, then replaced by a neutral template (`orchestrator.py:88 respond`).
+- **Persona and prompt** (`persona.py:225 build_prompt`, version `persona-0.3.0`): hard rules (no diagnosis, no medication advice, no unstated cause, insights only as questions), act-specific guidance with at most one question, and the conversation and current message placed in delimited blocks labelled as untrusted text. When a `ReasoningFrame` is passed, the strategy, emotion, possible feelings (printed as unconfirmed) and the pattern question are read from the frame and from no other psychology argument.
+- **Guards:** after validation, a draft that repeats an earlier question or phrasing (word 3-gram containment of at least 0.6, `repetition.py`) or asks a mood question the user did not invite is regenerated once, then replaced by a neutral template (`orchestrator.py:295 respond`). With a frame, a grounding failure shares that one regeneration, so a message makes at most two LLM calls.
 - **Opener** (`opener.py:43 choose_opener`): one of four owner-written English openings; Roman Urdu returns none until a native speaker writes seeds.
 - **Measured behaviour:** the offline harness (`tools/dialogue_scenarios.py`) passes 16 of 16 scripted scenarios with a stub LLM, including a stub that drafts 4 mood questions, none of which reach the user. A stub tests the rules, not the quality of a real LLM's conversation. A real-LLM run on 2026-12-15 produced only fallback replies, because the provider rejected every request (section 3.10), so **real conversation quality is UNVERIFIED**.
 
 ## 3.8 Longitudinal emotional analysis and mood patterns
 
-- **Mood log and trend** (`trend.py:9 compute_trend`): the user rates mood 1-5; the trend is the per-day mean over a 1-90 day window. IMPLEMENTED, but stored in memory only.
-- **Emotion over time:** not stored (PLANNED; the `analyses` table exists but nothing writes to it).
-- **Statistical trend test:** Mann-Kendall (section 3.4), PLANNED.
+- **Mood log and trend** (`trend.py:17 compute_trend`): the user rates mood 1-5; the trend is the per-day mean over a 1-90 day window. IMPLEMENTED; mood logs are stored in Postgres since Phase B (live Supabase run UNVERIFIED).
+- **Statistical trend test** (`trend.py:56 classify_trend`): Mann-Kendall with Sen's slope over the last 30 days (section 3.4), returned as the optional `trend` object of `GET /v1/mood/trends` and recorded in the reasoning trace. IMPLEMENTED (commit `4a7cb9e`); no screen shows it yet.
+- **Emotion over time:** each non-crisis message stores one evidence item (topics, calibrated emotion distribution, UTC day) in `evidence_items`, and each analysis stores its `reasoning_trace`. IMPLEMENTED against an ephemeral Postgres; live Supabase run UNVERIFIED.
+- **Recurring patterns:** computed from that evidence on every request and never cached, so a correction takes effect at once (section 3.4).
 
 ## 3.9 RAG, embeddings and vector databases (PLANNED, optional)
 
@@ -369,18 +399,18 @@ Rules are validated when loaded (an unknown strategy or condition raises an erro
 
 - **Provider chain (order verified in `backend/app/api/chat.py get_gateway` and `backend/app/llm/chain.py`):** (1) Cloudflare Workers AI, model `@cf/google/gemma-4-26b-a4b-it` (`CLOUDFLARE_LLM_MODEL`), used only when both `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` are set; (2) the OpenRouter free chain, used only when `OPENROUTER_API_KEY` is set: `google/gemma-4-31b-it:free`, then `google/gemma-4-26b-a4b-it:free`, then `z-ai/glm-5.3:free` (defaults in `backend/app/config.py`; ERNIE was removed); (3) the safe reply templates when no provider answers or none is configured. The chain moves on only for HTTP 429, 5xx, timeouts and network errors; other errors stop it. The answering provider is recorded as `"<provider>:<model>"`. `max_tokens` 350, `temperature` 0.7. Every OpenRouter request sets `provider.data_collection: "deny"`. Decision records: `docs/decisions/0001-llm-provider.md` and `docs/decisions/0003-free-llm-providers.md` (commit `d6db965`). Groq was ruled out by the owners; Gemini's free tier may use content to improve products; local models conflict with the no-local-weights rule.
 - **Gateway** (`gateway.py:39 LlmGateway`): masks PII, retries with exponential backoff `0.2 * 2^attempt` seconds, takes the model name from config, and has no tool or function-calling access.
-- **Context:** the prompt contains the last 10 turns (each capped at 400 characters, configurable) plus the current message. No long-term memory is sent yet.
+- **Context:** the prompt contains the last 10 turns (each capped at 400 characters, configurable) plus the current message. Since Phase C the only psychology content in the prompt is the `ReasoningFrame` (section 3.5): the user's current message as an observation, possible feelings labelled unconfirmed, at most one hedged pattern question with its alternative explanations, and the concern labels the reply may mention. The frame holds no stored message text, no probabilities and no posteriors. The whole prompt, frame included, goes through `mask_pii` in the gateway (code path; no test sends personal data through a frame prompt, so end-to-end masking of a frame prompt is UNVERIFIED). No long-term memory is sent yet.
 - **Live status:** the Cloudflare path has not been called live (no credentials configured, live check not run), so its reply quality, including Roman Urdu, is UNVERIFIED. Historical fact: on 2026-12-15 a diagnostic call returned HTTP 429 for both Gemma models and HTTP 404 for ERNIE under the privacy filter, and a later probe in 2026-12 (decision 0003) returned 429 for Gemma 4 31B, Gemma 4 26B and GLM 5.3, and 404 for two other models. Without a working live provider, replies are templates, which is the designed degradation. Free-tier limits as stated in 0003 (rephrased): Cloudflare 10,000 Neurons per day free; OpenRouter free variants 20 requests per minute and 50 per day with under 10 credits purchased. Any other limit is UNVERIFIED. The roughly 23 Neurons per turn figure in 0003 is an estimate, not a measurement.
 
 ## 3.11 Memory management and personalised responses
 
 - **Today:** memory items can be listed, added, edited and deleted through the API (`backend/app/api/memory.py`), stored in the `memory_items` table through `PostgresRepository` (flat items, not tiers). Memory is **not** used in prompts. Personalisation today is limited to the current conversation's recent turns.
-- **Planned three-tier memory** (`docs/MINDMATE_MASTER_PLAN.md` section 7): (A) short-term conversation context; (B) long-term user-confirmed facts (interests, goals, preferences); (C) pattern records with evidence, timestamps and a status of hypothesis, user_confirmed or user_rejected. Users can inspect, correct, delete or disable each item. Personalisation will come from context and memory only; the model is never retrained on conversations.
+- **Planned three-tier memory** (`docs/MINDMATE_MASTER_PLAN.md` section 7): (A) short-term conversation context; (B) long-term user-confirmed facts (interests, goals, preferences); (C) pattern records with evidence, timestamps and a status of hypothesis, user_confirmed or user_rejected. Phase C added the first pieces tier C needs, `evidence_items` and `insight_corrections` (status `rejected` only), and users can reject an insight through the API. No tier code, no `hypothesis` or `user_confirmed` status and no confirmation workflow exist, so the tiers stay PLANNED. Users can inspect, correct, delete or disable each item. Personalisation will come from context and memory only; the model is never retrained on conversations.
 ---
 
 # 4. Complete System Architecture
 
-Diagrams for this section are in `MindMate_AI_Architecture_Diagrams.md` (D1 current architecture, D2 chat sequence, D3 crisis path, D4 emotion inference, D5 data model, D6 target architecture, D7 deployment target).
+Diagrams for this section are in `MindMate_AI_Architecture_Diagrams.md` (D1 current architecture, D2 chat sequence, D3 crisis path, D4 emotion inference, D5 data model, D6 target architecture, D7 deployment target, D8 reasoning stages S2 to S5).
 
 ## 4.1 Frontend and user interaction (React 19, Vite, TypeScript, Tailwind 4)
 
@@ -396,9 +426,11 @@ Diagrams for this section are in `MindMate_AI_Architecture_Diagrams.md` (D1 curr
 | Method | Path | Auth today | Purpose |
 |---|---|---|---|
 | GET | `/health` | none | liveness |
-| POST | `/v1/chat` | Bearer JWT, consent required (403 `consent_required`), rate limited (429 `rate_limited`) | full pipeline; stores the conversation, messages and analyses; reads recent turns from the database when a `conversation_id` is given |
+| POST | `/v1/chat` | Bearer JWT, consent required (403 `consent_required`), rate limited (429 `rate_limited`) | full pipeline; stores the conversation, messages and analyses (with `reasoning_trace`) and, for a non-crisis message, one evidence item; reads recent turns from the database when a `conversation_id` is given; loads the user's stored evidence and corrections |
 | POST | `/v1/chat/opener` | none | assistant-initiated opening |
-| POST, GET | `/v1/mood`, `/v1/mood/trends` | Bearer JWT | mood log and per-day trend |
+| POST, GET | `/v1/mood`, `/v1/mood/trends` | Bearer JWT | mood log and per-day trend; `/v1/mood/trends` also returns an optional `trend` object (label, n, S, Z, p, Sen slope, policy version) and keeps `window_days` and `points` unchanged |
+| GET | `/v1/insights` | Bearer JWT, consent required | current pattern insights, recomputed from stored evidence, each with the user's own words (day and snippet) as proof |
+| POST | `/v1/insights/{key}/correction` | Bearer JWT, consent required | store "that's not right" for an insight key (`<topic>:<emotion>`); idempotent, no reason needed, 422 for an unknown key |
 | GET, POST, PATCH, DELETE | `/v1/memory`, `/v1/memory/{id}` | Bearer JWT | user-visible memory (flat items, no tiers) |
 | POST, GET | `/v1/consent` | Bearer JWT | consent records |
 | GET, DELETE | `/v1/export`, `/v1/account` | Bearer JWT | data rights; delete calls the Supabase Admin API |
@@ -413,13 +445,15 @@ Described step by step in section 2.3. Key properties: one ONNX Runtime session 
 
 ## 4.4 LLM orchestration
 
-Deterministic modules decide; the LLM only writes. Order: safety, perception (language and emotion), strategy, patterns, dialogue act, prompt, generation, validation, guards, fallback. At most two LLM calls per message (one regeneration). A `provenance` dictionary records every component version for reproducibility. Since Phase B the version fields are stored with each analysis row and the full dictionary in `analyses.provenance` (`backend/app/api/chat.py _store_turn`, commit `e43a2c4`).
+Deterministic modules decide; the LLM only writes. Order: safety, perception (language and emotion), evidence and analysis (Phase C), strategy, patterns, dialogue act, frame and prompt, generation, validation (hard rules and grounding), one regeneration, fallback. At most two LLM calls per message (one regeneration, shared by the repetition guard and the grounding check). A `provenance` dictionary records every component version for reproducibility. Since Phase B the version fields are stored with each analysis row and the full dictionary in `analyses.provenance` (`backend/app/api/chat.py _store_turn`, commit `e43a2c4`). Since Phase C each non-crisis analysis also stores a reasoning trace in `analyses.reasoning_trace`: rule id, strategy, emotion probabilities, the counts and both Pi values of each candidate pattern, the concern posterior and ambiguity flag, the trend statistics, evidence ids, whether a regeneration happened, `roman_ur_patterns_loaded`, and the versions of the topic cues, pattern policy, concern ontology, alternatives, decision table, thresholds, emotion model, lexicon, validator and persona. A config file that failed to load is recorded as `unavailable`. The trace never contains message text. If a Phase C config file cannot be loaded, `respond` answers through the Phase B prompt with no pattern insight and the trace says `phase_b_fallback`.
 
 ## 4.5 Database and data flow
 
-**Designed** (`supabase/migrations/20250101000000_init_schema.sql`, IMPLEMENTED in SQL): Supabase Postgres with 9 tables: `profiles`, `consents`, `conversations`, `messages`, `analyses`, `mood_logs`, `memory_items`, `crisis_resources`, `audit_log`. Row Level Security is enabled on all of them; users can read and write only their own rows (`auth.uid() = user_id`); every user table cascades on delete from `auth.users`; `crisis_resources` holds no user data and is readable by any authenticated user. Verified on an ephemeral Postgres by `backend/tests/test_rls_isolation.py` (4 tests) and statically by `test_migration_schema.py` (7 tests).
+**Designed** (`supabase/migrations/20250101000000_init_schema.sql`, IMPLEMENTED in SQL): Supabase Postgres with 9 tables: `profiles`, `consents`, `conversations`, `messages`, `analyses`, `mood_logs`, `memory_items`, `crisis_resources`, `audit_log`. Row Level Security is enabled on all of them; users can read and write only their own rows (`auth.uid() = user_id`); every user table cascades on delete from `auth.users`; `crisis_resources` holds no user data and is readable by any authenticated user. Verified on an ephemeral Postgres by `backend/tests/test_rls_isolation.py` (4 tests) and statically by `test_migration_schema.py` (8 tests at HEAD `4a64397`).
 
-**Actual data flow today (Phase B, commit `acde7a0`):** when `SUPABASE_DB_URL` is set, `PostgresRepository` (`backend/app/db/postgres.py`) opens one connection and transaction per operation, runs `SET LOCAL ROLE authenticated`, and sets `request.jwt.claim.sub` and `request.jwt.claims` with `set_config`, so `auth.uid()` returns the verified user and RLS applies. Queries also filter by `user_id`. Without `SUPABASE_DB_URL`, only `APP_ENV=development` may fall back to `InMemoryRepository` (data lost on restart); other environments raise an error (`backend/app/api/deps.py`). Chat stores the conversation, user and assistant messages and an `analyses` row with the provenance. Connection pooling is not implemented. The service-role key is used only for account deletion. No live Supabase run is recorded: **UNVERIFIED**.
+**Phase C additions** (`supabase/migrations/20270101000000_phase_c_reasoning.sql`, commit `9363821`): the nullable column `analyses.reasoning_trace jsonb`, and two tables. `evidence_items` holds user id, message id, UTC day, language, topic keys, the emotion distribution (jsonb, null when no model), the topic-cue version and the model version; it never holds message text, is unique per message and cascades from both the user and the message. `insight_corrections` holds user id, an insight key of the form `<topic>:<emotion>` and a status that can only be `rejected`; it is unique per user and key and cascades from the user. RLS is enabled on both, with four policies each (select, insert, update, delete) of the same form `auth.uid() = user_id`, and the existing policies are unchanged. That makes 11 tables, all with RLS. Verified statically by `test_phase_c_migration.py` (10 tests) and on an ephemeral Postgres with an auth shim by `test_rls_phase_c.py` (5 tests: another user cannot select, update or delete the rows; deleting a message removes its evidence item; delete-all removes and counts the new tables; the trace round-trips). A live Supabase run is **UNVERIFIED**.
+
+**Actual data flow today (Phase B, commit `acde7a0`):** when `SUPABASE_DB_URL` is set, `PostgresRepository` (`backend/app/db/postgres.py`) opens one connection and transaction per operation, runs `SET LOCAL ROLE authenticated`, and sets `request.jwt.claim.sub` and `request.jwt.claims` with `set_config`, so `auth.uid()` returns the verified user and RLS applies. Queries also filter by `user_id`. Without `SUPABASE_DB_URL`, only `APP_ENV=development` may fall back to `InMemoryRepository` (data lost on restart); other environments raise an error (`backend/app/api/deps.py`). Chat stores the conversation, user and assistant messages and an `analyses` row with the provenance. Since Phase C the chat route also loads the user's stored evidence (last 90 days, at most 2000 rows), corrections and mood points before answering, and stores the reasoning trace on the analysis and one evidence item for each non-crisis user message afterwards; `GET /v1/export` and `DELETE /v1/account` include `evidence_items`, `insight_corrections` and `reasoning_trace`. Connection pooling is not implemented. The service-role key is used only for account deletion. No live Supabase run is recorded: **UNVERIFIED**.
 
 ## 4.6 RAG and knowledge retrieval
 
@@ -449,7 +483,8 @@ Not implemented (section 3.9).
 - Data minimisation: no analytics. A search of `backend/app` for `logging` and `getLogger` finds the standard `logging` module in two files only: `api/deps.py` (one warning that `SUPABASE_DB_URL` is not set and the in-memory repository is used) and `api/data_rights.py` (two errors and one warning around account deletion: Admin API failure, Admin API not configured, auth user not deleted in development). No logging is configured in `main.py`, so output follows the server defaults. The deletion error log prints the `AdminApiError` text, which `app/auth/admin.py` builds from a fixed message, the exception class name or the HTTP status code. Reading these calls, no message text, token or secret is logged, and the provider modules build error text from provider names and status codes without echoing bodies or headers (`cloudflare.py`, `chain.py`). This is a code reading only; no runtime log capture was done, so "nothing sensitive is ever logged" is UNVERIFIED.
 - Audit trail: application code writes no request or access log, so an audit trail of who did what is a gap. Per-analysis reproducibility does not rely on logs. The orchestrator builds a provenance dict (`backend/app/chat/orchestrator.py`) and `analyses.provenance` stores it as JSON (`backend/app/db/postgres.py`). The columns `lexicon_version`, `threshold_version`, `rule_table_version` and `model_version` are also filled from it (`ANALYSIS_VERSION_FIELDS` in `backend/app/db/repository.py`). The rule "log lexicon, threshold, rule-table and model version for each analysis" is therefore met in the database, not in log files. Caveats: `lexicon_version` is set only when the crisis check returns one, and `model_version` is `model-missing` when no emotion model is loaded. Other stored versions: normalizer, language id, persona, taxonomy, patterns, dialogue rules, acts, validator, and `llm_model_used`. Not run against live Supabase (UNVERIFIED).
 - User control: export and delete endpoints exist; memory is user-visible and editable (both implemented against Postgres since Phase B; live Supabase run UNVERIFIED).
-- Per-user isolation enforced by the database (RLS), not by application code alone.
+- Per-user isolation enforced by the database (RLS), not by application code alone. The two Phase C tables follow the same rule (section 4.5).
+- Derived data only for reasoning: `evidence_items` and `analyses.reasoning_trace` hold topics, probabilities, counts, ids and versions, never message text (tests in `test_evidence.py`, `test_repository_phase_c.py`, `test_orchestrator_phase_c.py` and `test_chat_phase_c_route.py`). The user's own words are read back from `messages` only to show an insight to that same user (`GET /v1/insights` and the `insights` field of a chat reply).
 
 ## 5.2 Encryption, secrets and environment variables
 - Secrets only in environment variables; `.env` and `.env.*` are gitignored and only `.env.example` (names, no values) is tracked. The OpenRouter key and the Cloudflare token are held as `SecretStr` (`backend/app/config.py:LlmSettings`); no log call prints them (code reading, see section 5.1). CI runs gitleaks.
@@ -471,7 +506,7 @@ Section 4.7. `/v1/chat` now requires a verified Bearer token, stored consent (40
 - Planned: a "template-only" mode for users who do not want any text sent to a third-party model.
 
 ## 5.6 Independent safety layer and crisis detection
-- **Independence:** `backend/app/safety` cannot import `backend/app/llm`; `backend/tests/test_safety_no_llm_import.py` parses every safety file and fails if such an import appears.
+- **Independence:** `backend/app/safety` cannot import `backend/app/llm`; `backend/tests/test_safety_no_llm_import.py` parses every safety file and fails if such an import appears. Since task 12 (commit `4a64397`), `backend/tests/test_no_llm_import_scan.py` also scans `app/validator` and `app/reasoning`, resolves relative imports (`from .. import llm`, `from app import llm`) and shows on fixtures that it catches each of five import forms. Neither scan sees dynamic imports (`importlib`, `__import__`).
 - **Order:** safety runs before emotion, reasoning and the LLM; on a crisis match the function returns a fixed response and the LLM is never called.
 - **Content:** crisis phrases must be written and reviewed by humans (the team and supervisor); helplines come from the `crisis_resources` table and are never hard-coded or invented. Neither exists yet, so detection currently never triggers.
 - **Planned improvements:** match on word boundaries after normalising lexicon phrases the same way as the text; pass helplines to the crisis reply and expose `GET /v1/crisis-resources`; choose the decision threshold from a cost ratio, `predict crisis if P(crisis | x) > C_fp / (C_fp + C_fn)`; for example, if missing a crisis is judged 20 times worse than a false alarm, the threshold is 1/21, about 0.048. The cost ratio is a decision for the supervisor and a psychology reviewer.
@@ -482,12 +517,13 @@ Section 4.7. `/v1/chat` now requires a verified Bearer token, stored consent (40
 
 ## 5.8 Hallucination prevention and uncertainty handling
 - The LLM is never asked to diagnose, interpret causes, or recall facts about the user; strategy and claims come from deterministic modules.
-- The output validator rejects replies that diagnose, give medication advice, or assert a cause (`output_validator.py`, English regexes only; Roman Urdu PLANNED).
-- Low confidence leads to a clarifying question, not a guess.
-- Insights are offered as questions with the user's own words as evidence and can be dismissed.
+- The output validator rejects replies that diagnose, give medication advice, or assert a cause (`output_validator.py`, regexes compiled with `re.DOTALL` so a violation split across lines is still found). The patterns are English. The Roman Urdu pattern loader exists, but its lists are empty until a human writes them (PENDING HUMAN REVIEW), so Roman Urdu drafts get only the English patterns and the grounding checks.
+- Grounding check against the ReasoningFrame (`validator/grounding.py`): a concern term that is not in the frame's `allowed_claims` is `ungrounded_claim`. When the frame requires a question (a clarify turn, or a pattern question is offered), a reply that does not end with a question mark is `missing_question`; when a pattern question is offered, a reply that mentions none of the frame's alternatives is `missing_alternative`. A hard-rule violation returns the template at once; a grounding failure gets one regeneration with a stricter instruction that names the failed requirement, then the template. The check covers the concern terms in the ontology and the alternatives' match terms, not every possible cause in free text, and it was tested with scripted fake LLMs only, so how a real LLM behaves is UNVERIFIED.
+- Low confidence leads to a clarifying question, not a guess. An ambiguous concern also leads to a clarifying question and never to a single concern as the answer.
+- Insights are offered as questions with the user's own words as evidence and can be rejected (`POST /v1/insights/{key}/correction`); a rejected key is never offered again, and the stored correction applies on every device.
 
 ## 5.9 Ethics and non-diagnostic positioning
-MindMate is a wellness companion, not a clinician. It never labels a condition, never gives treatment or medication advice, never asserts an unstated cause, and states this on the consent screen. Emotion detection can be misused for surveillance; MindMate uses it only to help the user reflect on their own feelings, with consent. Known ethical limits: the datasets are social-media text with cultural bias; heuristic language ID can mis-route users; the safety layer is not yet active.
+MindMate is a wellness companion, not a clinician. It never labels a condition, never gives treatment or medication advice, never asserts an unstated cause, and states this on the consent screen. Emotion detection can be misused for surveillance; MindMate uses it only to help the user reflect on their own feelings, with consent. Known ethical limits: the datasets are social-media text with cultural bias; heuristic language ID can mis-route users; keyword topic cues and noisy emotion labels can make a pattern insight wrong, which is why each one is a question with evidence and alternatives that the user can reject; the safety layer is not yet active.
 
 ---
 
@@ -499,7 +535,8 @@ Costs: all tools used are free or open source. "Free tier" limits for hosted ser
 |---|---|---|---|---|
 | **Python 3.12 + FastAPI 0.162** | Async web framework with type-driven validation; serves all routes (`backend/app/main.py`) | Python is where the ML stack lives; FastAPI gives automatic OpenAPI docs, dependency injection used for auth and classifier injection, and Pydantic validation | Async benefits are limited because ONNX inference is CPU-bound | **Flask**: simpler, but no built-in validation or OpenAPI. **Django**: batteries included (ORM, admin) that we do not need, since Supabase provides the database and auth |
 | **Pydantic v2** | Request and response models, settings from env vars | Validation at the trust boundary with clear 422 errors | Learning curve for validators | **Marshmallow**, **dataclasses + manual checks**: more code, weaker integration with FastAPI |
-| **PyYAML decision tables** | `reasoning_rules.yaml`, `dialogue_acts.yaml`, `dialogue_rules.yaml`, `emotion_taxonomy.yaml` | Auditable, editable by non-programmers, versioned, testable | Rules must be validated at load (done) | **Hard-coded if-statements**: not auditable. **Learned policy (RL)**: needs data we do not have and cannot be explained |
+| **PyYAML decision tables and policy** | `reasoning_rules.yaml`, `dialogue_acts.yaml`, `dialogue_rules.yaml`, `emotion_taxonomy.yaml`, and the Phase C files `pattern_policy.yaml`, `pattern_topics.yaml`, `concerns.yaml`, `alternatives.yaml`, `validator_roman_ur.yaml` | Auditable, editable by non-programmers, versioned, testable | Rules must be validated at load (done) | **Hard-coded if-statements**: not auditable. **Learned policy (RL)**: needs data we do not have and cannot be explained |
+| **Python standard library statistics** | `random`, `math.erf` and `statistics` in `backend/app/longitudinal/stats.py`: Beta sampling, normal CDF, Sen slope, Mann-Kendall, Dirichlet intervals | Sample sizes are small, so no new dependency is needed, and hand-computed values reproduce (decision `0006`, item 1) | Monte Carlo with 20,000 samples has sampling error; the formulas are our own code, checked against hand-computed values and example tests (the property tests that would compare them with a brute-force reference are deferred) | **NumPy / SciPy**: extra dependencies for little gain at this size |
 | **ONNX Runtime 1.32 (CPU)** | Runs the int8 English model | Fast CPU inference without PyTorch; small install; matches "quantised ONNX only" rule | Model conversion needed for models that ship only PyTorch weights | **PyTorch**: large install, slower on CPU, ruled out by project rules. **TensorFlow Lite**: aimed at mobile, fewer NLP models |
 | **tokenizers 0.23** | Loads `tokenizer.json` (byte-level BPE) | Same tokenisation as the model, no `transformers` or PyTorch | Must reproduce padding and truncation ourselves (done, tested) | **transformers**: pulls in a much larger dependency tree. **sentencepiece**: different algorithm, would not match this model |
 | **SamLowe/roberta-base-go_emotions-onnx** | English 28-label emotion model | Ready int8 ONNX, MIT licence, GoEmotions labels map to our 5 | Reddit domain; multi-label outputs need aggregation | **7-label Ekman DistilRoBERTa**: fewer labels and no int8 ONNX file shipped. **Fine-tune our own**: needs a GPU and time, ruled out |
@@ -514,7 +551,7 @@ Costs: all tools used are free or open source. "Free tier" limits for hosted ser
 | **TanStack Query** | Server state, caching, mutations | Handles loading, error and retry states | Another library to learn | **SWR**: similar, fewer mutation features. **Redux**: too heavy for server state |
 | **react-i18next** | English and Roman Urdu UI strings | Mature, simple JSON resources | Translations must be human-reviewed | **FormatJS**, **LinguiJS**: comparable; no advantage here |
 | **MSW** | Mock API in development and tests | Same handlers in browser and tests; realistic network behaviour | Mocks can drift from the backend (happened before, now fixed for chat) | **json-server**: separate process. **Hand-written fetch stubs**: less realistic |
-| **pytest, Vitest, Testing Library** | Tests (383 backend, 48 frontend at HEAD `6ecea69`) | Fast, standard tools | Coverage percentage not measured (UNVERIFIED) | **unittest**, **Jest**: Vitest integrates with Vite |
+| **pytest, Vitest, Testing Library** | Tests (731 backend, 48 frontend at HEAD `4a64397`) | Fast, standard tools | Coverage percentage not measured (UNVERIFIED) | **unittest**, **Jest**: Vitest integrates with Vite |
 | **ruff, ESLint, TypeScript compiler** | Lint and type checks | Fast; enforced in CI | | **flake8 + isort + black**: three tools instead of one |
 | **GitHub Actions** | CI: lint, tests, audits, gitleaks | Free for public repositories | Results not recorded in the repo | **GitLab CI**, **local hooks only** |
 | **Google Colab** (planned, Roman Urdu conversion) | Runs the PyTorch-to-ONNX conversion | Free notebook environment; keeps PyTorch off the laptop | Session limits; GPU availability varies | **Kaggle Notebooks**: similar; either is acceptable |
@@ -533,9 +570,9 @@ The full plan, with implementation details, prerequisites, acceptance criteria, 
 | 2 | Emotion steps 4-6 | Roman Urdu ONNX conversion in Colab, wiring, evaluation; clarify threshold per language on validation | none (owner runs Colab) | developer + owner |
 | 3 | Safety content | Crisis lexicon, helplines, crisis test set; wiring and recall evaluation | human content | team + supervisor, then developer |
 | 4 | Phase B | **DONE except memory tiers** (commits `85cff6c`, `acde7a0`, `e43a2c4`, `1d94318`, `7050cb6`, `6ecea69`): Supabase Auth, JWT verification, repository with RLS, persisted messages and analyses, consent enforcement, rate limit, export and delete. **Remaining:** memory tiers, live Supabase test (UNVERIFIED) | none | developer |
-| 5 | Phase C | Reasoning engine on stored evidence (Beta-Binomial, Mann-Kendall, concerns with alternatives), ReasoningFrame, Roman Urdu validator rules | 2, 4 | developer |
+| 5 | Phase C | **DONE for the core path** (commits `9363821` to `4a64397`, decision `0006`): evidence store, recurrence (Beta-Binomial), trend (Mann-Kendall), concerns with alternatives, decision table 0.2.0, ReasoningFrame, grounding check, reasoning trace, insights API, synthetic evaluation. **Remaining:** human review of topic cues, concerns, alternatives and the Roman Urdu validator patterns; owner and supervisor approval of the policy values; validation on real users; 27 deferred property-test entries; a Roman Urdu emotion model before any Roman Urdu insight can appear | 2, 4 | developer, then owner and supervisor for content and values |
 | 6 | Frontend | Show strategy, possible feelings, insights with "that's not right", crisis help, real data on all screens | 4, 5 | developer |
-| 7 | Evaluation | Ablation A0-A3, safety recall, validator red-team, conversation quality with a human rubric | 1-6 | developer + team |
+| 7 | Evaluation | Ablation A0-A3, safety recall, validator red-team, conversation quality with a human rubric. Partly done: the synthetic pattern evaluation (section 8.10) | 1-6 | developer + team |
 | 8 | Deployment and write-up | Docker image, hosting, README from clean clone, thesis chapters | 7 | developer + team |
 | Optional | RAG, distortion tagger, voice | only if time remains | 7 | |
 
@@ -549,11 +586,14 @@ The full plan, with implementation details, prerequisites, acceptance criteria, 
 
 | Layer | What exists | Result |
 |---|---|---|
-| Unit tests (backend) | 32 test files, for example `test_normalizer` (9), `test_dialogue_acts` (15), `test_emotion_inference` (17), `test_opener` (10) | **383 passed** at HEAD `6ecea69` (270 on 2026-12-16) |
-| API tests | `test_chat_api_contract` (8), `test_api_endpoints` (6), `test_cors` (4), `test_data_rights` (4); counts per file are from 2026-12-16 and were not re-counted | included above |
-| Database tests | `test_migration_schema` (7, static), `test_rls_isolation` (4, ephemeral Postgres) | passed; one intermittent error observed on a full disk |
-| Architecture test | `test_safety_no_llm_import` (2) | passed |
-| Frontend | `ChatScreen.test.tsx`, `screens.test.tsx`, `handlers.test.ts`, `direction.test.tsx` | **48 passed** (6 test files) at HEAD `6ecea69`; 20 passed at `586d318` |
+| Unit tests (backend) | 61 test files, for example `test_normalizer` (9), `test_dialogue_acts` (44), `test_emotion_inference` (17), `test_opener` (10); Phase C: `test_stats_hand` (9), `test_insights` (14), `test_insights_unit_multiplicity` (23), `test_trend_classify` (8), `test_concerns_rank` (8), `test_frame` (12), `test_grounding` (10), `test_validator_phase_c` (11), `test_orchestrator_phase_c` (21), `test_content_guardrails` (16) | **731 passed**, 0 skipped at HEAD `4a64397` (383 at `6ecea69`, 270 on 2026-12-16); per-file counts are from a fresh collection at `4a64397` |
+| API tests | `test_chat_api_contract` (8), `test_api_endpoints` (6), `test_cors` (4), `test_data_rights` (4); Phase C: `test_chat_phase_c_route` (16), `test_insights_api` (31), `test_mood_trend_api` (10) | included above |
+| Database tests | `test_migration_schema` (8, static), `test_rls_isolation` (4, ephemeral Postgres); Phase C: `test_phase_c_migration` (10, static), `test_rls_phase_c` (5, ephemeral Postgres), `test_repository_phase_c` (18) | passed in the fresh run on an ephemeral Postgres with an auth shim, not a live Supabase project (UNVERIFIED); one intermittent error was observed earlier on a full disk |
+| Architecture test | `test_safety_no_llm_import` (2), `test_no_llm_import_scan` (25: AST scan of safety, validator and reasoning, with fixtures for five import forms) | passed |
+| Requirements to tests | `docs/eval_reports/phase_c_traceability.md` lists the tests behind each Phase C requirement and the criteria with no test; written by reading the tests, not a coverage measurement | IMPLEMENTED (document; its counts are labelled with their own commit) |
+| Property-based tests | none: 27 property entries (26 optional sub-tasks in `.kiro/specs/phase-c-reasoning-engine/tasks.md`) were deferred by the owner, and `hypothesis` is not installed (decision `0006`, item 8). Criteria worded "for all inputs" are covered by example tests only | DEFERRED |
+| Lint | backend `ruff check --no-cache .`; frontend `eslint .` | both clean at HEAD `4a64397` (fresh runs) |
+| Frontend | `ChatScreen.test.tsx`, `screens.test.tsx`, `handlers.test.ts`, `direction.test.tsx` | **48 passed** (6 test files) at HEAD `4a64397` (also 48 at `6ecea69`; 20 passed at `586d318`) |
 | End to end | offline scenario harness, 16 scenarios | 16/16 with a stub LLM |
 | Browser end-to-end | none | PLANNED |
 | Coverage percentage | not measured | UNVERIFIED |
@@ -627,16 +667,61 @@ Precision@k per language on labelled queries; check that retrieved passages cont
 - English emotion accuracy 75.8% and macro-F1 0.710 on a frozen, filtered GoEmotions test set, with the intervals above.
 - Calibration reduced ECE from 0.130 to 0.023.
 - CPU latency of about 19 ms per message on one laptop.
-- The rules for safety order, strategy, dialogue acts, at most one question, and the mood guard work as specified (383 backend tests at HEAD `6ecea69`, 16/16 stub scenarios on 2026-12-16).
+- The rules for safety order, strategy, dialogue acts, at most one question, and the mood guard work as specified (731 backend tests at HEAD `4a64397`, 16/16 stub scenarios on 2026-12-16).
+- The statistics reproduce hand-computed values (Mann-Kendall for 4,3,3,2,2,3,2 gives S = -11, Var = 37, Z = -1.64, p about 0.10; Beta(5,2) mean 0.714; Beta(6,16) mean 0.273), and the pattern logic behaves as designed on seeded synthetic users: every injected pattern was found (recall 50/50 per language), and control users with a false insight numbered 4/50 per language with the shipped settings against 48/50 (`en`) and 50/50 (`roman_ur`) with day counting and no correction (50 injected and 50 control users per language, section 8.10).
 
 **Cannot claim yet:**
-- any Roman Urdu performance;
+- any Roman Urdu performance, including Roman Urdu pattern handling (the synthetic Roman Urdu rows differ from the English rows only by random seed);
+- pattern or trend detection on real users, or that insights are correct or helpful;
 - safety recall;
 - conversation quality with a real LLM;
 - user benefit;
 - clinical validity;
 - performance on real chat text;
 - novelty beyond "not found in the sources we reviewed".
+
+## 8.10 Synthetic pattern evaluation (Phase C, synthetic data only)
+
+Source: `docs/eval_reports/synthetic_patterns.md`, written by `ml/eval/synthetic_eval.py` (commit `922225a`) with policy `pattern-policy-0.2.0`, seed 20260101 and 20,000 Monte Carlo samples per Pi. **Cohort: 50 injected users and 50 control users per language.** The earlier task 10.4 run used policy `pattern-policy-0.1.0` and 100 injected and 100 control users per language; its figures are in decision `0006` and `docs/data_manifest.md` and are not mixed with the tables below.
+
+**How the data is made.** `ml/eval/synthetic_history.py` builds seeded users with 60 to 90 days and 0 to 3 messages per day. A message contains each topic with probability 0.25. An injected user has one (topic, emotion) pair: a message with the injected topic gets the injected emotion with probability 0.8, and every other label comes from a base mix (joy 0.25, sadness 0.1, fear_anxiety 0.1, anger 0.05, neutral 0.5) that does not depend on the topic. A control user has no injected pair. Labels are set directly with confidence 0.8, so no emotion model, no LLM and no message text is involved.
+
+**Definitions.** *Recall:* injected users with an insight for an injected pair. *Control false-insight rate:* control users with any insight. *Injected-user false-insight rate:* injected users with an insight for a pair that was not injected. Intervals are 95% Wilson intervals. The tables show the shipped `pi_0` of 0.90 (a placeholder) for the four combinations of counting unit (`day`, `message`) and multiplicity setting (`none`: threshold `pi_0`; `bonferroni`: threshold `1 - (1 - pi_0) / m`). The shipped combination is message + bonferroni, and day + none is the behaviour of `pattern-policy-0.1.0`. Languages are reported separately and never pooled.
+
+**English (`en`), 50 injected and 50 control users, `pi_0` 0.90**
+
+| Combination | Recall | False insight, control users | False insight, injected users |
+|---|---|---|---|
+| day + none | 50/50 = 100.0% [92.9, 100.0] | 48/50 = 96.0% [86.5, 98.9] | 50/50 = 100.0% [92.9, 100.0] |
+| day + bonferroni | 50/50 = 100.0% [92.9, 100.0] | 10/50 = 20.0% [11.2, 33.0] | 10/50 = 20.0% [11.2, 33.0] |
+| message + none | 50/50 = 100.0% [92.9, 100.0] | 41/50 = 82.0% [69.2, 90.2] | 40/50 = 80.0% [67.0, 88.8] |
+| message + bonferroni (shipped) | 50/50 = 100.0% [92.9, 100.0] | 4/50 = 8.0% [3.2, 18.8] | 5/50 = 10.0% [4.3, 21.4] |
+
+**Roman Urdu (`roman_ur`), 50 injected and 50 control users, `pi_0` 0.90**
+
+| Combination | Recall | False insight, control users | False insight, injected users |
+|---|---|---|---|
+| day + none | 50/50 = 100.0% [92.9, 100.0] | 50/50 = 100.0% [92.9, 100.0] | 48/50 = 96.0% [86.5, 98.9] |
+| day + bonferroni | 50/50 = 100.0% [92.9, 100.0] | 9/50 = 18.0% [9.8, 30.8] | 13/50 = 26.0% [15.9, 39.6] |
+| message + none | 50/50 = 100.0% [92.9, 100.0] | 43/50 = 86.0% [73.8, 93.0] | 44/50 = 88.0% [76.2, 94.4] |
+| message + bonferroni (shipped) | 50/50 = 100.0% [92.9, 100.0] | 4/50 = 8.0% [3.2, 18.8] | 8/50 = 16.0% [8.3, 28.5] |
+
+The report gives the same tables for `pi_0` 0.80, 0.95 and 0.99. For example, at 0.99 the shipped combination gave 0/50 control false insights in both languages (95% Wilson interval 0.0 to 7.1%), with recall 50/50.
+
+**What it shows.**
+- Recall is 50/50 in every row. The injected effect is strong (0.8 against base rates of 0.05 to 0.10), so full recall says little about weaker patterns.
+- The false-insight rate depends mainly on the settings. Day counting without correction flagged almost every control user (48/50 and 50/50). The correction did most of the work (day + bonferroni: 10/50 and 9/50), counting messages alone helped little (41/50 and 43/50), and the two together gave 4/50 in both languages.
+- The shipped combination is not free of false insights: 4/50 control users (8.0%, interval 3.2 to 18.8%) in each language, and 5/50 (`en`) and 8/50 (`roman_ur`) injected users with an insight for a pair that was not injected.
+- Two runs with the same seed and policy gave files with the same SHA-256 (recorded in `docs/eval_reports/phase_c_traceability.md`; not re-run for this update).
+- For the older day-based version with 100 + 100 users (decision `0006`, task 10.4): recall 100/100 in both languages and a false insight for 96/100 (`en`) and 95/100 (`roman_ur`) control users at `pi_0` 0.90. A separate day + none run with 100 + 100 users reproduced those figures with the new code.
+
+**What it does not show (limits).**
+- The data is synthetic. Real-user performance is unmeasured.
+- The two languages differ only by the generator's random seed (and the language tag it writes), so the Roman Urdu rows are a second sample of the same process. They do not test Roman Urdu topic cues or emotion handling.
+- The generator draws each message's emotion independently. Real messages on one day often share a mood, so message-level posteriors can be overconfident on real data, and this evaluation cannot show it.
+- All policy values are placeholders. The shipped combination was chosen by the owner after the task 10.4 results of the day-based version on the same generator and the same seed, so its improvement is not an independent test.
+- With 50 users per arm the intervals are wide (4/50 has a 95% Wilson interval of 3.2 to 18.8%).
+- The Bonferroni-style correction guarantees no family-wise error rate (section 3.4).
 
 ---
 
@@ -649,7 +734,9 @@ The full bank, with questions graded from basic to expert and detailed reasoning
 3. Why the LLM cannot affect safety (AST test, order, fixed response; section 5.6).
 4. Why Roman Urdu has no result yet and why its frozen test set is contaminated (section 3.2).
 5. Why accuracy alone is misleading here (imbalance, macro-F1; section 8.2).
-6. What is not finished, and why (memory tiers, crisis content, LLM provider, live Supabase test; section 2.4).
+6. What is not finished, and why (memory tiers, crisis content, LLM provider, live Supabase test, human review of the Phase C content; section 2.4).
+7. Why Beta-Binomial and Mann-Kendall, what the Bonferroni-style correction is and is not, and how the ReasoningFrame and the grounding check keep the LLM from stating an unstated cause (sections 3.4, 3.5 and 5.8).
+8. What the synthetic evaluation showed and what it did not show (section 8.10).
 
 ---
 
@@ -657,7 +744,7 @@ The full bank, with questions graded from basic to expert and detailed reasoning
 
 ## 10.1 Two-minute introduction (script)
 
-> "MindMate AI is a non-diagnostic wellbeing companion for English and Roman Urdu users. Most chatbots treat a guess about the user's emotion as a fact, let the language model improvise how to respond, and rely on that same model for safety. We designed MindMate the other way round. Every message passes through an independent safety layer first, which the language model cannot influence. A calibrated transformer then estimates the user's emotion. When confidence is low, MindMate asks instead of guessing. The response strategy and the type of reply come from versioned decision tables that a supervisor can read. The language model only writes the wording, and its output is checked against rules that forbid diagnosis, medication advice and invented causes. On a frozen English test set of 4,404 messages, our emotion component reaches 75.8% accuracy and a macro-F1 of 0.71, and calibration cut the calibration error from 0.13 to 0.02. It runs in about 19 milliseconds per message on a laptop CPU. The safety mechanism, the conversation layer and the database security, login and stored consent are implemented and tested with 383 automated backend tests and 48 frontend tests. Roman Urdu emotion, the human-written crisis content and long-term memory are the remaining work."
+> "MindMate AI is a non-diagnostic wellbeing companion for English and Roman Urdu users. Most chatbots treat a guess about the user's emotion as a fact, let the language model improvise how to respond, and rely on that same model for safety. We designed MindMate the other way round. Every message passes through an independent safety layer first, which the language model cannot influence. A calibrated transformer then estimates the user's emotion. When confidence is low, MindMate asks instead of guessing. The response strategy and the type of reply come from versioned decision tables that a supervisor can read. The language model only writes the wording, and its output is checked against rules that forbid diagnosis, medication advice and invented causes. On a frozen English test set of 4,404 messages, our emotion component reaches 75.8% accuracy and a macro-F1 of 0.71, and calibration cut the calibration error from 0.13 to 0.02. It runs in about 19 milliseconds per message on a laptop CPU. The safety mechanism, the conversation layer, the database security, login and stored consent, and a reasoning engine over the user's stored history are implemented and tested with 731 automated backend tests and 48 frontend tests. That engine offers an observation only as a hedged question with the user's own words as evidence, and the user can reject it; it has been tested on synthetic users only. Roman Urdu emotion, the human-written crisis content, human review of the reasoning content and long-term memory are the remaining work."
 
 ## 10.2 End-to-end workflow explanation (for the panel)
 Walk through diagram D2 (`MindMate_AI_Architecture_Diagrams.md`), using one English example such as "I am furious that they lied to me again." Measured locally: emotion `anger` with confidence 0.851, strategy `reflect`, dialogue act `discuss`. Then explain what the LLM receives, and what happens if it replies with a diagnosis (validator replaces it) or a mood question (regenerate once, then neutral template).
@@ -669,8 +756,9 @@ Walk through diagram D2 (`MindMate_AI_Architecture_Diagrams.md`), using one Engl
 4. Send "Everyone always ignores me" and show `challenge_gently`; send a similar line again to show the cooldown.
 5. Show a Roman Urdu message giving `clarify` and explain why (no model yet), honestly.
 6. Open `docs/eval_reports/emotion_en.md` and the confusion matrix.
-7. Run `pytest -q` live (about 40 seconds) to show 383 passing tests (about 36 seconds in the last run), including the safety-independence test.
-8. **Risk:** if no LLM provider answers, replies will be templates. Prepare for this: either complete the live Cloudflare check before the viva (roadmap step 1), or present the template behaviour as the designed safe degradation, which it is.
+7. Run `pytest -q` live (about 2.5 minutes, 153 seconds in the last run, because the Postgres-backed tests start their own database) to show 731 passing tests, including the two safety-independence tests.
+8. Open `docs/eval_reports/synthetic_patterns.md`, show the four-combination table for one language and say that the data is synthetic. A live pattern insight cannot be produced by chatting in one sitting, because it needs at least 3 topic-days spread over at least 14 days of stored messages, so show it through the tests (`tests/test_insights.py`, `tests/test_insights_api.py`) instead.
+9. **Risk:** if no LLM provider answers, replies will be templates. Prepare for this: either complete the live Cloudflare check before the viva (roadmap step 1), or present the template behaviour as the designed safe degradation, which it is.
 
 ## 10.4 Research contribution (how to phrase it)
 "The combination of calibrated, uncertainty-gated emotion estimates, decision tables for strategy and dialogue acts, a safety layer that is architecturally independent of generation, and separate English and Roman Urdu evaluation was not found in the sources we reviewed." Then list the measured English results and the implemented safety architecture as the evidence.
@@ -686,14 +774,19 @@ Walk through diagram D2 (`MindMate_AI_Architecture_Diagrams.md`), using one Engl
 | LLM replies failing | "Cloudflare Workers AI is tried first, then the OpenRouter free chain; if none answers (rate limit, outage, no credentials) the system degrades to safe templates, which is the intended failure behaviour." |
 | Easier English test set | "We state it: ambiguous comments were excluded during preparation, so real chat performance is likely lower." |
 | Heuristic language ID | "It is a rule-based baseline; we will measure it on a labelled code-mixed sample." |
+| Pattern and trend logic tested on synthetic users only | "The statistics reproduce hand-computed values, and on seeded synthetic users every injected pattern was found (50/50 per language) and 4/50 control users per language got a false insight with the shipped settings. No real user has been involved, the policy values are placeholders, and real data may behave worse because messages on one day share a mood (section 8.10)." |
+| Reasoning content not reviewed by a human | "The topic cues, the concern list, the alternative explanations and the Roman Urdu validator patterns are drafts marked PENDING HUMAN REVIEW. The code provides loaders, schemas and tests; people must write and review the content." |
+| No pattern insight for Roman Urdu users yet | "A pattern needs an emotion distribution, and the Roman Urdu emotion model is not wired in, so Roman Urdu messages are stored with topics but no emotion. Insights for them wait for that model." |
+| No insights screen | "The API for listing insights and rejecting one is built and tested; the frontend screen and button are planned." |
 
 ## 10.6 Difficult objections and responses
 
-- **"This is just a chatbot with an API key."** Point to the orchestrator: the LLM is step 9 of 11. Safety, emotion, strategy and dialogue acts are decided by our own modules before it is called, and its output is validated after. With no LLM at all, the pipeline still returns safe replies.
+- **"This is just a chatbot with an API key."** Point to the orchestrator: the LLM is step 10 of 12. Safety, emotion, the patterns from stored evidence, strategy, dialogue acts and the ReasoningFrame are decided by our own modules before it is called, and its output is validated after. With no LLM at all, the pipeline still returns safe replies.
 - **"You did not train any model, so where is the ML contribution?"** The contribution is the selection, verification, calibration and evaluation of a model for this task, together with the architecture that uses its uncertainty. Training was ruled out by constraints (CPU-only, storage), and the pre-trained model is pinned by revision and checksum.
 - **"Why should we trust 75.8%?"** Explain the frozen, hash-verified test set, the interval, macro-F1, and the stated limitations (filtered test set, possible leakage UNVERIFIED).
 - **"Isn't detecting emotions risky for vulnerable users?"** It is used only to choose how to respond, it is never shown as a label of the person, low confidence leads to a question, and safety does not depend on it.
-- **"What happens if the model is wrong?"** At low confidence it asks; at higher confidence the reply is hedged and correctable; nuances are labelled unconfirmed; insights can be dismissed.
+- **"What happens if the model is wrong?"** At low confidence it asks; at higher confidence the reply is hedged and correctable; nuances are labelled unconfirmed; insights can be rejected and are then never offered again.
+- **"Isn't your pattern detector just finding noise?"** On synthetic control users, who have no real pattern, the first day-based version without correction gave a false insight to 48/50 (`en`) and 50/50 (`roman_ur`) users. After counting messages and raising the bar with the number of tested pairs, 4/50 in both languages (8.0%, 95% interval 3.2 to 18.8%). That is better but not zero, it is synthetic data, the shipped combination was chosen after seeing the day-based results on the same generator, and real data may behave worse because messages on one day share a mood (section 8.10).
 
 ## 10.7 Questions likely from our actual implementation
 - Why does the model get raw text but safety gets normalised text?
@@ -701,6 +794,9 @@ Walk through diagram D2 (`MindMate_AI_Architecture_Diagrams.md`), using one Engl
 - Why is `disgust` mapped to nothing?
 - Why can a stub-based test show 16/16 when real replies all failed?
 - How do you stop users injecting instructions through history?
-- Why is `/v1/chat` unauthenticated, and what is the risk?
+- How is `/v1/chat` protected, and what risk remains? (It was unauthenticated before Phase B.)
+- Why count messages and use a Bonferroni-style threshold, and is it a real Bonferroni correction?
+- Why are "that's not right" corrections stored on the server?
+- Why can no pattern insight appear for a Roman Urdu user yet?
 
-Answers to each are in the question bank.
+Answers to each are in the question bank (Q57, Q75, Q77 and Q80 for the last four).

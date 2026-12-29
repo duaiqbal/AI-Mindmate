@@ -1,6 +1,6 @@
 # MindMate AI: Implementation Roadmap
 
-Companion to `MindMate_AI_Master_Technical_Documentation.md` (sections 2 and 7). Status at commit `6ecea69` (Phase B done except memory tiers): fresh runs give backend 383 passed and frontend 48 passed (ruff and ESLint not re-run, UNVERIFIED). Earlier baseline: commit `586d318`, 2026-12-16 (backend 270 passed, ruff clean; frontend 20 passed). Estimated completion: **about 62%** (weighted estimate, 61.5 out of 100; master document section 2.5).
+Companion to `MindMate_AI_Master_Technical_Documentation.md` (sections 2 and 7). Status at commit `4a64397` (Phase B done except memory tiers; Phase C done for the core path, with its content pending human review): fresh runs give backend 731 passed, 0 skipped, and frontend 48 passed; backend ruff and frontend ESLint are clean. Earlier baselines: commit `6ecea69` (backend 383 passed, frontend 48 passed; ruff and ESLint not re-run) and commit `586d318`, 2026-12-16 (backend 270 passed, ruff clean; frontend 20 passed). Estimated completion: **about 70%** (weighted estimate, 69.9 out of 100; master document section 2.5; it was 61.5 after Phase B).
 
 Rules for every task: one task per run; record the raw output of `pytest`, `ruff`, `vitest`, `eslint`; the owner verifies before the next task; nothing is reported as a result unless it came from a run.
 
@@ -14,9 +14,25 @@ Rules for every task: one task per run; record the raw output of `pytest`, `ruff
 | Rule modules | normaliser, language ID, strategy table, nuances, validator, with tests |
 | Conversational intelligence (Phase A) | `.kiro/specs/conversation-intelligence/` tasks 1-8 complete |
 | English emotion (Phase 1 steps 1-3) | `.kiro/specs/emotion-pretrained/` tasks 1-3; `docs/eval_reports/emotion_en.md` |
-| Database schema with RLS | `supabase/migrations/...sql`, live and static tests; now used by the app through `PostgresRepository` |
-| Phase B: login, persistence, consent, rate limit, data rights (memory tiers not built) | commits `85cff6c`, `acde7a0`, `e43a2c4`, `1d94318`, `7050cb6`, `6ecea69`; decisions `0004` and `0005`; backend 383 and frontend 48 tests passing |
+| Database schema with RLS | `supabase/migrations/...sql` (3 migrations, 11 tables with RLS since Phase C), tests on an ephemeral Postgres and static tests; used by the app through `PostgresRepository`; live Supabase run UNVERIFIED |
+| Phase B: login, persistence, consent, rate limit, data rights (memory tiers not built) | commits `85cff6c`, `acde7a0`, `e43a2c4`, `1d94318`, `7050cb6`, `6ecea69`; decisions `0004` and `0005`; at `6ecea69` backend 383 and frontend 48 tests passing |
+| Phase C: reasoning on stored evidence, core path (content pending human review, real-user performance unmeasured) | 18 commits `9363821` to `4a64397` (14 code, evaluation and test commits and 4 spec and documentation commits, listed in Step 5), decision `0006`, spec `.kiro/specs/phase-c-reasoning-engine/`; at `4a64397` backend 731 passed, 0 skipped and frontend 48 passed; `docs/eval_reports/synthetic_patterns.md` and `docs/eval_reports/phase_c_traceability.md` |
 | CI configuration | `.github/workflows/ci.yml` |
+
+---
+
+## Still open at a glance (status at `4a64397`)
+
+| Step | What is still open | Who |
+|---|---|---|
+| 1 LLM provider | live Cloudflare check (no credentials configured yet) and its record in decision `0003` | owner, then developer |
+| 2 Emotion model | Roman Urdu conversion notebook in Colab, wiring and evaluation; clarify threshold per language on validation data | owner (Colab), developer |
+| 3 Safety content | human-written crisis phrases, verified helplines and a crisis test set; then wiring and a recall evaluation | team and supervisor, then developer |
+| 4 Memory tiers | tier B and C records with status fields; a live Supabase run | developer, owner |
+| 5 Phase C follow-ups | human review of the reasoning content, approval of the policy values, validation on real users, 27 deferred property-test entries | owner, supervisor, team |
+| 6 Frontend | insights screen, "that's not right" button, trend label, possible feelings, crisis help | developer |
+| 7 Evaluation | Roman Urdu emotion, language ID, gate curves, safety recall, validator red-team, trend simulation, conversation quality, ablation A0 to A3 | developer, team |
+| 8 Deployment and write-up | Dockerfile, hosting, README from a clean clone, thesis chapters | developer, team |
 
 ---
 
@@ -71,27 +87,38 @@ Rules for every task: one task per run; record the raw output of `pytest`, `ruff
 
 **Not done:**
 - **Memory tiers:** no tier code exists in `backend/app`; memory is a flat `memory_items` list. Still to build: long-term user-confirmed facts and pattern records with evidence, timestamps and a status of hypothesis, user_confirmed or user_rejected.
-- **Database changes:** a new migration for `evidence_items` and memory status fields, with RLS on each.
+- **Database changes:** `evidence_items` and `insight_corrections` were added in Phase C (migration `20270101000000_phase_c_reasoning.sql`, RLS on both). Still to add: memory status fields for tiers B and C (such as `hypothesis` and `user_confirmed`), with RLS.
 - **Live check:** no run against a live Supabase project is recorded (UNVERIFIED).
 - **Acceptance still open:** a cross-user isolation test through the app against a live project.
 
-## Step 5. Phase C: psychological reasoning on stored evidence
+## Step 5. Phase C: psychological reasoning on stored evidence (DONE for the core path)
 
-- **Modules** in `backend/app/reasoning/`:
-  - `evidence.py`: topics from YAML, writing `evidence_items`;
-  - `patterns.py`: Beta-Binomial recurrence with one observation per topic-day, Monte Carlo with a fixed seed, and the prior and `pi_0` from config;
-  - `trend.py`: Mann-Kendall with tie correction and Sen's slope, at least 7 daily values, and a label only if p < 0.05;
-  - `concern.py`: a Dirichlet model over a reviewed concern ontology, with an ambiguity flag when credible intervals overlap;
-  - `frame.py`: a ReasoningFrame with observations, possible feelings, the pattern question, evidence ids, alternatives and allowed claims.
-- **Orchestrator:** reads evidence and confirmed memory on the server. The prompt receives only the frame, never raw scores.
-- **Validator:** Roman Urdu patterns (human-authored), `re.DOTALL`, and a grounding check: concern terms must be in the allowed claims, and reflect replies must end with a question and include an alternative.
-- **Acceptance:** unit tests against hand-computed values (Mann-Kendall for 4,3,3,2,2,3,2 gives S = -11, Var = 37, Z = -1.64); synthetic histories with injected patterns, reporting recall and false-insight rate against n; a multi-turn integration test.
-- **Human work:** review the concern ontology and its alternative explanations.
+**Done (verified in code and by tests; decision `docs/decisions/0006-phase-c-reasoning-engine.md`; spec `.kiro/specs/phase-c-reasoning-engine/`):**
+- **Commits** (Phase C only, from `git log --oneline 9363821^..HEAD`): `9363821` foundations (policy, statistics, evidence tables, repository, validator DOTALL, decision 0006); `dddbce9` evidence, recurrence insights, Mann-Kendall trend, concern ranking, decision table 0.2.0; `028e9a5` Postgres evidence, corrections and trace under RLS; `353ad29` ReasoningFrame, RLS tests, synthetic generator; `75108c8` frame-driven prompt (`persona-0.3.0`), grounding check, evaluation runner; `e2cd791` Phase C branch in `respond`; `ebcc09c` fixes after review (no legacy detector with evidence, clarify only when the message touches a concern, no closing question when the act forbids one); `b4383da` first synthetic evaluation (task 10.4); `b16b119` message-level recurrence and Bonferroni-style correction (`pattern-policy-0.2.0`); `922225a` four-combination ablation (task 10.5); `7e443cd` chat route loads and stores evidence and the trace; `eb32844` insights list and correction endpoints; `4a7cb9e` Mann-Kendall `trend` on `/v1/mood/trends`; `4a64397` AST import scan and review marker on `emotion_taxonomy.yaml`. Spec, record and checkpoint commits: `b8c7794`, `3ff1653`, `779a310`, `f7dedbf`.
+- **Modules** (the names in the code, not the planned ones) in `backend/app/reasoning/`:
+  - `evidence.py`: topics from `config/pattern_topics.yaml`, one `EvidenceItem` per non-crisis message (no text);
+  - `policy.py`: every threshold, loaded from `config/pattern_policy.yaml` (`pattern-policy-0.2.0`, all placeholders);
+  - `insights.py`: Beta-Binomial recurrence counted per message, two priors, Monte Carlo with a fixed seed, spread gates and a Bonferroni-style corrected threshold;
+  - `concerns.py`: a Dirichlet model over a closed ontology (`config/concerns.yaml`, `config/alternatives.yaml`), with an ambiguity flag when credible intervals overlap;
+  - `engine.py`: the decision table, `reasoning-rules-0.2.0`;
+  - `frame.py`: the ReasoningFrame and the reasoning trace.
+  - Elsewhere: `classify_trend` in `backend/app/longitudinal/trend.py` (Mann-Kendall with tie correction and Sen's slope, at least 7 daily values, a label only if p < 0.05) and the statistics in `longitudinal/stats.py`; `validator/grounding.py` and `validator/roman_ur_patterns.py`; `api/insights.py` and `api/stored_history.py`; `ml/eval/synthetic_history.py` and `ml/eval/synthetic_eval.py`.
+- **Orchestrator and route:** the chat route loads the stored evidence, corrections and mood points and passes them to `respond`; the prompt receives only the frame, never raw scores; at most two LLM calls per message; the route stores the trace and one evidence item per non-crisis message.
+- **Validator:** `re.DOTALL`, the grounding check (concern terms must be in the allowed claims, a required question must be present, a pattern question must come with an alternative), one stricter regeneration, then the template. The Roman Urdu pattern lists are empty and wait for a human.
+- **Acceptance results:** the hand-computed values reproduce (Mann-Kendall for 4,3,3,2,2,3,2 gives S = -11, Var = 37, Z = -1.64, p about 0.10); migration, RLS, route, API and orchestrator tests pass (backend 731 at `4a64397`). The synthetic evaluation (50 injected and 50 control users per language, seed 20260101, policy 0.2.0) gives recall 50/50 in both languages and 4/50 control users with a false insight in both languages with the shipped settings, against 48/50 (`en`) and 50/50 (`roman_ur`) with day counting and no correction. This is synthetic data only; real-user performance is unmeasured (master document section 8.10).
+
+**Not done (human work and open decisions):**
+- **Human review** of the content drafts, each marked `PENDING HUMAN REVIEW` until a reviewer is recorded: topic cues (`config/pattern_topics.yaml`), the concern ontology and its alternative explanations (`config/concerns.yaml`, `config/alternatives.yaml`, English and Roman Urdu), the Roman Urdu validator patterns (`config/validator_roman_ur.yaml`, empty, to be written), and the Roman Urdu marker words in `config/emotion_taxonomy.yaml`.
+- **Owner and supervisor decisions** (decision `0006`): `pi_0` and the other policy values (all placeholders), `min_non_topic_days`, timezone handling, and whether to keep the message-level, Bonferroni-style setting.
+- **Validation on real users**, including whether message-level posteriors are overconfident when messages on one day share a mood.
+- **27 property-test entries** (26 optional sub-tasks) were deferred by the owner; `hypothesis` is not installed.
+- **A Roman Urdu emotion model** (Step 2): until it exists, Roman Urdu messages have no emotion distribution and no Roman Urdu pattern insight can appear.
+- **Frontend** for insights, "that's not right" and the trend label (Step 6).
 
 ## Step 6. Frontend completion
 
 - **Other screens:** align them with the real API (mood, memory, export download, delete with confirmation).
-- **Chat:** show the strategy (optional), possible feelings labelled "unconfirmed", insight questions with their evidence and a "that's not right" button (posts `dismissed_insights`), and crisis help when `is_crisis` is true.
+- **Chat:** show the strategy (optional), possible feelings labelled "unconfirmed", insight questions with their evidence and a "that's not right" button, and crisis help when `is_crisis` is true. The backend side exists since Phase C: the button should call `POST /v1/insights/{key}/correction`, which stores the correction on the server (the chat client still sends an empty `dismissed_insights` list); an insights screen can list `GET /v1/insights` with the user's own words as evidence; the mood dashboard can show the Mann-Kendall `trend` label that `GET /v1/mood/trends` already returns. Label the ends of the 1 to 5 mood scale first (decision `0006`, item 5).
 - **Wiring:** persist consent through the API, send the auth header, and stop sending history once the server stores it.
 - **Acceptance:** Vitest tests, a contract test against the backend OpenAPI schema, a manual accessibility checklist, and a check at 360 px width in a real browser.
 
@@ -103,7 +130,7 @@ Rules for every task: one task per run; record the raw output of `pytest`, `ruff
   - gate curves per language;
   - safety recall;
   - a validator red-team with about 200 adversarial prompts in two languages;
-  - synthetic pattern and trend simulations;
+  - synthetic pattern evaluation (done in Phase C, `docs/eval_reports/synthetic_patterns.md`) and a synthetic trend simulation (not done);
   - conversation quality: automatic metrics plus a human rubric on 30-50 prompts.
 - **Ablation:** A0 plain LLM, A1 with safety, A2 with emotion and the gate, A3 the full pipeline.
 - **Tooling:** one command runs all suites and writes `docs/eval_reports/`.
@@ -137,7 +164,7 @@ flowchart LR
   S0 --> S2["2 Emotion RU + threshold"]
   H1["Human: crisis content"] --> S3["3 Safety wiring + recall"]
   S0 --> S4["4 Phase B auth + persistence"]
-  S2 --> S5["5 Phase C reasoning"]
+  S2 --> S5["5 Phase C reasoning (done, core path)"]
   S4 --> S5
   S4 --> S6["6 Frontend"]
   S5 --> S6
@@ -151,11 +178,11 @@ flowchart LR
 
 | After step | Estimated total |
 |---|---|
-| now (Phase B done except memory tiers; 61.5 in master document 2.5) | about 62% |
+| now (Phase B done except memory tiers, Phase C done for the core path; 69.9 in master document 2.5) | about 70% |
 | 1 and 2 | about 58% |
 | 3 | about 61% |
-| 4 (done, except memory tiers) | already included in "now"; the other rows below were projected from the earlier 52% base and are not recomputed (UNVERIFIED) |
+| 4 (done, except memory tiers) and 5 (done, core path) | already included in "now"; the other rows were projected from the earlier 52% base before Phases B and C and are not recomputed (UNVERIFIED), so some sit below "now" and none is a forecast from today's total |
 | 5 and 6 | about 85% |
 | 7 and 8 | about 95-100% |
 
-Rows that changed in the weighted table (master document section 2.5, weights unchanged, estimate not measurement): Database schema and RLS 90% to 95% (3.8), Mood, memory, consent, export APIs 70% to 90% (3.6), Frontend 55% to 75% (6.0), Login, persistence, memory tiers 5% to 65% (7.8). Total 51.7 to 61.5.
+Rows that changed in the weighted table (master document section 2.5, weights unchanged, estimate not measurement). Phase B (total 51.7 to 61.5): Database schema and RLS 90% to 95% (3.8), Mood, memory, consent, export APIs 70% to 90% (3.6), Frontend 55% to 75% (6.0), Login, persistence, memory tiers 5% to 65% (7.8). Phase C (total 61.5 to 69.9): Reasoning engine on stored history 15% to 85% (1.5 to 8.5), Evaluation and ablation 25% to 40% (2.0 to 3.2), Mood, memory, consent, export APIs 90% to 95% (3.6 to 3.8).

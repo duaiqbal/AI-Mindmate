@@ -96,13 +96,13 @@ A core emotion should count as present if any one of its fine emotions is strong
 Neither fits a core label cleanly; forcing them would add label noise. The dataset preparation dropped them too, so the model's evaluation and the core label set stay consistent. A user feeling disgust will usually still score on anger or neutral.
 
 **[I] Q26. What psychological reasoning does MindMate actually perform today?**
-Rule-based reasoning within one conversation: nuances from a feeling taxonomy, a strategy from the emotion and its confidence, a dialogue act from the conversation state, a recurring topic-and-feeling pattern from at least two user turns (offered as a question with the user's own words as evidence), and a gentle challenge to all-or-nothing statements. It does **not** yet reason across sessions: login and storage now exist, but no evidence is stored and the reasoning engine (Phase C) is not built. (master 3.4)
+Within one conversation: nuances from a feeling taxonomy, a strategy from the emotion and its confidence, a dialogue act from the conversation state, and a gentle challenge to all-or-nothing statements. Across sessions (Phase C, built on the stored data from Phase B): for each message we store derived evidence (topics, the calibrated emotion distribution and the day, never the text) and from it compute a recurring topic-and-feeling pattern (Beta-Binomial), a mood trend (Mann-Kendall) and a ranking of a closed, non-clinical list of concerns (Dirichlet). A decision table picks the strategy, and the LLM only receives a typed ReasoningFrame. A pattern is offered as a hedged question with the user's own words as evidence and alternatives, and the user can reject it. Limits: the topic cues, concerns and alternatives are drafts that no human has reviewed, the thresholds are placeholders, it was tested on synthetic users only, and no screen shows insights yet. (master 3.4, 8.10)
 
-**[A] Q27. How will you detect a pattern without inventing one?**
-Planned Beta-Binomial model: for a topic and an emotion, count topic-days and how many carried that emotion, compare with non-topic days, and show an insight only if `P(rate on topic days > rate otherwise) >= pi_0` with at least 3 topic-days over 2 or more weeks. The result can be explained as "based on these entries", and the user can reject it. (master 3.4)
+**[A] Q27. How do you detect a pattern without inventing one?**
+By requiring evidence, not a count of two. For a topic and a difficult emotion we compare the share of the user's messages about that topic that carry the emotion with the share among their other messages, each with a Beta posterior. An insight needs all of these: at least 3 topic-days, a span of at least 14 days, at least 3 non-topic days, and `P(rate with the topic > rate otherwise)` at or above a corrected threshold under two different priors. At most 2 insights are returned, only for the strategies reflect and support. The result is explained as "based on these entries" with the user's own words, and the user can reject it (implemented, Phase C). Limits: the numbers are placeholders, and keyword topic cues and noisy emotion labels can still produce a wrong insight, so it is always a question. (master 3.4)
 
 **[E] Q28. Why Mann-Kendall for mood trends instead of linear regression?**
-Mood ratings are ordinal (1-5), few, and not normally distributed. Mann-Kendall is non-parametric: it counts how often later values are higher or lower than earlier ones, with a correction for ties. For example 4,3,3,2,2,3,2 gives S = -11, Var = 37, Z = -1.64, p about 0.10, so we would say "not enough evidence yet" rather than "your mood is falling". It is planned, not implemented. (master 3.4)
+Mood ratings are ordinal (1-5), few, and not normally distributed. Mann-Kendall is non-parametric: it counts how often later values are higher or lower than earlier ones, with a correction for ties. For example 4,3,3,2,2,3,2 gives S = -11, Var = 37, Z = -1.64, p about 0.10, so we say "not enough evidence yet" rather than "your mood is falling". It is implemented: `classify_trend` returns the label in the optional `trend` object of `GET /v1/mood/trends`, only with at least 7 daily values in the last 30 days and `p < 0.05` (placeholders), and a test reproduces this worked example. Limits: no screen shows the label yet, and the "higher mood is better" assumption was confirmed against the API schema only (Q74). (master 3.4)
 
 **[C] Q29. Isn't "cognitive distortion detection" just keyword matching?**
 Today, yes, and we say so: only overgeneralisation cues ("always", "never", "everyone", "hamesha") trigger a gentle challenge, at most once in four turns. A distortion tagger is optional future work. We chose cues over an ML model because no labelled distortion data is available to us, and a false accusation of distorted thinking would be harmful.
@@ -155,30 +155,31 @@ Probably, relative to real chat, and we state it as a limitation: comments were 
 A FastAPI service that runs the chat pipeline (`backend/app/chat/orchestrator.py:respond`), the opener, and APIs for mood, memory, consent, export and delete. (master 4.2)
 
 **[I] Q42. Walk through what happens when a user sends a message.**
-The frontend sends the message and the last 10 turns. The API validates the request. The pipeline then:
+The frontend sends the message and the last 10 turns. The API verifies the token and consent, validates the request, and loads the user's stored evidence and corrections. The pipeline then:
 1. normalises the text and identifies the language;
-2. checks for crisis (on a match it returns a fixed reply, with no LLM call);
+2. checks for crisis (on a match it returns a fixed reply, with no LLM call and no evidence stored);
 3. predicts emotion on the raw text with a calibrated confidence;
 4. tags nuances;
-5. chooses a strategy from the YAML table;
-6. looks for patterns;
-7. chooses a dialogue act;
-8. builds a prompt with the user text in untrusted blocks;
-9. calls the LLM;
-10. validates the reply and regenerates once if it is repetitive or asks an uninvited mood question;
-11. returns the reply with its strategy, emotion, confidence and dialogue act. (master 2.3, diagram D2)
+5. builds this message's evidence item and, with the stored evidence, computes the recurrence insights, the mood trend and the concern ranking;
+6. chooses a strategy from the YAML table;
+7. keeps a pattern insight only for the strategies reflect and support;
+8. chooses a dialogue act;
+9. builds the ReasoningFrame and a prompt with the user text in untrusted blocks;
+10. calls the LLM;
+11. validates the reply (hard rules and grounding against the frame) and regenerates once if it fails grounding, is repetitive or asks an uninvited mood question, otherwise uses a template;
+12. returns the reply with its strategy, emotion, confidence and dialogue act, and the route stores the analysis with its reasoning trace and the evidence item. (master 2.3, diagrams D2 and D8)
 
 **[A] Q43. Why does the emotion model get raw text while safety gets normalised text?**
 The model was evaluated on raw text, so feeding normalised text (lowercased, punctuation stripped) would be train/serve skew. Safety and nuance matching use keyword lists, which work better on normalised text because spelling variants are unified.
 
 **[A] Q44. Describe your database design.**
-Supabase Postgres with 9 tables, row-level security on all of them (`auth.uid() = user_id`), and cascade delete from the auth user. It is tested on an ephemeral Postgres. The app connects to it through `PostgresRepository`, which drops to the `authenticated` role and sets the verified user id for each operation so RLS applies. The in-memory store is only a development fallback. No live Supabase run is recorded (UNVERIFIED). (master 4.5)
+Supabase Postgres with 11 tables (9 in the first migration, plus `evidence_items` and `insight_corrections` from Phase C), row-level security on all of them (`auth.uid() = user_id`), and cascade delete from the auth user. `evidence_items` holds derived data only, never message text, and `analyses.reasoning_trace` stores the audit record of each decision. It is tested on an ephemeral Postgres. The app connects to it through `PostgresRepository`, which drops to the `authenticated` role and sets the verified user id for each operation so RLS applies. The in-memory store is only a development fallback. No live Supabase run is recorded (UNVERIFIED). (master 4.5)
 
 **[E] Q45. Why row-level security instead of checks in application code?**
 With RLS the database itself refuses another user's rows, even if application code has a bug. Combined with querying using the user's own token, a missing check in the API cannot leak data. Application checks alone fail silently when someone forgets one.
 
 **[C] Q46. Is your backend finished?**
-Partly. Phase B is done: the API verifies Supabase JWTs (ES256 and RS256 only), stores data per user with RLS, enforces consent and rate limits chat. Not done: memory tiers, the reasoning engine, the crisis content, and a live Supabase test (UNVERIFIED). (master 4.7)
+Partly. Phase B is done: the API verifies Supabase JWTs (ES256 and RS256 only), stores data per user with RLS, enforces consent and rate limits chat. Phase C is done for the core path: the API stores per-message evidence and a reasoning trace under RLS, lists insights with the user's own words, accepts corrections, and returns a Mann-Kendall trend label. Not done: memory tiers, the crisis content, human review of the reasoning content, and a live Supabase test (UNVERIFIED). (master 4.5, 4.7)
 
 ---
 
@@ -188,7 +189,7 @@ Partly. Phase B is done: the API verifies Supabase JWTs (ES256 and RS256 only), 
 Free open-weight Gemma models behind one gateway. Order: Cloudflare Workers AI `@cf/google/gemma-4-26b-a4b-it` first, then the OpenRouter free chain (`google/gemma-4-31b-it:free`, `google/gemma-4-26b-a4b-it:free`, `z-ai/glm-5.3:free`), then safe templates. The live Cloudflare call has not been run yet (UNVERIFIED). Recorded in `docs/decisions/0001-llm-provider.md` and `docs/decisions/0003-free-llm-providers.md`. (master 3.10)
 
 **[I] Q48. Why not just let the LLM do everything?**
-Because the LLM could diagnose, invent causes, ignore uncertainty, or fail at safety. In MindMate it is step 9 of 11 and only writes the wording; safety, emotion, strategy and the dialogue act are decided by our own modules, and its output is validated afterwards. With no LLM at all, the pipeline still returns safe replies.
+Because the LLM could diagnose, invent causes, ignore uncertainty, or fail at safety. In MindMate it is step 10 of 12 and only writes the wording; safety, emotion, strategy and the dialogue act are decided by our own modules, and its output is validated afterwards. With no LLM at all, the pipeline still returns safe replies.
 
 **[A] Q49. What happens when the LLM fails?**
 The provider tries each fallback model on HTTP 404, 429, 502 or 503; the gateway retries with exponential backoff; if everything fails, the pipeline returns a safe template. This is happening today: on 2026-12-15 all three free models were unavailable, so every reply was a template.
@@ -210,7 +211,7 @@ History and the current message are placed in delimited blocks labelled as untru
 The prompt after PII masking: emails, `http(s)` links and phone-like numbers are masked; names, addresses and handles are not. Requests set `data_collection: deny`. We will add a template-only mode for users who do not want any text sent. (master 5.5)
 
 **[A] Q54. How is the safety layer independent of the LLM?**
-Three ways: it runs first and returns a fixed response on a match without calling the LLM; its package cannot import the LLM module, enforced by `test_safety_no_llm_import.py`, which parses the code; and its content (phrases, helplines) is human-written data, not model output. (master 5.6)
+Three ways: it runs first and returns a fixed response on a match without calling the LLM; its package cannot import the LLM module, enforced by `test_safety_no_llm_import.py`, which parses the code (and, since task 12, by `test_no_llm_import_scan.py`, an AST scan of the safety, validator and reasoning packages that also resolves relative imports; dynamic imports are outside both scans); and its content (phrases, helplines) is human-written data, not model output. (master 5.6)
 
 **[E] Q55. How will you set the crisis threshold?**
 With decision theory: predict crisis when `P(crisis | x) > C_fp / (C_fp + C_fn)`. If missing a crisis is judged 20 times worse than a false alarm, the threshold is 1/21, about 0.048. The cost ratio is a policy decision for the supervisor and a psychology reviewer; then we report recall with a Wilson interval and the resulting false-positive rate. (master 5.6)
@@ -255,21 +256,22 @@ We claim only that this combination was not found in the sources we reviewed. Ea
 5. The English test set is easier than real chat, and leakage from the model author's training is unverified.
 6. Language ID is a heuristic with unmeasured accuracy.
 7. There is no user study.
+8. The pattern and trend logic was tested on synthetic users only, its thresholds are placeholders, and its topic cues, concerns, alternatives and Roman Urdu validator patterns are drafts that no human has reviewed (and Roman Urdu users cannot get a pattern insight until a Roman Urdu emotion model exists).
 
-(master 2.4, 10.5)
+(master 2.4, 8.10, 10.5)
 
 ---
 
 ## 12. Testing, evaluation and results
 
 **[B] Q65. How do you test the system?**
-383 backend tests (unit, API, database with live Postgres for row-level security, an architecture test for safety independence) and 48 frontend tests (latest run at commit `6ecea69`), plus an offline harness of 16 scripted conversations. (master 8.1)
+731 backend tests (unit, API, database with an ephemeral Postgres for row-level security, AST scans that keep the LLM out of the safety, validator and reasoning packages) and 48 frontend tests (fresh runs at commit `4a64397`; ruff and ESLint clean), plus an offline harness of 16 scripted conversations. The 27 property-based test entries of Phase C were deferred, so criteria worded "for all inputs" rest on example tests. (master 8.1)
 
 **[I] Q66. What exactly can you claim from your results?**
-English accuracy 0.7575 (0.7446-0.7699), macro-F1 0.7104 (0.6889-0.7308) on 4,404 frozen test messages; calibration error reduced from 0.130 to 0.023; about 19 ms median latency on one laptop; and that the specified rules hold in tests. Nothing about Roman Urdu, safety recall, real conversation quality or user benefit. (master 8.9)
+English accuracy 0.7575 (0.7446-0.7699), macro-F1 0.7104 (0.6889-0.7308) on 4,404 frozen test messages; calibration error reduced from 0.130 to 0.023; about 19 ms median latency on one laptop; that the specified rules hold in tests; and, on seeded synthetic users only (50 injected and 50 control users per language), that the pattern gate found every injected pattern (50/50 per language) while 4/50 control users per language got a false insight at the shipped settings. Nothing about Roman Urdu, safety recall, real conversation quality, user benefit, or pattern and trend detection on real users. (master 8.9, 8.10)
 
 **[A] Q67. What is your planned ablation study?**
-Four configurations on a fixed prompt set: A0 plain LLM; A1 adding safety; A2 adding emotion and the uncertainty gate; A3 the full pipeline. Compare forbidden-reply rate, unsupported-claim rate, clarify rate, human ratings and latency. It shows what each layer contributes. (master 8.8)
+Four configurations on a fixed prompt set: A0 plain LLM; A1 adding safety; A2 adding emotion and the uncertainty gate; A3 the full pipeline. Compare forbidden-reply rate, unsupported-claim rate, clarify rate, human ratings and latency. It shows what each layer contributes. It is not done yet. A smaller ablation is done: the pattern gate's counting unit and correction, four combinations, on synthetic users (Q76). (master 8.8, 8.10)
 
 **[E] Q68. How would you evaluate safety fairly?**
 On a human-written, frozen crisis test set that the system never trained or tuned on, report recall with a Wilson interval (missed crises matter most), the false-positive rate on ordinary messages, and a list of misses by category, per language. (master 8.5)
@@ -288,11 +290,39 @@ A CPU-only Docker image for the API (models fetched at build time, not stored in
 Inference is about 19 ms per message on one CPU core group, and the model is loaded once per process, so horizontal scaling means more API containers. The LLM provider's rate limits are the real bottleneck, not our code. The database scales with Supabase's plan.
 
 **[A] Q72. What would you build next with more time?**
-In order: the LLM provider fix and Roman Urdu emotion; the human-written safety content; memory tiers and a live Supabase test (login and persistence are already built); reasoning on stored evidence; then evaluation. RAG, a distortion tagger and voice are optional extras only after that. (roadmap)
+In order: the LLM provider fix and Roman Urdu emotion; the human-written safety content; memory tiers and a live Supabase test (login, persistence and the reasoning engine over stored evidence are already built); human review of the reasoning content and owner approval of its policy values; the frontend for insights, corrections and crisis help; then the full evaluation (safety recall, validator red-team, the A0 to A3 ablation). RAG, a distortion tagger and voice are optional extras only after that. (roadmap)
 
 ---
 
-## 14. Rapid-fire checks (be able to answer in one line)
+## 14. Reasoning on stored history (Phase C)
+
+**[I] Q73. Why a Beta-Binomial model for recurring patterns, and not "it came up twice"?**
+A count of two says nothing about how much data stands behind it or how often the feeling appears when the topic is absent. A Beta-Binomial model gives each rate a distribution that narrows as data arrives, so a thin history cannot look certain, and the result reads as "k of n messages", which a user can check. For a topic and a difficult emotion we take k of the n messages that mention the topic (top emotion with calibrated confidence at or above the clarify threshold) and k_i of the n_i other messages. Each rate gets a `Beta(a + k, a + n - k)` posterior with a = 1, and a second prior (Jeffreys, a = 0.5) must agree. `Pi = P(rate with the topic > rate without)` is a seeded Monte Carlo estimate (20,000 samples), so identical inputs give identical `Pi`. Tests reproduce the hand-computed means (k = 4 of n = 5 gives Beta(5,2) with mean 0.714; k = 5 of n = 20 gives Beta(6,16) with mean 0.273), and `P(Beta(5,2) > Beta(6,16))` computes to about 0.985, so the master plan's "about 0.99" is only approximately right (UNVERIFIED as stated). Limits: the model treats messages as independent, but messages on one day often share a mood, so it can be overconfident on real data; keyword topic cues have low recall; emotion labels are noisy; every threshold is a placeholder. (master 3.4, 8.10)
+
+**[A] Q74. What does the mood trend do in the product, and what stops it from over-reading ordinary ups and downs?**
+Mood moves a little every day, so three low days are not a trend, and the app labels a trend only when a rank test says chance is an unlikely explanation. `classify_trend` runs Mann-Kendall (tie and continuity corrected) on the daily mean mood of the last 30 days. With fewer than 7 daily values it returns `not_enough_evidence`. With enough values it returns `rising` (S > 0) or `falling` (S < 0) only if `p < 0.05`, and otherwise `not_enough_evidence`. It also returns n, S, Z, p and the Sen slope, as the optional `trend` object of `GET /v1/mood/trends` (the old `window_days` and `points` fields are unchanged) and in the reasoning trace. For 4,3,3,2,2,3,2 the result is S = -11, Var = 37, Z = -1.64, p about 0.10, so no label, and a test checks it. No smoothing feeds the label. Limits: 7, 0.05 and 30 days are placeholders; "higher mood means better" was confirmed only against the API schema description, and how users read the unlabelled 1 to 5 buttons is UNVERIFIED; no screen shows the label yet; daily means hide changes within a day. (master 3.4, decision 0006 item 5)
+
+**[E] Q75. Why a Bonferroni-style correction for insights, and what are its limits?**
+Each user is tested on up to 18 (topic, emotion) pairs (6 topics times 3 difficult emotions). If every pair must clear the same bar, some unrelated pair will clear it by chance, and MindMate would say something the history does not support. So the bar rises with m, the number of pairs that pass the spread gates: the threshold is `1 - (1 - pi_0) / m`, about 0.994 for `pi_0` 0.90 and m = 18. Pairs the user rejected still count in m, so rejecting one insight never lowers the bar for another. On synthetic control users, who have no real pattern (50 per language, `pi_0` 0.90), the first version, which counted days with no correction, gave a false insight to 48/50 (`en`) and 50/50 (`roman_ur`) users (96/100 and 95/100 in the earlier 100 + 100 run). The correction alone gave 10/50 and 9/50, counting messages alone 41/50 and 43/50, and both together 4/50 in both languages, with recall 50/50 in every case. Limits: (1) it is only Bonferroni-style, because `Pi` is a posterior probability of direction and not a p-value, so Bonferroni's family-wise error guarantee does not carry over and we claim none; (2) false insights are not gone: 4/50 control users (95% interval 3.2 to 18.8%) and, among injected users, 5/50 and 8/50 with an insight for a pair that was not injected; (3) message-level counting treats same-day messages as independent, which the generator cannot test; (4) the owner chose this setting after seeing the day-based results on the same generator and seed, so the improvement is not an independent test; (5) `pi_0` is a placeholder and n = 50 gives wide intervals. (master 3.4, 8.10, decision 0006)
+
+**[A] Q76. What did your synthetic evaluation show, and what did it not show?**
+Synthetic users have a known truth, so they test whether the gating logic behaves as designed; they cannot say how real people write or feel. The run used 50 injected and 50 control users per language, seed 20260101, policy `pattern-policy-0.2.0`, `pi_0` 0.90, and reports each language separately. Recall was 50/50 in both languages for all four combinations of counting unit and multiplicity setting. Control users with a false insight, for day + none, day + bonferroni, message + none and message + bonferroni (shipped): `en` 48/50, 10/50, 41/50, 4/50; `roman_ur` 50/50, 9/50, 43/50, 4/50. The shipped 4/50 is 8.0% with a 95% Wilson interval of 3.2 to 18.8%, and the full tables for `pi_0` 0.80 to 0.99 are in `docs/eval_reports/synthetic_patterns.md`. What it did not show: anything about real users; Roman Urdu handling, because the two languages differ only by the random seed; same-day mood dependence, because each message's emotion is drawn independently; or weak patterns, because the injected effect is strong (0.8 against base rates of 0.05 to 0.10). The policy values are placeholders and the intervals are wide. (master 8.10)
+
+**[A] Q77. Why are "that's not right" corrections stored on the server?**
+A correction must hold for every later message and device, apply to the chat and to the insights list alike, and survive a closed browser. A list kept by the client is lost with its state, and a client could simply leave it out. `POST /v1/insights/{key}/correction` (consent required) writes one row per user and key to `insight_corrections`, with RLS (`auth.uid() = user_id`), cascade from the user, a unique constraint on user and key (so repeating it is idempotent) and a status that can only be `rejected`. No reason is asked for. The key must be `<topic>:<emotion>` with a configured topic and a difficult emotion, otherwise 422. The chat route merges stored corrections with the client's `dismissed_insights`, `GET /v1/insights` recomputes from the evidence on every call, and a rejected key is never returned by either. Export and delete include these rows, and a test shows that a second user sees nothing of the first user's data. Limits: only `rejected` exists (no `user_confirmed` status or confirmation workflow); the frontend has no correction button yet, and the chat client still sends an empty `dismissed_insights` list; the RLS tests ran on an ephemeral Postgres with an auth shim, not on a live Supabase project (UNVERIFIED). (master 3.4, 4.5)
+
+**[E] Q78. How do the frame and the grounding check stop the LLM from stating a cause the user did not state?**
+The model is given nothing to infer a cause from, and what it writes is checked against what it was allowed to say. Input: the prompt takes its psychology only from the ReasoningFrame, which holds the strategy, the user's current words (cut to 120 characters), possible feelings labelled unconfirmed, at most one hedged pattern question with 2 to 3 alternative explanations for each concern presented, and `allowed_claims`, the concern labels the reply may mention (one when clear, two when ambiguous, otherwise none). The frame rejects unknown fields, and no stored message text, probabilities or posteriors go into it. Output: `validate_reply(draft, language, frame)` applies the diagnosis, medication and unstated-cause patterns (compiled with `re.DOTALL` so a line break cannot hide a violation) and the grounding checks `ungrounded_claim` (a concern term outside `allowed_claims`), `missing_question` and `missing_alternative`. Failure: a hard violation returns a template at once; a grounding failure gets one stricter regeneration, shared with the repetition guard so a message makes at most two LLM calls, and then a template. A crisis turn builds no frame and calls no LLM. Limits: the check covers the ontology's concern terms and the alternatives' match terms, not every cause that free text could imply; the hard-rule patterns are English and the Roman Urdu lists are empty pending human authoring; the tests use scripted fake LLMs, so the behaviour of a real LLM is UNVERIFIED. (master 3.5, 5.8)
+
+**[C] Q79. What in Phase C is still human-authored or unreviewed, and who has to finish it?**
+The product rules say people, not code, write and review anything that names a concern or a crisis, so the code provides loaders, schemas and tests only. These files carry a `PENDING HUMAN REVIEW` header and an empty `reviewed_by`: `config/pattern_topics.yaml` (topic cues), `config/concerns.yaml` (7 non-clinical concerns), `config/alternatives.yaml` (2 to 3 alternatives per concern and language), `config/validator_roman_ur.yaml` (Roman Urdu validator patterns, empty) and `config/emotion_taxonomy.yaml` (Roman Urdu marker words, marker added in task 12). A test fails if any of them loses its marker while `reviewed_by` is empty, and another checks the concern and alternative text against a denylist of condition names. The owner and supervisor must also approve the placeholders in `config/pattern_policy.yaml` (`pi_0` 0.90, 3 topic-days, a 14-day span, 3 non-topic days, Mann-Kendall n 7 and alpha 0.05). Phase C added no crisis lexicon entries, phone numbers, URLs or helpline names. Limits: until a reviewer is recorded, none of this content can be called validated, and the Roman Urdu drafts need a native speaker. (master 2.4, 3.4)
+
+**[C] Q80. Does the reasoning engine work for Roman Urdu users?**
+Only partly, and we say so. A pattern needs an emotion for each message, and there is no Roman Urdu emotion model yet. For a Roman Urdu message the classifier raises `ModelNotAvailable`, so confidence is 0.0 and the strategy is `clarify`, and the evidence item is stored with its detected topics but a null emotion distribution. A null distribution never counts as an emotion message or day, so no Roman Urdu pattern insight or concern ranking can appear. Roman Urdu drafts do exist for the topic cues, concern labels, alternatives and the pattern question (all PENDING HUMAN REVIEW), and the validator's Roman Urdu pattern lists are empty. The synthetic evaluation cannot fill this gap: its Roman Urdu rows differ from the English rows only by the random seed. The fix is the Roman Urdu emotion model (roadmap Step 2), then a check on a hand-written Roman Urdu set. (master 2.4, 3.2, 8.10)
+
+---
+
+## 15. Rapid-fire checks (be able to answer in one line)
 
 | Question | Answer |
 |---|---|
@@ -304,7 +334,11 @@ In order: the LLM provider fix and Roman Urdu emotion; the human-written safety 
 | Current clarify threshold? | 0.55 (placeholder) |
 | Where is strategy defined? | `backend/config/reasoning_rules.yaml` |
 | Where are dialogue acts defined? | `backend/config/dialogue_acts.yaml` |
-| How many tables, all with RLS? | 9 |
-| Backend tests passing? | 383 (frontend 48) |
+| How many tables, all with RLS? | 11 (9 from the first migration, plus `evidence_items` and `insight_corrections`) |
+| Backend tests passing? | 731 (frontend 48), fresh runs at commit `4a64397` |
+| Where are the pattern thresholds? | `backend/config/pattern_policy.yaml` (`pattern-policy-0.2.0`), all placeholders |
+| Control users with a false insight, shipped settings? | 4/50 per language (synthetic, 50 injected + 50 control users per language, `pi_0` 0.90) |
+| Smallest history for a mood trend label? | 7 daily values and `p < 0.05` (placeholders) |
+| What does the LLM receive about the user's psychology? | only the ReasoningFrame |
 | Is Urdu script supported? | No, out of scope |
 | Does the LLM decide safety? | No, never |

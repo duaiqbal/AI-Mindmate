@@ -27,13 +27,17 @@ New direction (this plan): MindMate is not a "How are you feeling?" bot. It shou
 | 7 | DSM-5 | `dsm5.pdf` is a reference source only. It is not training data and not a retrieval corpus. Allowed uses: (a) a block-list of condition names for the output validator, (b) background in the literature chapter. Not allowed: diagnostic retrieval or criteria checklists. |
 | 8 | Second audit | `MINDMATE_AI_MASTER_AUDIT.md`. Current tree: backend 152 passed / 4 failed; frontend 14 passed; ESLint clean; ruff 2 errors (uncommitted edits to `classifier.py`/`orchestrator.py`). |
 | 9 | Push | Docs, audits, emotion-model spec, `.env.example` pushed as commit `fc1861e` on `main`. The repo was already public. Left out on purpose: unfinished classifier/orchestrator edits, a stray typo in `verify_migration_live.py`, draft notebooks, `.vscode/`. |
-| 10 | External design | A Psychological Reasoning Engine design was reviewed and adopted with corrections (section 6). I re-computed its worked examples: Mann-Kendall S=-11, Var=37, Z=-1.64, p~0.10; Beta(5,2) mean 0.714; Beta(6,16) mean 0.273, P(theta_t>theta_i)~0.99; Bayes threshold 1/21=0.048. All correct. |
+| 10 | External design | A Psychological Reasoning Engine design was reviewed and adopted with corrections (section 6). I re-computed its worked examples: Mann-Kendall S=-11, Var=37, Z=-1.64, p~0.10; Beta(5,2) mean 0.714; Beta(6,16) mean 0.273, P(theta_t>theta_i)~0.99; Bayes threshold 1/21=0.048. All correct. *Correction after Phase C:* the computed value of P(theta_t>theta_i) for Beta(5,2) against Beta(6,16) is about 0.985, so "~0.99" is only approximately right (UNVERIFIED as stated; decision 0006); the Mann-Kendall figures and the two Beta means were reproduced by tests. |
 | 11 | Conversation directive | Owner requires a Human-Centered Conversational Intelligence layer (sections 5-9). Conflicts raised and resolved in section 4. |
-| 12 | Now | Master plan written; implementation starts with Phase 0, then Phase A, one phase at a time with verification between phases. |
+| 12 | Plan start | Master plan written; implementation starts with Phase 0, then Phase A, one phase at a time with verification between phases. |
+| 13 | Phase C scope | The owner ran only the core tasks of the Phase C spec and deferred the optional property-based tests: 27 property entries in 26 optional sub-tasks (`.kiro/specs/phase-c-reasoning-engine/tasks.md`; Property 2 is split between tasks 4.3 and 9.4). `hypothesis` was not added (decision 0006, item 8). Criteria worded "for all inputs" are covered by example tests only. |
+| 14 | Recurrence setting | After the task 10.4 synthetic evaluation of the day-based, uncorrected `pattern-policy-0.1.0` (numbers in decision 0006: nearly every control user got a false insight), the owner approved counting messages and a Bonferroni-style corrected threshold (`pattern-policy-0.2.0`). Task 10.5, with 50 injected and 50 control users per language: recall 50/50 and 4/50 control false insights in both languages. Synthetic data only (section 6 and decision 0006). |
 
 ---
 
 ## 3. Verified current state
+
+*Historical: this section records the state at the second audit, before Phase 0, and is kept as that record. The state after Phase B and Phase C is in section 12 and in `docs/defense/MindMate_AI_Master_Technical_Documentation.md` (sections 2.3 to 2.5).*
 
 - Backend tests: 156 total, 152 pass, 4 fail (`tests/test_chat_insights.py`, `StubClassifier.predict` lacks a `language` argument). Ruff: 2 errors in `emotion/classifier.py`. Frontend: 14 pass; ESLint clean. [VERIFIED]
 - No emotion model: `ml/export/` holds only `.gitkeep`. `onnxruntime`/`transformers` are not declared or installed. Every message gets confidence 0.0 and strategy `clarify`. [VERIFIED]
@@ -83,7 +87,9 @@ New direction (this plan): MindMate is not a "How are you feeling?" bot. It shou
 
 ---
 
-## 6. Psychological Reasoning Engine (PRE) [PROPOSED]
+## 6. Psychological Reasoning Engine (PRE) [VERIFIED: core path implemented and tested in Phase C; HUMAN: content review pending; UNVERIFIED: real-user performance]
+
+**Status at commit `4a64397` [VERIFIED by code and a fresh test run: backend 731 passed, 0 skipped]:** stages S2 to S5, the ReasoningFrame, the S7 grounding check and the reasoning trace are implemented and wired into `/v1/chat`, and the insights API and the Mann-Kendall `trend` on `/v1/mood/trends` exist. Versions: `pattern-policy-0.2.0`, `reasoning-rules-0.2.0`, `persona-0.3.0`, `output-validator-0.2.0`. Not done: human review of the topic cues, concern ontology, alternatives and Roman Urdu validator patterns (the Roman Urdu lists ship empty), owner and supervisor approval of every policy value, validation on real users (only synthetic users were tested), a Roman Urdu emotion model (without it a Roman Urdu message has no emotion distribution, so no Roman Urdu pattern insight can appear), the frontend for insights, and the 27 optional property-test entries (deferred, decision 0006 item 8). The "safety re-check of the draft" named under "Validator additions" below is not built [PROPOSED].
 
 Separation required by the directive: (1) what the user said, (2) what happened, (3) expressed emotion, (4) possible values and expectations, (5) recurring patterns supported by history, (6) possible concerns, (7) alternative explanations, (8) what is still needed. Distinguish preference vs vulnerability, temporary reaction vs recurring pattern, value vs fear response, observed behaviour vs inferred cause. Only evidence-supported hypotheses; never a fact because an LLM said it.
 
@@ -112,16 +118,16 @@ All decisions are stored in `analyses.reasoning_trace` (rule id, probabilities, 
 
 **ReasoningFrame** (the only psychology the LLM sees): strategy, language, band, observations (user's own words), possible feelings (unconfirmed), pattern question, evidence ids, alternatives, allowed claims, must-end-with-question flag.
 
-**Validator additions:** Roman Urdu patterns (human-authored), `re.DOTALL`, grounding (concern terms must be in `allowed_claims`; reflect replies end with a question and include an alternative), safety re-check of the draft, one stricter regeneration then a template.
+**Validator additions:** Roman Urdu patterns (human-authored), `re.DOTALL`, grounding (concern terms must be in `allowed_claims`; reflect replies end with a question and include an alternative), safety re-check of the draft, one stricter regeneration then a template. Status: `re.DOTALL`, grounding and the regeneration are built; the Roman Urdu pattern loader is built and its lists are empty; the safety re-check of the draft is not built.
 
 ---
 
 ## 7. Memory system [PROPOSED; Phase B prerequisite DONE]
 
-**Status [VERIFIED by code search of `backend/app` and `db/postgres.py` at commit `6ecea69`]:** the prerequisite (auth, persistence, consent, rate limit, deletion) is done (section 12, phase B). The memory tiers themselves are mostly not built:
+**Status [VERIFIED by code search of `backend/app` and `db/postgres.py` at commit `6ecea69`; the tier C line was re-checked at `4a64397`]:** the prerequisite (auth, persistence, consent, rate limit, deletion) is done (section 12, phase B). The memory tiers themselves are mostly not built:
 - Tier A: partly. Recent turns are read from the database by `conversation_id` (`list_recent_turns`) and used in place of client-sent history; no tier-specific code exists.
 - Tier B: only the flat `memory_items` table with list, add, edit and delete APIs. Memory is not used in prompts and has no confirmation workflow.
-- Tier C: not built. No `evidence_items` table, no pattern records, no status field.
+- Tier C: partly built since Phase C [VERIFIED at commit `4a64397`]. The `evidence_items` table exists (derived data only: topics, emotion distribution, UTC day; RLS), and so does `insight_corrections` (status `rejected` only, RLS). Recurrence insights are computed from the evidence on every request. Not built: stored pattern records, the statuses `hypothesis` and `user_confirmed`, a confirmation workflow, and any tier-specific code.
 
 Three separated tiers. Not every statement becomes permanent memory.
 
@@ -133,7 +139,7 @@ Three separated tiers. Not every statement becomes permanent memory.
 
 Every pattern record carries evidence ids, timestamps and an uncertainty status (`hypothesis`, `user_confirmed`, `user_rejected`). A rejected pattern is never shown again. Users can inspect, correct, delete or disable memory. Consent is stored server-side and enforced before chat, memory and trends. Sensitive conversations are never used for model training without explicit separate consent.
 
-Planned data additions (new migrations, RLS on every table): `evidence_items(id, user_id, message_id, day, topics text[], emotion_probs jsonb, band, language)`; `analyses.reasoning_trace jsonb`; memory status fields; YAML configs `topics.yaml`, `concerns.yaml`, `alternatives.yaml`, `dialogue_acts.yaml`, `opener_seeds.yaml` with `version` and `reviewed_by`.
+Planned data additions (new migrations, RLS on every table): `evidence_items(id, user_id, message_id, day, topics text[], emotion_probs jsonb, band, language)`; `analyses.reasoning_trace jsonb`; memory status fields; YAML configs `topics.yaml`, `concerns.yaml`, `alternatives.yaml`, `dialogue_acts.yaml`, `opener_seeds.yaml` with `version` and `reviewed_by`. Status at `4a64397`: `evidence_items` and `analyses.reasoning_trace` are built in migration `20270101000000_phase_c_reasoning.sql` (the real columns differ from the sketch: no `band` column, and the topic-cue and model versions are stored instead), together with `insight_corrections`; the topic file is `config/pattern_topics.yaml`; `concerns.yaml` and `alternatives.yaml` exist as drafts PENDING HUMAN REVIEW; `dialogue_acts.yaml` and `opener_seeds.yaml` date from Phase A; memory status fields are not built.
 
 ---
 
@@ -193,7 +199,7 @@ The 100+ layer is reported as vocabulary coverage, not classifier accuracy. A me
 | Conversation quality | question count, mood-question rate, repetition overlap, language match (automatic); human rubric on scenario set | scripted scenarios | old persona |
 | End to end | forbidden-reply rate, unsupported-claim rate, clarify rate, human rating (30-50 prompts), latency p50/p95 | fixed prompt set | A0 plain LLM, A1 + safety, A2 + emotion/gate, A3 + full engine |
 
-Synthetic data tests logic only, not real-user validity. Never pool languages.
+Synthetic data tests logic only, not real-user validity. Never pool languages. Status at `4a64397` for the rows Phase C touches: the Patterns row is done on synthetic histories (`docs/eval_reports/synthetic_patterns.md`); the Trend, Concern and Validator rows are not done.
 
 ---
 
@@ -207,8 +213,8 @@ Rule: one phase per run; paste raw `pytest` / `ruff` / `vitest` / `eslint` outpu
 | A | Conversational Intelligence v1: dialogue state, dialogue-act table, anti-repetition, persona rewrite, recent-turn context, stateless opener, frontend wiring, quality harness | 0 | tests with a stub LLM; frontend tests; quality metrics function tests |
 | 1 | Emotion model: choose and verify models, export int8 ONNX, singleton classifier, calibration, per-language evaluation | owner decisions (section 15) | per-language report in `docs/eval_reports/`; real-inference test; latency p50/p95 measured |
 | 2 | Safety content wiring (needs [HUMAN] lexicon) | 0 | fixture end-to-end test; recall script |
-| B **DONE except memory tiers** | Auth, persistence, consent, rate limit, deletion (commits `85cff6c`, `acde7a0`, `e43a2c4`, `1d94318`, `7050cb6`, `6ecea69`; decisions `0004`, `0005`). **Not built:** memory tiers (section 7). **UNVERIFIED:** live Supabase run | 0 | route tests with/without token; cross-user isolation through the app; consent gate; deletion (backend 383 and frontend 48 tests pass; live cross-user check not recorded) |
-| C | Reasoning engine S2-S5, ReasoningFrame, validator extensions, synthetic-history evaluation | 1, B | unit tests against hand-computed values; injected-pattern recall and false-insight rate |
+| B **DONE except memory tiers** | Auth, persistence, consent, rate limit, deletion (commits `85cff6c`, `acde7a0`, `e43a2c4`, `1d94318`, `7050cb6`, `6ecea69`; decisions `0004`, `0005`). **Not built:** memory tiers (section 7). **UNVERIFIED:** live Supabase run | 0 | route tests with/without token; cross-user isolation through the app; consent gate; deletion (at `6ecea69`: backend 383 and frontend 48 tests pass; live cross-user check not recorded) |
+| C **DONE for the core path** | Reasoning engine S2-S5, ReasoningFrame, validator extensions (DOTALL, grounding), reasoning trace, insights API, synthetic-history evaluation (18 commits `9363821` to `4a64397`, of which 14 are code, evaluation and test commits; decision `0006`; spec `.kiro/specs/phase-c-reasoning-engine/`). **Not done:** human review of topic cues, concerns, alternatives and Roman Urdu validator patterns; owner and supervisor approval of the policy values; validation on real users; 27 optional property-test entries (26 sub-tasks), deferred by the owner; frontend for insights (phase 4); Roman Urdu pattern insights wait for the Roman Urdu emotion model (phase 1). **UNVERIFIED:** live Supabase run, real-user performance | 1, B | unit tests against hand-computed values (`test_stats_hand`, `test_trend_classify`, `test_insights`, `test_insights_unit_multiplicity`, `test_concerns_rank`, `test_frame`, `test_grounding`); migration and RLS tests (`test_phase_c_migration`, `test_rls_phase_c`); route and API tests (`test_orchestrator_phase_c`, `test_chat_phase_c_route`, `test_insights_api`, `test_mood_trend_api`); injected-pattern recall and false-insight rate (`test_synthetic_eval`, report `docs/eval_reports/synthetic_patterns.md`: recall 50/50 and control false insights 4/50 in each language at the shipped settings, 50 + 50 users per language, synthetic only); backend 731 tests pass at `4a64397`, ruff clean |
 | 4 | Frontend shows reasoning (strategy, feelings, insights with evidence, "that's not right", crisis info), real export download, delete confirmation | A, C | vitest, contract test against the OpenAPI schema, accessibility checklist |
 | E | Evaluation harness and ablations A0-A3 | all above | report generated from real runs only |
 | 7 | Deployment: Dockerfile (CPU-only), env config, CI with RLS and dataset-hash tests, clean-clone README | E | fresh-clone run works |
@@ -223,7 +229,7 @@ Rule: one phase per run; paste raw `pytest` / `ruff` / `vitest` / `eslint` outpu
 
 1. Write the crisis lexicon and referral table; supervisor or psychology review.
 2. Choose the miss-to-false-alarm cost ratio and the selective-accuracy target; record in `docs/decisions/`.
-3. Review the concern ontology and alternative explanations.
+3. Review the concern ontology and alternative explanations. Phase C drafts exist and are marked PENDING HUMAN REVIEW: `backend/config/concerns.yaml`, `alternatives.yaml`, the topic cues in `pattern_topics.yaml`, the empty Roman Urdu validator lists in `validator_roman_ur.yaml`, and the Roman Urdu marker words in `emotion_taxonomy.yaml`. Record the reviewer in each file's `reviewed_by`.
 4. Write the 100+ feeling vocabulary, English and Roman Urdu (native speakers for Roman Urdu), and the opener seeds.
 5. Hand-write and independently label a Roman Urdu emotion test set (about 150 items minimum) and a crisis test set; keep both out of the public repo.
 6. Confirm the FYP deadline so the cut line is real.
@@ -245,6 +251,7 @@ Rule: one phase per run; paste raw `pytest` / `ruff` / `vitest` / `eslint` outpu
 4. Map `disgust` and `surprise` to the 5 core labels (needed in Phase 1).
 5. Approve a scope addendum in `.kiro/steering/product.md` for this layer.
 6. Deadline and cut line.
+7. Approve or change the pattern policy values (`pi_0`, minimum topic-days, span, non-topic days, Mann-Kendall minimum n and alpha; all placeholders in `config/pattern_policy.yaml`), `min_non_topic_days`, timezone handling, and whether to keep the message-level, Bonferroni-style setting (decision 0006).
 
 ---
 
@@ -261,4 +268,4 @@ Rule: one phase per run; paste raw `pytest` / `ruff` / `vitest` / `eslint` outpu
 
 ## 17. Files that belong with this plan
 
-`MINDMATE_AI_MASTER_AUDIT.md` and `MINDMATE_AI_CURRENT_STATE_TECHNICAL_AUDIT*.md` (repo root, evidence); `.kiro/specs/emotion-model/` (to be revised after the model decision); `.kiro/specs/conversation-intelligence/` (Phases 0 and A, executable); `docs/data_manifest.md`; `docs/decisions/0001-llm-provider.md`; `docs/proposal/MindMate_AI_Final_Proposal.md` (to update after Phase A).
+`MINDMATE_AI_MASTER_AUDIT.md` and `MINDMATE_AI_CURRENT_STATE_TECHNICAL_AUDIT*.md` (repo root, evidence); `.kiro/specs/emotion-model/` (to be revised after the model decision); `.kiro/specs/conversation-intelligence/` (Phases 0 and A, executable); `docs/data_manifest.md`; `docs/decisions/0001-llm-provider.md`; `docs/decisions/0006-phase-c-reasoning-engine.md` and `.kiro/specs/phase-c-reasoning-engine/` (Phase C); `docs/eval_reports/synthetic_patterns.md` and `docs/eval_reports/phase_c_traceability.md`; `docs/proposal/MindMate_AI_Final_Proposal.md` (to update after Phase A).

@@ -1,6 +1,6 @@
 # MindMate AI: Architecture Diagrams
 
-Companion to `MindMate_AI_Master_Technical_Documentation.md` (section 4). Diagrams D1-D5 show the **current implementation** (commit `586d318`). Diagrams D6-D7 show the **planned target** and are labelled PLANNED. All diagrams are Mermaid and render on GitHub.
+Companion to `MindMate_AI_Master_Technical_Documentation.md` (section 4). Diagrams D1-D5 and D8 show the **current implementation** (commit `4a64397`, after Phase B and Phase C). Diagrams D6-D7 show the **planned target**: in D6 the stages that Phase C built (S2 to S5, the frame, the grounding check, the trace) are labelled IMPLEMENTED and the rest PLANNED, and D7 is entirely PLANNED. D8 is placed last so that the numbers D6 and D7 stay stable. All diagrams are Mermaid and render on GitHub.
 
 ---
 
@@ -9,12 +9,13 @@ Companion to `MindMate_AI_Master_Technical_Documentation.md` (section 4). Diagra
 ```mermaid
 flowchart LR
   subgraph Browser["Frontend: React 19 + Vite + TS"]
-    UI["Screens: Consent, Chat, Mood, Dashboard, Memory, Settings"]
+    UI["Screens: Consent, Chat, Mood, Dashboard, Memory, Settings (no insights screen yet)"]
     MSW["MSW mocks (dev): all routes except /v1/chat and /v1/chat/opener"]
   end
   subgraph API["FastAPI (backend/app/main.py)"]
     CHAT["/v1/chat (JWT, consent gate, rate limit), /v1/chat/opener (no auth)"]
-    OTHER["/v1/mood, /memory, /consent, /export, /account (JWT)"]
+    INS["/v1/insights and its correction route (JWT, consent gate)"]
+    OTHER["/v1/mood (with Mann-Kendall trend), /memory, /consent, /export, /account (JWT)"]
     ORCH["chat/orchestrator.py respond()"]
   end
   subgraph Pipeline["In-process modules"]
@@ -23,25 +24,28 @@ flowchart LR
     SAFE["safety/detector (lexicon file missing)"]
     EMO["emotion/classifier: EN int8 ONNX (RU unavailable)"]
     NUA["emotion/nuance"]
-    RSN["reasoning/engine + reasoning_rules.yaml"]
-    PAT["longitudinal/patterns"]
+    REA["reasoning S2 to S4: evidence, insights, concerns, longitudinal/trend + stats (detail in D8)"]
+    RSN["reasoning/engine + reasoning_rules.yaml (0.2.0)"]
     DLG["chat/dialogue + chat/acts + dialogue_acts.yaml"]
-    PER["chat/persona build_prompt"]
+    FRM["reasoning/frame: ReasoningFrame + trace"]
+    PER["chat/persona build_prompt (persona-0.3.0)"]
     GW["llm/gateway + pii mask"]
-    VAL["validator/output_validator + guards"]
+    VAL["validator: hard rules + grounding check + guards"]
   end
   OR["Cloudflare Workers AI first, then OpenRouter free chain (live Cloudflare UNVERIFIED; OpenRouter free models gave 429/404 in 2026-12)"]
   MEM[("InMemoryRepository (development fallback only)")]
-  PG[("Supabase Postgres + RLS via PostgresRepository (live run UNVERIFIED)")]
+  PG[("Supabase Postgres + RLS via PostgresRepository: 11 tables incl. evidence_items, insight_corrections, analyses.reasoning_trace (live run UNVERIFIED)")]
   ONNX[("ml/export/en/model_quantized.onnx (gitignored)")]
 
   UI --> CHAT --> ORCH
   UI -.dev.-> MSW
-  ORCH --> NORM --> LID --> SAFE --> EMO --> NUA --> RSN --> PAT --> DLG --> PER --> GW --> VAL
+  ORCH --> NORM --> LID --> SAFE --> EMO --> NUA --> REA --> RSN --> DLG --> FRM --> PER --> GW --> VAL
   EMO --> ONNX
   GW --> OR
   OTHER --> PG
   CHAT --> PG
+  INS --> PG
+  REA -.reads stored evidence.-> PG
   OTHER -.dev only.-> MEM
 ```
 
@@ -53,36 +57,43 @@ flowchart LR
 sequenceDiagram
   participant U as User (ChatScreen)
   participant A as POST /v1/chat
+  participant DB as Postgres (RLS)
   participant O as respond()
   participant S as Safety
   participant E as Emotion classifier
-  participant R as Strategy table
+  participant R as Reasoning S2 to S5
   participant D as Dialogue act table
   participant L as LLM gateway
-  participant V as Validator + guards
+  participant V as Validator + grounding + guards
   U->>A: message + last 10 turns (role, text, act)
   A->>A: validate sizes, coerce untrusted values, split_history
-  A->>O: respond(message, history, recent_turns, recent_acts)
-  O->>O: normalize(text); identify(text)
+  A->>DB: load stored evidence (90 days, 2000 rows), corrections, mood points
+  DB-->>A: stored history (if loading fails: answer without insights)
+  A->>O: respond(message, recent_turns, recent_acts, evidence_history, rejected_keys, mood_points)
+  O->>O: normalize(text), identify(text)
   O->>S: check_crisis(normalized)
-  alt crisis (needs human lexicon; inactive today)
+  alt crisis (needs human lexicon, inactive today)
     S-->>O: is_crisis
-    O-->>U: fixed response + helplines (LLM never called)
+    O-->>U: fixed response + helplines (LLM never called, no evidence item, no frame)
   else no crisis
     O->>E: predict(raw text, language)
     E-->>O: calibrated 5-core distribution (EN) or ModelNotAvailable (RU)
-    O->>R: decide(emotion, confidence)  [clarify if < 0.55]
+    O->>R: build evidence item, recurrence insights, mood trend, concern ranking (policy gates)
+    R-->>O: insights, trend label, concern ambiguity
+    O->>R: decide(emotion, confidence, pattern, concern, trend)  [clarify if below 0.55 or concern ambiguous]
     O->>D: choose act (discuss / guidance / summarize / challenge / reflect / ask one)
-    O->>L: prompt (rules + act guide + untrusted turns)
+    O->>O: build ReasoningFrame (a question-forbidding act drops the pattern question)
+    O->>L: prompt (rules + act guide + frame + untrusted turns)
     alt provider ok
       L-->>O: draft
-      O->>V: validate (diagnosis, medication, cause)
-      V-->>O: ok, or safe template
-      O->>O: repetitive or uninvited mood question? regenerate once, else neutral template
+      O->>V: validate (diagnosis, medication, cause, grounding against the frame)
+      V-->>O: ok, or hard violation -> template
+      O->>O: grounding failure, repetition or uninvited mood question? regenerate once, else neutral template
     else provider error (today: 429/404)
       L-->>O: error -> template
     end
-    O-->>A: ChatResult (+ provenance, stored in analyses)
+    O-->>A: ChatResult (+ provenance, frame, reasoning trace, evidence item)
+    A->>DB: store messages, analysis with reasoning_trace, evidence item
     A-->>U: reply, strategy, emotion, confidence, dialogue_act, nuances, insights
   end
 ```
@@ -98,7 +109,7 @@ flowchart TD
   C -- "no (always today: lexicon file missing)" --> P["normal pipeline"]
   C -- yes --> F["build_fixed_response(prefix + crisis_resources)"]
   F --> R["Reply returned; LLM never called"]
-  X["backend/app/safety cannot import backend/app/llm (AST test)"] -.enforces.- C
+  X["backend/app/safety cannot import backend/app/llm (AST tests; a second AST scan also covers app/validator and app/reasoning)"] -.enforces.- C
   H["Human-authored: lexicon JSON + crisis_resources rows (PLANNED)"] -.feeds.- C
 ```
 
@@ -121,7 +132,7 @@ flowchart LR
 
 ---
 
-## D5. Data model (designed in SQL; not yet used by the app)
+## D5. Data model (IMPLEMENTED in SQL and used by the app through PostgresRepository; live Supabase run UNVERIFIED)
 
 ```mermaid
 erDiagram
@@ -135,6 +146,21 @@ erDiagram
   AUTH_USERS ||--o{ MOOD_LOGS : owns
   AUTH_USERS ||--o{ MEMORY_ITEMS : owns
   AUTH_USERS ||--o{ AUDIT_LOG : owns
+  AUTH_USERS ||--o{ EVIDENCE_ITEMS : owns
+  MESSAGES ||--o| EVIDENCE_ITEMS : "evidence of"
+  AUTH_USERS ||--o{ INSIGHT_CORRECTIONS : owns
+  EVIDENCE_ITEMS {
+    date day
+    text language
+    text_array topics
+    jsonb emotion_probs
+    text topic_cues_version
+    text model_version
+  }
+  INSIGHT_CORRECTIONS {
+    text insight_key
+    text status
+  }
   CRISIS_RESOURCES {
     uuid id
     text name
@@ -149,29 +175,30 @@ erDiagram
     text strategy
     text model_version
     text threshold_version
+    jsonb reasoning_trace
   }
 ```
-RLS on all 9 tables (`auth.uid() = user_id`); cascade delete from `auth.users`; `crisis_resources` has no user link and is read-only for authenticated users.
+RLS on all 11 tables: the 9 from `20250101000000_init_schema.sql` plus `evidence_items` and `insight_corrections` from `20270101000000_phase_c_reasoning.sql` (`auth.uid() = user_id`, four policies each). Cascade delete from `auth.users`; `evidence_items` also cascades from `messages`, is unique per message, and holds topics and probabilities only, never message text (`topics` is a `text[]` column, shown as `text_array`); `insight_corrections` is unique per user and key and its status can only be `rejected`; `analyses.reasoning_trace` is a nullable jsonb column; `crisis_resources` has no user link and is read-only for authenticated users.
 
 ---
 
-## D6. Target architecture (PLANNED)
+## D6. Target architecture (S2 to S5, the frame, the grounding check and the trace are IMPLEMENTED; the rest is PLANNED)
 
 ```mermaid
 flowchart LR
   B["Browser"] -->|"HTTPS + Supabase JWT"| API["FastAPI"]
-  API --> AUTH["verify JWT; consent gate; rate limit"]
-  AUTH --> ORCH["Orchestrator"]
-  ORCH --> SAFE["Safety S0: lexicon + cost-based threshold + rolling window"]
-  ORCH --> PERC["Perception S1: language ID (measured) + EN/RU ONNX, per-language T"]
-  PERC --> EV["Evidence S2: topics + emotion distribution -> evidence_items"]
-  EV --> PATT["Patterns S3: Beta-Binomial recurrence, Mann-Kendall trend"]
-  PATT --> CONC["Concern S4: Dirichlet over reviewed ontology + alternatives"]
-  CONC --> STRAT["Strategy S5: YAML table -> ReasoningFrame"]
-  STRAT --> RAG["optional RAG: pgvector, reviewed content only"]
-  STRAT --> GEN["S6: LLM gateway (frame + confirmed memory)"]
-  GEN --> CHECK["S7: validator EN+RU + grounding check"]
-  CHECK --> STORE[("Supabase: messages, analyses.reasoning_trace, memory tiers")]
+  API --> AUTH["verify JWT, consent gate, rate limit (IMPLEMENTED)"]
+  AUTH --> ORCH["Orchestrator (IMPLEMENTED)"]
+  ORCH --> SAFE["Safety S0: lexicon + cost-based threshold + rolling window (mechanism IMPLEMENTED, content PLANNED)"]
+  ORCH --> PERC["Perception S1: language ID (measured) + EN/RU ONNX, per-language T (EN IMPLEMENTED, RU PLANNED)"]
+  PERC --> EV["Evidence S2: topics + emotion distribution -> evidence_items (IMPLEMENTED)"]
+  EV --> PATT["Patterns S3: Beta-Binomial recurrence, Mann-Kendall trend (IMPLEMENTED, synthetic tests only)"]
+  PATT --> CONC["Concern S4: Dirichlet over reviewed ontology + alternatives (IMPLEMENTED, content PENDING HUMAN REVIEW)"]
+  CONC --> STRAT["Strategy S5: YAML table -> ReasoningFrame (IMPLEMENTED)"]
+  STRAT --> RAG["optional RAG: pgvector, reviewed content only (PLANNED)"]
+  STRAT --> GEN["S6: LLM gateway (frame IMPLEMENTED, confirmed memory PLANNED, live LLM UNVERIFIED)"]
+  GEN --> CHECK["S7: validator EN+RU + grounding check (grounding and EN rules IMPLEMENTED, RU patterns empty)"]
+  CHECK --> STORE[("Supabase: messages, analyses.reasoning_trace (IMPLEMENTED), memory tiers (PLANNED)")]
   API --> STORE
 ```
 
@@ -189,3 +216,53 @@ flowchart LR
   MODELS["fetch_models.py at build time (models not in git)"] --> BE
 ```
 Hosting provider, free-tier limits and the Roman Urdu model size are UNVERIFIED.
+
+---
+
+## D8. Reasoning stages S2 to S5, the frame, the grounding check and the insights API (IMPLEMENTED; content PENDING HUMAN REVIEW; synthetic tests only)
+
+```mermaid
+flowchart TB
+  MSG["User message (a crisis message creates no evidence)"]
+  S2["S2 evidence: topic keys, calibrated 5-label distribution, UTC day (never the text)"]
+  EI[("evidence_items (RLS): written by the route after each non-crisis reply, read on the next request")]
+  COR[("insight_corrections (RLS): rejected keys")]
+  MOOD[("mood_logs (RLS)")]
+  CFG["Versioned config: pattern_policy.yaml (placeholders), pattern_topics.yaml, concerns.yaml, alternatives.yaml (PENDING HUMAN REVIEW)"]
+  S3["S3 recurrence: Beta-Binomial per topic and difficult emotion, counted per message, two priors, spread gates, threshold 1 - (1 - pi_0) / m"]
+  TR["S3 trend: Mann-Kendall + Sen slope, label only with 7 or more daily values and p below 0.05"]
+  S4["S4 concerns: Dirichlet(1 + N) over 7 non-clinical concerns, ambiguity flag"]
+  S5["S5 decision table (reasoning-rules-0.2.0): clarify, reflect or support"]
+  FR["ReasoningFrame: the only psychology the LLM sees (observation, unconfirmed feelings, one pattern question, alternatives, allowed claims)"]
+  GEN["Prompt + LLM gateway (PII masked)"]
+  VAL["Validator: hard rules (DOTALL) + grounding check (ungrounded_claim, missing_question, missing_alternative)"]
+  TPL["Language-matched template"]
+  OUT["Reply to the user"]
+  TRACE[("analyses.reasoning_trace: rule id, Pi for both priors, posterior, trend, evidence ids, versions (no text)")]
+  API["GET /v1/insights: each insight with the user's own words (day and snippet)"]
+  USER["User sees the evidence and can say that is not right"]
+
+  MSG --> S2
+  S2 --> S3
+  EI --> S3
+  COR -->|"a rejected key is never offered"| S3
+  CFG -.-> S3
+  MOOD --> TR
+  EI --> S4
+  CFG -.-> S4
+  S3 --> S5
+  TR --> S5
+  S4 --> S5
+  S5 --> FR
+  FR --> GEN
+  GEN --> VAL
+  VAL -->|"grounding or repetition failure: one regeneration"| GEN
+  VAL -->|"hard violation or second failure"| TPL
+  VAL --> OUT
+  OUT --> TRACE
+  EI --> API
+  COR --> API
+  API --> USER
+  USER -->|"POST correction (idempotent, no reason)"| COR
+```
+D8 simplifies. The evidence item of the current message is built in S2 and used in S3 and S4 together with the stored evidence, and the route stores it after the reply. A pattern question is offered only for the strategies reflect and support and only when the dialogue act allows a question. Recurrence, concerns and the insights list are computed on every request from stored evidence and never cached, so a correction takes effect at once. A crisis turn builds no frame and calls no LLM. Roman Urdu messages have no emotion distribution while the Roman Urdu model is missing, so they feed S2 topics but no S3 or S4 count yet.
