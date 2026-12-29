@@ -269,7 +269,7 @@ Rules for all tasks: no dev servers, no network, no real LLM calls (`conftest.py
     - File `tests/test_prop_grounding.py`.
     - **Validates: Requirements 9.2, 9.3**
 
-- [ ] 9. Orchestrator, trace, chat route and API
+- [x] 9. Orchestrator, trace, chat route and API
   - [x] 9.1 Phase C branch in `respond`
     - Add optional arguments `evidence_history`, `rejected_keys`, `mood_points` (all default `None`). When `evidence_history` is not `None`: build current-message evidence, compute insights, trend and concerns, call the extended decision table, build the frame, prompt via `frame=`, validate with the frame, regenerate at most once (shared budget with the repetition retry), record the `ReasoningTrace` in the result. When it is `None`: behavior identical to Phase B (legacy `detect_patterns`). Crisis path unchanged: no frame, no evidence, no LLM. Insights only for `reflect` or `support`. `ChatResult` gains `frame` and `reasoning_trace` (defaults `None`).
     - Tests (`tests/test_orchestrator_phase_c.py`, fake gateway): crisis never calls the gateway and creates no evidence; ambiguity gives `clarify`; grounding failure regenerates once then falls back; hard violation falls back without regeneration; no evidence history reproduces Phase B results (existing orchestrator tests pass unchanged).
@@ -304,7 +304,7 @@ Rules for all tasks: no dev servers, no network, no real LLM calls (`conftest.py
     - Verification: `pytest tests/test_insights_api.py tests/test_auth_jwt.py`.
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.8, 11.9_
 
-  - [-] 9.7 Mood trend fields
+  - [x] 9.7 Mood trend fields
     - In `app/api/mood.py` and `app/api/schemas.py` add an optional `trend` object (`label`, `n`, `s`, `z`, `p`, `sen_slope`, `policy_version`) computed with `classify_trend` over `mk_window_days`; `window_days` and `points` unchanged. Record in decision 0006 whether higher mood means better (checked against the frontend mood UI).
     - Tests (`tests/test_mood_trend_api.py`): fewer than 7 days gives `not_enough_evidence`; a rising 8-day log gives `rising`; old response fields unchanged.
     - Verification: `pytest tests/test_mood_trend_api.py tests/test_api_endpoints.py`.
@@ -343,7 +343,7 @@ Rules for all tasks: no dev servers, no network, no real LLM calls (`conftest.py
     - Verification: `pytest tests/test_synthetic_eval.py tests/test_synthetic_generator.py tests/test_insights.py`; `ruff check --no-cache .`; the report exists, its hash equals the rerun's hash, and `day` + `none` matches the 10.4 numbers.
     - _Requirements: 13.2, 13.3, 13.4, 13.5, 13.6, 13.8, 13.9_
 
-- [ ] 11. Final checkpoint - Ensure all tests pass
+- [x] 11. Final checkpoint - Ensure all tests pass
   - Run the full backend suite and `ruff check --no-cache .`; report skipped tests explicitly. Confirm `app/safety` has no import from `app/llm` and that no content file lacks its review marker. Ask the user if questions arise.
   - _Requirements: 12.7, 14.1, 14.2, 14.5_
 

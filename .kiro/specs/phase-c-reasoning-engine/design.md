@@ -176,7 +176,7 @@ The only orchestrator change is in `_build_trace`: each trace pattern entry gain
 
 ### Mood trend (`longitudinal/trend.py`)
 
-`classify_trend(points, policy) -> TrendResult` takes the daily average series (the existing `compute_trend` output restricted to `mk_window_days`) and returns `label` (`rising`, `falling`, `not_enough_evidence`) plus `n`, `s`, `z`, `p`, `sen_slope`. Rule: `n < mk_min_n` gives `not_enough_evidence`; else `p < mk_alpha` gives `rising` if `S > 0` and `falling` if `S < 0`; otherwise `not_enough_evidence`. Assumption: a higher mood value means a better mood (UNVERIFIED against the frontend mood UI; Task 4 checks and records it). The display EWMA, if present, is not read.
+`classify_trend(points, policy) -> TrendResult` takes the daily average series (the existing `compute_trend` output restricted to `mk_window_days`) and returns `label` (`rising`, `falling`, `not_enough_evidence`) plus `n`, `s`, `z`, `p`, `sen_slope`. Rule: `n < mk_min_n` gives `not_enough_evidence`; else `p < mk_alpha` gives `rising` if `S > 0` and `falling` if `S < 0`; otherwise `not_enough_evidence`. Assumption: a higher mood value means a better mood. Task 9.7 confirmed it against the API schema and the frontend mood UI (decision 0006, item 5; the mood screen does not label the ends of the scale). The display EWMA, if present, is not read.
 
 ### Concerns (`reasoning/concerns.py`)
 
@@ -184,7 +184,7 @@ Files: `config/concerns.yaml` (ids, labels, topic keys, `reviewed_by`, version) 
 
 Ranking: `N_c` = days on which any topic of concern c occurred on a difficult Emotion_Day (stored evidence plus the current message). `alpha = 1 + N`. Means = `alpha_c / sum(alpha)`. Intervals for the top two concerns come from `credible_interval`. `ambiguous = (sum(N) < min_concern_days) or intervals overlap`. When ambiguous and at least two concerns have `N_c >= 1`, the frame lists both; when fewer, it lists none.
 
-Decision inputs from the ranking: `concern_available` is true only when a topic of the current message belongs to a concern with `N_c >= 1`. `concern_ambiguous` is true when `ambiguous` holds and fewer than two concerns have `N_c >= 1`. The decision table selects `clarify` only when both are true, so a message that touches no concern with a concern-day keeps its usual strategy. The topic condition matters because, with the shipped placeholders (7 concerns, `pattern-policy-0.1.0`), a single concern stays ambiguous until it has 6 concern-days; without the condition every confident message in that period would be a `clarify` turn.
+Decision inputs from the ranking: `concern_available` is true only when a topic of the current message belongs to a concern with `N_c >= 1`. `concern_ambiguous` is true when `ambiguous` holds and fewer than two concerns have `N_c >= 1`. The decision table selects `clarify` only when both are true, so a message that touches no concern with a concern-day keeps its usual strategy. The topic condition matters because, with the shipped placeholders (7 concerns, `pattern-policy-0.1.0` at the time; `pattern-policy-0.2.0` keeps every value the concern ranking reads), a single concern stays ambiguous until it has 6 concern-days; without the condition every confident message in that period would be a `clarify` turn.
 
 ### Decision table (`reasoning/engine.py`, `config/reasoning_rules.yaml`)
 
