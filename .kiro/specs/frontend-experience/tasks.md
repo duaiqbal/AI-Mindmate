@@ -330,7 +330,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/i18n/parity.test.ts src/i18n/guardrails.test.ts src/i18n/review.test.ts`
     - _Requirements: 28.1, 28.2, 28.3, 28.4, 28.5, 29.1, 29.2, 29.3, 30.1, 30.2, 30.3, 30.4_
 
-- [ ] 10. Accessibility pass and performance budget
+- [x] 10. Accessibility pass and performance budget
   _Model: Sonnet 5.5_
 
   - [x] 10.1 Accessibility test file
@@ -349,7 +349,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vite.cmd build > D:\mm-dev\tmp\t102.log 2>&1; Get-Content D:\mm-dev\tmp\t102.log -Tail 15; node scripts/check-budget.mjs`
     - _Requirements: all_
 
-  - [~] 10.3 Final screenshots and manual check doc
+  - [x] 10.3 Final screenshots and manual check doc
     - Read: design "Screenshot harness", "Manual check doc", requirements R15
     - Run the full capture matrix and fix any remaining check failures. Create `mindmate/docs/frontend_manual_check.md` with exact PowerShell to start backend (APP_ENV=development, AUTH_MODE=dev-anonymous, uvicorn) and frontend dev server with blank Supabase vars, the URL, what to check on each screen, the two sample triggers and release blockers (crisis_resources empty, Roman Urdu patterns PENDING HUMAN REVIEW). Create `src/test/manualCheckDoc.test.ts` that opens the doc and checks expected commands and release-blocker sections appear.
     - Files: `mindmate/docs/frontend_manual_check.md`, `src/test/manualCheckDoc.test.ts`, `mindmate/docs/defense/screens/`
