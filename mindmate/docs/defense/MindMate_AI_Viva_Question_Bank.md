@@ -265,7 +265,7 @@ We claim only that this combination was not found in the sources we reviewed. Ea
 ## 12. Testing, evaluation and results
 
 **[B] Q65. How do you test the system?**
-731 backend tests (unit, API, database with an ephemeral Postgres for row-level security, AST scans that keep the LLM out of the safety, validator and reasoning packages) and 48 frontend tests (fresh runs at commit `4a64397`; ruff and ESLint clean), plus an offline harness of 16 scripted conversations. The 27 property-based test entries of Phase C were deferred, so criteria worded "for all inputs" rest on example tests. (master 8.1)
+749 backend tests (unit, API, database with an ephemeral Postgres for row-level security, AST scans that keep the LLM out of the safety, validator and reasoning packages) and 435 frontend tests (the counts recorded at the frontend checkpoint `ec26418` in `docs/eval_reports/frontend_traceability.md`; ESLint, `tsc -b` and ruff on `app` and `tests` clean; `npm audit` 0), plus an offline harness of 16 scripted conversations. The 27 property-based test entries of Phase C were deferred, so criteria worded "for all inputs" rest on example tests. (master 8.1)
 
 **[I] Q66. What exactly can you claim from your results?**
 English accuracy 0.7575 (0.7446-0.7699), macro-F1 0.7104 (0.6889-0.7308) on 4,404 frozen test messages; calibration error reduced from 0.130 to 0.023; about 19 ms median latency on one laptop; that the specified rules hold in tests; and, on seeded synthetic users only (50 injected and 50 control users per language), that the pattern gate found every injected pattern (50/50 per language) while 4/50 control users per language got a false insight at the shipped settings. Nothing about Roman Urdu, safety recall, real conversation quality, user benefit, or pattern and trend detection on real users. (master 8.9, 8.10)
@@ -290,7 +290,7 @@ A CPU-only Docker image for the API (models fetched at build time, not stored in
 Inference is about 19 ms per message on one CPU core group, and the model is loaded once per process, so horizontal scaling means more API containers. The LLM provider's rate limits are the real bottleneck, not our code. The database scales with Supabase's plan.
 
 **[A] Q72. What would you build next with more time?**
-In order: the LLM provider fix and Roman Urdu emotion; the human-written safety content; memory tiers and a live Supabase test (login, persistence and the reasoning engine over stored evidence are already built); human review of the reasoning content and owner approval of its policy values; the frontend for insights, corrections and crisis help; then the full evaluation (safety recall, validator red-team, the A0 to A3 ablation). RAG, a distortion tagger and voice are optional extras only after that. (roadmap)
+In order: the LLM provider fix and Roman Urdu emotion; the human-written safety content; memory tiers and a live Supabase test (login, persistence and the reasoning engine over stored evidence are already built); human review of the reasoning content and owner approval of its policy values; human review of the Roman Urdu interface text and a run of the whole app by a person against a live backend (the frontend itself is built); then the full evaluation (safety recall, validator red-team, the A0 to A3 ablation). RAG, a distortion tagger and voice are optional extras only after that. (roadmap)
 
 ---
 
@@ -335,10 +335,54 @@ Only partly, and we say so. A pattern needs an emotion for each message, and the
 | Where is strategy defined? | `backend/config/reasoning_rules.yaml` |
 | Where are dialogue acts defined? | `backend/config/dialogue_acts.yaml` |
 | How many tables, all with RLS? | 11 (9 from the first migration, plus `evidence_items` and `insight_corrections`) |
-| Backend tests passing? | 731 (frontend 48), fresh runs at commit `4a64397` |
+| Backend tests passing? | 749 (frontend 435), recorded at the checkpoint `ec26418` |
 | Where are the pattern thresholds? | `backend/config/pattern_policy.yaml` (`pattern-policy-0.2.0`), all placeholders |
 | Control users with a false insight, shipped settings? | 4/50 per language (synthetic, 50 injected + 50 control users per language, `pi_0` 0.90) |
 | Smallest history for a mood trend label? | 7 daily values and `p < 0.05` (placeholders) |
 | What does the LLM receive about the user's psychology? | only the ReasoningFrame |
 | Is Urdu script supported? | No, out of scope |
 | Does the LLM decide safety? | No, never |
+| Frontend entry JS before and after splitting? | 722,492 B to 60,496 B (decision `0007`) |
+| Initial JS and its target? | 471,317 B (about 157 kB gzip) against a 130 kB target; budget 518,000 B |
+| Screenshot captures? | 88, all `ok` (themes, languages, phone and desktop) |
+| Roman Urdu UI keys awaiting human review? | 247 |
+
+---
+
+## 16. The finished frontend and what it does and does not show
+
+**[B] Q81. Why this design language and these fonts?**
+The app is for people who may be tired or upset, so Check-in shows no streak, day count, praise or emoji (a test checks this). Two themes, Dawn (light) and Dusk (dark), follow the phone until the user chooses. Assistant replies and insight cards use Literata, a serif, so they read like a note, and the interface and the user's own words use Atkinson Hyperlegible Next, which is built for legibility and which we also wanted for Roman Urdu readers. Both are self-hosted, so no request goes to a font service, and together they are four files of 70,692 bytes. Colours come from tokens, and a test fails if a hard-coded colour appears. The fonts are our choice from the design spec; Fraunces was left open as an alternative (decision `0007`). We did not test the fonts with real users.
+
+**[I] Q82. How did you check accessibility, and what did you not check?**
+Checked: a test on every screen for landmarks, one h1 that receives focus after navigation, named controls and live regions; keyboard tests for the disclosure, the dialog and the mood scale; reduced motion; and an automated run over 88 captures for text contrast, targets under 24 by 24 pixels and horizontal overflow. Not checked: focus-indicator contrast, 200% text size and 320 px width (criteria 29.3 and 29.6 have no test), and no screen reader was used by anyone (UNVERIFIED). So we claim "checked with tests and a harness", not "accessible" and not "WCAG compliant". (`docs/eval_reports/frontend_traceability.md`, requirement 29)
+
+**[I] Q83. Why code splitting, and what are the numbers?**
+Before splitting, one 722,492-byte file loaded everything. Routes, the chart and the Supabase client now load on demand, and the entry file is 60,496 bytes at the checkpoint. The initial load (entry plus preloaded files) is 471,317 bytes, about 157 kB gzip, which is above our 130 kB target. It rose from 402,292 bytes when the motion features had to go into first paint after the visibility bug below; the owner approved a budget of 518,000 bytes and decision `0007` records the reason. The budget check reads raw bytes, so the gzip figure is an estimate, not a measurement by that script.
+
+**[A] Q84. Explain the crisis path end to end. Why is help available outside login and consent?**
+Safety runs first on the normalised message. On a match the backend returns pre-written text, loads the active rows of `crisis_resources` and never calls the LLM. The reply carries a structured `crisis` object, and the frontend container shows that text and one card per real resource, never an insight or an explanation. Separately, `GET /v1/crisis-resources` needs neither login nor consent, so the Help now link works for someone who has not yet signed in or who declined consent; a person in distress should not meet a gate. It is limited to 10 requests a minute per IP and cacheable for 300 seconds. Honest limits: no migration inserts a helpline and the lexicon file is absent, because people must write and verify them, so today nothing triggers and no helpline appears. The frontend loader with a 60-second cache, a stale fallback and a 503 answer is not built. (master 4.1.1; diagram D10)
+
+**[A] Q85. How do you keep the mocks honest?**
+The backend exports an OpenAPI snapshot, a backend test fails if the committed snapshot differs from the code, and frontend tests validate the base handlers, the sample handlers, the chat reply fixtures and the request bodies against that snapshot, reporting missing, unexpected and mistyped fields with their paths. Production builds start no mock worker, and `check-dist.mjs` fails the build if a mock file is in `dist`. Limit: the contract check covers shape, not behaviour, and the frontend scripts have no tests of their own.
+
+**[A] Q86. What did the screenshot harness catch that the tests missed?**
+`MotionProvider` was not mounted, so assistant replies, insight cards and crisis cards stayed invisible. The unit tests rendered the components without the animation features and passed. Looking at the captures exposed it, and commit `312c83d` fixed it. The lesson is that tests prove what we thought to assert. The harness checks contrast, target size, overflow, layout shift and console errors; it cannot judge whether wording is kind.
+
+**[I] Q87. What is still human-authored, and who has to do it?**
+The crisis lexicon and the `crisis_resources` rows (team and supervisor, by product rule), the reasoning content drafts (topic cues, concerns, alternatives, Roman Urdu validator patterns), and a reviewer for the 247 Roman Urdu interface keys (`docs/roman_urdu_ui_review.md`). The code provides loaders, schemas and tests only, and we did not generate crisis phrases or helplines.
+
+**[I] Q88. What happens if the AI provider is down?**
+The chain tries Cloudflare Workers AI, then the OpenRouter free models, then safe templates (decision `0003`). The user gets a reply either way, and the crisis path does not use the LLM at all. Live Cloudflare behaviour is UNVERIFIED because no credentials were configured; OpenRouter free models returned 429 and 404 in a December 2026 probe. Template replies are less personal, which we state openly.
+
+**[E] Q89. What does the evaluation show and not show?**
+Shows: on the frozen English test set, accuracy 75.8% and macro-F1 0.710 with intervals, calibration that cut ECE from 0.130 to 0.023, statistics that reproduce hand-computed values, pattern logic that behaves as designed on seeded synthetic users, 749 backend and 435 frontend tests at the checkpoint, and 88 clean captures. Does not show: any Roman Urdu performance, behaviour on real users, safety recall, conversation quality with a real LLM, user benefit, or usability. We report per language and never pool them. (master 8.9)
+
+**[C] Q90. What is the biggest limitation, and what would you do next?**
+In our view it is that Roman Urdu has no emotion model yet, although it is half of the product promise: a Roman Urdu message always gets the "clarify" strategy and no pattern insight. Next: convert the model in Colab, evaluate it on an independent hand-written set, tune the threshold on validation data, then have people supply the crisis content and review the Roman Urdu text. After that, a run of the whole app against a live Supabase project.
+
+**[I] Q91. Did you test every requirement? What did your traceability report find?**
+No, and we wrote the report to find that out. `docs/eval_reports/frontend_traceability.md` maps requirements 1 to 31 to tests by reading them, not by measuring coverage. It lists criteria with no test, criteria the code does not meet (the crisis loader, gzip budget measurement and manifest, `tsconfig.test.json`), and two tests that contradict their criterion (9.5 and 25.7). We would rather tell you than have you find it.
+
+**[I] Q92. Why does "Why this reply?" show no confidence number, and why is the chat kept only in memory?**
+A raw number or label invites the reader to treat a guess as a fact, so the panel uses plain hedged words, and tests check that it shows no raw label or digits and nothing at all on a crisis reply. The chat session lives in memory only, is cleared on sign-out and account deletion, and a test checks that nothing but the crisis cache and a few preference keys is written to browser storage. The server stores the conversation, which the user can export and delete.

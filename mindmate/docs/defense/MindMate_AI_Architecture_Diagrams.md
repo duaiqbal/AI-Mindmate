@@ -1,6 +1,6 @@
 # MindMate AI: Architecture Diagrams
 
-Companion to `MindMate_AI_Master_Technical_Documentation.md` (section 4). Diagrams D1-D5 and D8 show the **current implementation** (commit `4a64397`, after Phase B and Phase C). Diagrams D6-D7 show the **planned target**: in D6 the stages that Phase C built (S2 to S5, the frame, the grounding check, the trace) are labelled IMPLEMENTED and the rest PLANNED, and D7 is entirely PLANNED. D8 is placed last so that the numbers D6 and D7 stay stable. All diagrams are Mermaid and render on GitHub.
+Companion to `MindMate_AI_Master_Technical_Documentation.md` (section 4). Diagrams D1-D5 and D8 to D10 show the **current implementation** (commit `ec26418`, after Phase B, Phase C and the frontend). Diagrams D6-D7 show the **planned target**: in D6 the stages that Phase C built (S2 to S5, the frame, the grounding check, the trace) are labelled IMPLEMENTED and the rest PLANNED, and D7 is entirely PLANNED. D8 is placed after D7 so that the numbers D6 and D7 stay stable; D9 (the frontend) and D10 (the crisis path end to end) follow for the same reason. All diagrams are Mermaid and render on GitHub.
 
 ---
 
@@ -9,13 +9,13 @@ Companion to `MindMate_AI_Master_Technical_Documentation.md` (section 4). Diagra
 ```mermaid
 flowchart LR
   subgraph Browser["Frontend: React 19 + Vite + TS"]
-    UI["Screens: Consent, Chat, Mood, Dashboard, Memory, Settings (no insights screen yet)"]
-    MSW["MSW mocks (dev): all routes except /v1/chat and /v1/chat/opener"]
+    UI["Screens (Sukoon): Login, Consent, Talk, Check-in, Patterns, Trends, What I remember, Settings, Help now (detail in D9)"]
+    MSW["MSW mocks: none in production; dev mode fakes two chat triggers only; sample mode fakes every route (detail in D9)"]
   end
   subgraph API["FastAPI (backend/app/main.py)"]
     CHAT["/v1/chat (JWT, consent gate, rate limit), /v1/chat/opener (no auth)"]
     INS["/v1/insights and its correction route (JWT, consent gate)"]
-    OTHER["/v1/mood (with Mann-Kendall trend), /memory, /consent, /export, /account (JWT)"]
+    OTHER["/v1/mood, /v1/mood/entries, /v1/mood/trends (with Mann-Kendall trend), /memory, /consent, /export, /account (JWT); /v1/crisis-resources (no login, no consent)"]
     ORCH["chat/orchestrator.py respond()"]
   end
   subgraph Pipeline["In-process modules"]
@@ -107,7 +107,7 @@ flowchart TD
   M["User message"] --> N["normalize()"]
   N --> C{"check_crisis: phrase in lexicon?"}
   C -- "no (always today: lexicon file missing)" --> P["normal pipeline"]
-  C -- yes --> F["build_fixed_response(prefix + crisis_resources)"]
+  C -- yes --> F["build_fixed_response(prefix + active crisis_resources rows); the reply also carries a structured crisis object (end to end in D10)"]
   F --> R["Reply returned; LLM never called"]
   X["backend/app/safety cannot import backend/app/llm (AST tests; a second AST scan also covers app/validator and app/reasoning)"] -.enforces.- C
   H["Human-authored: lexicon JSON + crisis_resources rows (PLANNED)"] -.feeds.- C
@@ -266,3 +266,49 @@ flowchart TB
   USER -->|"POST correction (idempotent, no reason)"| COR
 ```
 D8 simplifies. The evidence item of the current message is built in S2 and used in S3 and S4 together with the stored evidence, and the route stores it after the reply. A pattern question is offered only for the strategies reflect and support and only when the dialogue act allows a question. Recurrence, concerns and the insights list are computed on every request from stored evidence and never cached, so a correction takes effect at once. A crisis turn builds no frame and calls no LLM. Roman Urdu messages have no emotion distribution while the Roman Urdu model is missing, so they feed S2 topics but no S3 or S4 count yet.
+
+---
+## D9. Frontend "Sukoon" (IMPLEMENTED; no live-backend run by a person, UNVERIFIED)
+```mermaid
+flowchart TD
+  MAIN["main.tsx: query client, AuthProvider, ThemeProvider, MotionProvider, mock start (production: none)"] --> SHELL
+  subgraph SHELL["shell/: skip link, Help now link on every screen, bottom bar (phone) or rail (desktop), route focus"]
+    GATE{"Gate"}
+    GATE -- "signed out" --> LOGIN["Login"]
+    GATE -- "consent needed" --> CONSENT["Consent (layered, equal-weight choices)"]
+    GATE -- "declined" --> DECL["Declined view"]
+    GATE -- "ok" --> ROUTES
+    ROUTES["Routes: /talk, /check-in, /patterns, /trends, /memory, /settings (lazy, one focused h1 each)"]
+    HELP["/help: outside the gate, works signed out"]
+  end
+  ROUTES --> SESS["Chat session: turns and draft in memory only; cleared on sign-out and deletion"]
+  ROUTES --> HOOKS["TanStack Query hooks (api/hooks.ts)"]
+  HELP --> HOOKS
+  SESS --> API
+  HOOKS --> API["api/client.ts: Bearer token, 401 signs out, 403 consent_required returns to Consent"]
+  API --> REAL["Backend /v1/*"]
+  API -.dev mode, blank VITE_SUPABASE_*.-> DEV["MSW dev handlers: only /sample-insight and /sample-crisis chat triggers"]
+  API -.sample mode, vite --mode screenshot.-> SAMPLE["MSW sample handlers: scenes insight, crisis, empty, trend; text marked SAMPLE or PLACEHOLDER"]
+  CONTRACT["OpenAPI snapshot (api/contract/) checked against backend by test_api_contract_snapshot.py and against the mocks by contract.test.ts"] -.keeps honest.- SAMPLE
+  CHECK["check-dist.mjs: production dist has no mock worker; check-budget.mjs: bundle budget"] -.guards.- MAIN
+```
+D9 lists only the gate states confirmed in the tests read for this update (`shell/shell.test.tsx`, `auth/auth.test.tsx`, `consent/ConsentScreen.test.tsx`); the traceability report mentions eight gate states in total, and the others are not drawn (UNVERIFIED). The screenshot harness (`frontend/scripts/screenshots.mjs`) builds with `vite build --mode screenshot`, serves with `vite preview` and captures 88 pages. Sources: `docs/decisions/0007-frontend-experience.md`, `docs/eval_reports/frontend_traceability.md`, `docs/frontend_manual_check.md`.
+
+---
+## D10. Crisis path end to end (delivery IMPLEMENTED; lexicon and helpline rows are human content, absent)
+```mermaid
+flowchart TD
+  U["User sends a message in Talk"] --> CH["POST /v1/chat (JWT, consent, rate limit)"]
+  CH --> SAFE{"safety check on normalised text"}
+  SAFE -- "no match" --> NORMAL["normal pipeline; reply.crisis = null"]
+  SAFE -- "match (needs the human-written lexicon)" --> LOAD["load active rows of crisis_resources (empty list if the load fails)"]
+  LOAD --> FIX["fixed pre-written text; LLM is never called"]
+  FIX --> PAY["reply with message, reply and structured crisis payload (resources)"]
+  PAY --> CR["frontend CrisisReply: shows only crisis.message and one card per real resource; tel: link only if digits exist; never an insight card or a Why panel"]
+  HN["Help now (every screen, before login and consent)"] --> PUB["GET /v1/crisis-resources: no login, no consent, 10 per minute per IP, Cache-Control max-age=300"]
+  PUB --> TBL[("crisis_resources, filled by people; no migration inserts a row")]
+  LOAD --> TBL
+  PUB --> CACHE["frontend keeps a cached copy and keeps it if a refresh fails"]
+  CACHE --> HELP["Help page shows the rows as given, or an empty state (a developer notice in dev mode)"]
+```
+Not built: the frontend crisis loader with a 60-second cache, a stale fallback and a 503 answer (requirements 12.5 to 12.8 in `docs/eval_reports/frontend_traceability.md`). Tests: `backend/tests/test_chat_crisis_payload.py`, `test_crisis_route.py`, `test_safety_no_llm_import.py`, `test_no_invented_contacts.py`, `frontend/src/chat/CrisisReply.test.tsx`, `help/HelpScreen.test.tsx`, `help/noInventedContacts.test.ts`.

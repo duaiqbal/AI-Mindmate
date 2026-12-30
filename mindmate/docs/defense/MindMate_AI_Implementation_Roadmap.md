@@ -1,6 +1,6 @@
 # MindMate AI: Implementation Roadmap
 
-Companion to `MindMate_AI_Master_Technical_Documentation.md` (sections 2 and 7). Status at commit `4a64397` (Phase B done except memory tiers; Phase C done for the core path, with its content pending human review): fresh runs give backend 731 passed, 0 skipped, and frontend 48 passed; backend ruff and frontend ESLint are clean. Earlier baselines: commit `6ecea69` (backend 383 passed, frontend 48 passed; ruff and ESLint not re-run) and commit `586d318`, 2026-12-16 (backend 270 passed, ruff clean; frontend 20 passed). Estimated completion: **about 70%** (weighted estimate, 69.9 out of 100; master document section 2.5; it was 61.5 after Phase B).
+Companion to `MindMate_AI_Master_Technical_Documentation.md` (sections 2 and 7). Status at commit `ec26418`, the frontend final checkpoint (Phase B done except memory tiers; Phase C done for the core path, with its content pending human review; the frontend "Sukoon" done): the checkpoint records backend 749 passed, 0 skipped, and frontend 435 passed (44 files); ESLint, `tsc -b` and backend ruff on `app` and `tests` are clean and `npm audit` reports 0 (`docs/eval_reports/frontend_traceability.md`; this documentation update re-ran no tests). Earlier baselines: commit `4a64397` (backend 731, frontend 48), commit `6ecea69` (backend 383, frontend 48) and commit `586d318`, 2026-12-16 (backend 270, frontend 20). Estimated completion: **about 72%** (weighted estimate, 72.4 out of 100; master document section 2.5; it was 69.9 after Phase C and 61.5 after Phase B).
 
 Rules for every task: one task per run; record the raw output of `pytest`, `ruff`, `vitest`, `eslint`; the owner verifies before the next task; nothing is reported as a result unless it came from a run.
 
@@ -15,22 +15,23 @@ Rules for every task: one task per run; record the raw output of `pytest`, `ruff
 | Conversational intelligence (Phase A) | `.kiro/specs/conversation-intelligence/` tasks 1-8 complete |
 | English emotion (Phase 1 steps 1-3) | `.kiro/specs/emotion-pretrained/` tasks 1-3; `docs/eval_reports/emotion_en.md` |
 | Database schema with RLS | `supabase/migrations/...sql` (3 migrations, 11 tables with RLS since Phase C), tests on an ephemeral Postgres and static tests; used by the app through `PostgresRepository`; live Supabase run UNVERIFIED |
-| Phase B: login, persistence, consent, rate limit, data rights (memory tiers not built) | commits `85cff6c`, `acde7a0`, `e43a2c4`, `1d94318`, `7050cb6`, `6ecea69`; decisions `0004` and `0005`; at `6ecea69` backend 383 and frontend 48 tests passing |
+| Phase B: login, persistence, consent, rate limit, data rights (memory tiers not built) | commits `85cff6c`, `acde7a0`, `e43a2c4`, `1d94318`, `7050cb6`, `6ecea69`; decisions `0004` and `0005`; at `6ecea69` backend 383 and frontend 48 tests passing (the frontend later moved to 435 tests, row below) |
 | Phase C: reasoning on stored evidence, core path (content pending human review, real-user performance unmeasured) | 18 commits `9363821` to `4a64397` (14 code, evaluation and test commits and 4 spec and documentation commits, listed in Step 5), decision `0006`, spec `.kiro/specs/phase-c-reasoning-engine/`; at `4a64397` backend 731 passed, 0 skipped and frontend 48 passed; `docs/eval_reports/synthetic_patterns.md` and `docs/eval_reports/phase_c_traceability.md` |
+| Frontend "Sukoon": Login, Consent, Talk, Check-in, Patterns, Trends, What I remember, Settings, Help now (Step 6) | 32 commits `e67d004` to `ec26418` (`git log --oneline 30ee466..HEAD`), decision `0007`, spec `.kiro/specs/frontend-experience/`; 435 frontend tests, 88-capture screenshot matrix, OpenAPI contract check; crisis replies carry real `crisis_resources` rows (`f994574`), public `GET /v1/crisis-resources`; `docs/eval_reports/frontend_traceability.md` lists the gaps |
 | CI configuration | `.github/workflows/ci.yml` |
 
 ---
 
-## Still open at a glance (status at `4a64397`)
+## Still open at a glance (status at `ec26418`)
 
 | Step | What is still open | Who |
 |---|---|---|
 | 1 LLM provider | live Cloudflare check (no credentials configured yet) and its record in decision `0003` | owner, then developer |
 | 2 Emotion model | Roman Urdu conversion notebook in Colab, wiring and evaluation; clarify threshold per language on validation data | owner (Colab), developer |
-| 3 Safety content | human-written crisis phrases, verified helplines and a crisis test set; then wiring and a recall evaluation | team and supervisor, then developer |
+| 3 Safety content | human-written crisis phrases, verified helplines and a crisis test set; then a recall evaluation (the delivery path to the user is built and tested, but the table and lexicon are empty) | team and supervisor, then developer |
 | 4 Memory tiers | tier B and C records with status fields; a live Supabase run | developer, owner |
 | 5 Phase C follow-ups | human review of the reasoning content, approval of the policy values, validation on real users, 27 deferred property-test entries | owner, supervisor, team |
-| 6 Frontend | insights screen, "that's not right" button, trend label, possible feelings, crisis help | developer |
+| 6 Frontend | human review of the 247 Roman Urdu UI keys; a run by a person against a live backend and Supabase; the criteria the traceability report lists as not met (crisis loader with 60-second cache, stale fallback and 503 answer; gzip budget measurement; `tsconfig.test.json`) and the criteria with no test; initial JS 471,317 B (about 157 kB gzip) against a 130 kB target | developer, owner, human reviewer |
 | 7 Evaluation | Roman Urdu emotion, language ID, gate curves, safety recall, validator red-team, trend simulation, conversation quality, ablation A0 to A3 | developer, team |
 | 8 Deployment and write-up | Dockerfile, hosting, README from a clean clone, thesis chapters | developer, team |
 
@@ -115,7 +116,12 @@ Rules for every task: one task per run; record the raw output of `pytest`, `ruff
 - **A Roman Urdu emotion model** (Step 2): until it exists, Roman Urdu messages have no emotion distribution and no Roman Urdu pattern insight can appear.
 - **Frontend** for insights, "that's not right" and the trend label (Step 6).
 
-## Step 6. Frontend completion
+## Step 6. Frontend completion (DONE, with listed gaps)
+
+- **Done (spec "Sukoon", 36 tasks, commits `e67d004` to `ec26418`, decision `0007`):** tokens, Dawn and Dusk themes, self-hosted fonts (Literata and Atkinson Hyperlegible Next); shell with skip link, "Help now" everywhere, bottom bar and rail; Login, layered Consent, Talk (insight cards, "Why this reply?", crisis container), Check-in, Patterns, Trends, What I remember, Settings, Help now; `en` and `roman_ur` with a parity test and a denylist guardrail; code splitting (entry 722,492 B to 60,496 B); per-screen accessibility tests; mocks checked against an OpenAPI snapshot; an 88-capture screenshot harness. Safety fix: crisis replies carry active `crisis_resources` rows (`f994574`), a public `GET /v1/crisis-resources` exists, and the frontend crisis container shows only backend text and real resources (`793cc14`).
+- **Found by the harness, not by unit tests:** `MotionProvider` was not mounted, so assistant replies, insight cards and crisis cards were invisible (fixed in `312c83d`).
+- **Open (from `docs/eval_reports/frontend_traceability.md`):** criteria with no test; criteria the code does not meet (the crisis loader with a 60-second cache, stale fallback and 503 answer, requirements 12.5 to 12.8; gzip budget and manifest, 30.4 and 30.8; `tsconfig.test.json`, 31.2); two tests that contradict a criterion (9.5, 25.7); the Roman Urdu UI text awaits a human reviewer; no live-backend run by a person (`docs/frontend_manual_check.md` is the checklist).
+- **Original plan, kept for the record:**
 
 - **Other screens:** align them with the real API (mood, memory, export download, delete with confirmation).
 - **Chat:** show the strategy (optional), possible feelings labelled "unconfirmed", insight questions with their evidence and a "that's not right" button, and crisis help when `is_crisis` is true. The backend side exists since Phase C: the button should call `POST /v1/insights/{key}/correction`, which stores the correction on the server (the chat client still sends an empty `dismissed_insights` list); an insights screen can list `GET /v1/insights` with the user's own words as evidence; the mood dashboard can show the Mann-Kendall `trend` label that `GET /v1/mood/trends` already returns. Label the ends of the 1 to 5 mood scale first (decision `0006`, item 5).
@@ -178,11 +184,11 @@ flowchart LR
 
 | After step | Estimated total |
 |---|---|
-| now (Phase B done except memory tiers, Phase C done for the core path; 69.9 in master document 2.5) | about 70% |
+| now (Phase B done except memory tiers, Phase C done for the core path, frontend done with listed gaps; 72.4 in master document 2.5) | about 72% |
 | 1 and 2 | about 58% |
 | 3 | about 61% |
 | 4 (done, except memory tiers) and 5 (done, core path) | already included in "now"; the other rows were projected from the earlier 52% base before Phases B and C and are not recomputed (UNVERIFIED), so some sit below "now" and none is a forecast from today's total |
-| 5 and 6 | about 85% |
+| 5 and 6 (both now done) | included in "now"; the old projection of about 85% is not a forecast from today's total (UNVERIFIED) |
 | 7 and 8 | about 95-100% |
 
-Rows that changed in the weighted table (master document section 2.5, weights unchanged, estimate not measurement). Phase B (total 51.7 to 61.5): Database schema and RLS 90% to 95% (3.8), Mood, memory, consent, export APIs 70% to 90% (3.6), Frontend 55% to 75% (6.0), Login, persistence, memory tiers 5% to 65% (7.8). Phase C (total 61.5 to 69.9): Reasoning engine on stored history 15% to 85% (1.5 to 8.5), Evaluation and ablation 25% to 40% (2.0 to 3.2), Mood, memory, consent, export APIs 90% to 95% (3.6 to 3.8).
+Rows that changed in the weighted table (master document section 2.5, weights unchanged, estimate not measurement). Phase B (total 51.7 to 61.5): Database schema and RLS 90% to 95% (3.8), Mood, memory, consent, export APIs 70% to 90% (3.6), Frontend 55% to 75% (6.0), Login, persistence, memory tiers 5% to 65% (7.8). Phase C (total 61.5 to 69.9): Reasoning engine on stored history 15% to 85% (1.5 to 8.5), Evaluation and ablation 25% to 40% (2.0 to 3.2), Mood, memory, consent, export APIs 90% to 95% (3.6 to 3.8). Frontend update (total 69.9 to 72.4): Frontend 75% to 90% (6.0 to 7.2), Safety layer 50% to 60% (4.0 to 4.8), Deployment 10% to 15% (0.4 to 0.6), Documentation 80% to 90% (2.4 to 2.7); the sum is 5.0 + 7.2 + 9.0 + 3.8 + 2.7 + 2.8 + 3.8 + 7.2 + 4.8 + 6.0 + 3.2 + 8.5 + 0.6 + 7.8 = 72.4, with the same weights and the justification per row in master document section 2.5.

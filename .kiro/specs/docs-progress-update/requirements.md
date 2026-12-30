@@ -11,6 +11,7 @@ Phase B (authentication, persistence, consent, rate limiting, data rights) is im
 - **Master_Plan**: `mindmate/docs/MINDMATE_MASTER_PLAN.md`.
 - **Completion_Table**: The weighted completion table in section 2.5 of the Master Technical Documentation, and the matching progress table in the Implementation Roadmap.
 - **Evidence**: A code location, a commit hash, or a fresh test run output.
+- **Viva_Pack**: `mindmate/docs/defense/MindMate_AI_Viva_Preparation_Pack.md`.
 - **UNVERIFIED**: Marker for any claim without Evidence.
 
 ## Requirements
@@ -76,3 +77,18 @@ Phase B (authentication, persistence, consent, rate limiting, data rights) is im
 5. THE Master Technical Documentation SHALL state in section 5.1 what the backend logs, based on a search of `mindmate/backend/app` for `logging` and `getLogger`.
 6. IF the Doc_Updater cannot confirm that no message text, token, or secret is logged, THEN THE Doc_Updater SHALL mark that statement UNVERIFIED.
 7. THE Master Technical Documentation SHALL state whether the per-analysis version logging rule is met through `analyses.provenance`.
+
+### Requirement 6: Defense documents current after the frontend; viva preparation pack
+
+**User Story:** As a project owner, I want the defense documents to describe the finished frontend and to include a viva preparation pack, so that I can present and answer questions from verified facts.
+
+#### Acceptance Criteria
+
+1. WHEN the Doc_Updater writes a frontend, safety, test, or performance claim, THE Doc_Updater SHALL verify the claim in code, git history, or the evaluation and frontend reports before writing the claim.
+2. IF the Doc_Updater cannot verify a claim, THEN THE Doc_Updater SHALL mark the claim UNVERIFIED.
+3. THE Doc_Updater SHALL recompute the Completion_Table with unchanged weights, show the arithmetic, and label the total an estimate.
+4. THE Doc_Updater SHALL update the Master Technical Documentation, the Implementation Roadmap, the Architecture Diagrams, and the Viva Question Bank to describe the frontend, the crisis path, and the current test counts.
+5. THE Doc_Updater SHALL create `mindmate/docs/defense/MindMate_AI_Viva_Preparation_Pack.md` containing a pitch, a demo script with a fallback, the numbers to remember with source files, likely examiner questions, honest limitations, a blank who-did-what template, and a viva-day checklist.
+6. IF a number in the Viva_Pack does not appear in its cited source, THEN THE Doc_Updater SHALL correct the number or remove it.
+7. THE Doc_Updater SHALL leave the who-did-what section of the Viva_Pack as an unfilled template.
+8. THE Doc_Updater SHALL change no code, leave Roman Urdu content unchanged, and make no commit.
