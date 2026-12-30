@@ -199,7 +199,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/insights/InsightCard.test.tsx`
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8, 16.9, 16.10, 16.11, 16.12_
 
-  - [-] 5.2 Patterns screen
+  - [x] 5.2 Patterns screen
     - Read: design "Screens / 6. Insight card and Patterns", requirements R17
     - Create `src/insights/PatternsScreen.tsx`: h1 (focused on route change), header explanation paragraph, useInsights hook, states: loading, empty ("Patterns appear once you have shared your thoughts across several days. There is nothing to review yet."), error, 403 consent message, list of InsightCard. After correction: focus moves to next card or h1 if none remain. Document title.
     - Files: `src/insights/PatternsScreen.tsx`

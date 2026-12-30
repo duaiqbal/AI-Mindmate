@@ -2,7 +2,19 @@
   "app": { "title": "MindMate", "tagline": "A space to reflect." },
   "nav": { "chat": "Chat", "mood": "Mood", "dashboard": "Dashboard", "memory": "What I remember", "settings": "Settings", "talk": "Talk", "checkIn": "Check-in", "patterns": "Patterns", "trends": "Trends" },
   "shell": { "skip": "Skip to content", "helpNow": "Help now", "settings": "Settings", "navLabel": "Main", "devNotice": "Developer mode: no sign-in, test data only. Not for real use.", "declinedTitle": "That's okay", "declinedBody": "MindMate needs your agreement to work. You can change your mind whenever you like.", "declinedBack": "Go back" },
-  "patterns": { "title": "Patterns", "placeholder": "Patterns you and MindMate notice together will appear here." },
+  "patterns": {
+    "title": "Patterns",
+    "intro": "Sometimes a topic and a feeling keep turning up together in what you write. MindMate shows them here as questions, with your own words, so you can decide if they fit. They are not conclusions.",
+    "hint": "If one doesn't fit, choose \"That's not right\" and it won't come back.",
+    "loading": "Looking through your notes…",
+    "count": "Questions shown: {{count}}",
+    "emptyTitle": "Nothing to show yet",
+    "emptyBody": "Patterns appear only when the same topic and feeling come up together on several different days. Until then this page stays empty, and that's normal. There is nothing you need to do.",
+    "unavailable": "Patterns can't be worked out right now.",
+    "error": "Patterns didn't load.",
+    "retry": "Try again",
+    "offline": "You're offline. Patterns will load when you're back online."
+  },
   "insight": {
     "label": "A question, not a conclusion",
     "basisDays": "Based on what you wrote on {{count}} different days",
