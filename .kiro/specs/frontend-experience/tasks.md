@@ -225,7 +225,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
 - [ ] 6. Talk screen redesign
   _Model: Sonnet 5.5; crisis container (task 6.4): Opus 5.5, Supervised_
 
-  - [~] 6.1 Chat session and composer
+  - [-] 6.1 Chat session and composer
     - Read: design "Screens / 4. Talk", requirements R18.1-R18.10, R18.18
     - Create `src/chat/session.tsx` (provider: conversation state, turns, draft, conversation_id, corrections; persists across route changes in memory; clears on sign-out and account deletion). Rewrite `src/chat/Composer.tsx`: auto-growing textarea, Enter sends / Shift+Enter newline, 4000-char limit counter shown near limit, disabled while sending, draft kept on error. Update chat hook to pass dismissed_insights from session.corrections.
     - Files: `src/chat/session.tsx`, `src/chat/Composer.tsx`

@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import i18n from "../i18n";
 import { server } from "../mocks/server";
 import { ChatScreen } from "./ChatScreen";
+import { ChatSessionProvider } from "./session";
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => server.resetHandlers());
@@ -46,7 +47,9 @@ function renderChat() {
   const qc = new QueryClient();
   return render(
     <QueryClientProvider client={qc}>
-      <ChatScreen />
+      <ChatSessionProvider>
+        <ChatScreen />
+      </ChatSessionProvider>
     </QueryClientProvider>,
   );
 }
@@ -129,7 +132,7 @@ describe("ChatScreen", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "I could not reach MindMate right now",
     );
-    expect(screen.getByText("hello there")).toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toHaveValue("hello there");
 
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("recovered")).toBeInTheDocument();
@@ -183,7 +186,7 @@ describe("ChatScreen", () => {
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("about 12 seconds");
     expect(alert).not.toHaveTextContent("could not reach MindMate");
-    expect(screen.getByText("please answer")).toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toHaveValue("please answer");
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("back again")).toBeInTheDocument();
   });

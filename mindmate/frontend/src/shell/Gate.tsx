@@ -9,6 +9,7 @@ import type { ConsentRecord } from "../api/types";
 import { useAuth } from "../auth/context";
 import { LoginScreen } from "../auth/LoginScreen";
 import { ChatScreen } from "../chat/ChatScreen";
+import { ChatSessionProvider } from "../chat/session";
 import { ConsentScreen } from "../consent/ConsentScreen";
 import { DashboardScreen } from "../dashboard/DashboardScreen";
 import { HelpScreen } from "../help/HelpScreen";
@@ -156,8 +157,9 @@ export function Gate() {
   }
 
   // The app navigation shows whenever the user is ready, including on /help.
+  // The chat session wraps every state (Help included) so a conversation survives navigation.
   return (
-    <>
+    <ChatSessionProvider>
       <Header ready={ready} />
       {status === "dev" && (
         <div className="px-4 pt-3 md:px-6">
@@ -173,6 +175,6 @@ export function Gate() {
         </main>
       </div>
       <RouteFocus stateKey={stateKey} />
-    </>
+    </ChatSessionProvider>
   );
 }

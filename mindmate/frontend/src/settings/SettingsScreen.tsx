@@ -6,6 +6,7 @@ import { ApiError } from "../api/client";
 import { CONSENT_KEY, useDeleteAccount, useExportData } from "../api/hooks";
 import type { ConsentRecord, ExportBundle } from "../api/types";
 import { useAuth } from "../auth/context";
+import { useChatSession } from "../chat/session";
 
 const FOCUS =
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
@@ -128,6 +129,7 @@ export function SettingsScreen() {
   const qc = useQueryClient();
   const exportData = useExportData();
   const del = useDeleteAccount();
+  const chat = useChatSession();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
 
@@ -148,6 +150,7 @@ export function SettingsScreen() {
         deleting.current = false;
       },
       onSuccess: async () => {
+        chat.clear(); // the conversation is deleted with the account
         if (status === "dev") {
           // No login in dev mode: drop cached data and show the consent screen again.
           qc.removeQueries({ predicate: (q) => q.queryKey[0] !== CONSENT_KEY[0] });

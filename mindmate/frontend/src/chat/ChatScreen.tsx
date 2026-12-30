@@ -1,36 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ApiError } from "../api/client";
-import { useOpener, useSendChat } from "../api/hooks";
-import type { HistoryTurnOut, UiLanguage } from "../api/types";
-import { Composer, MAX_CHARS } from "./Composer";
+import { useOpener } from "../api/hooks";
+import type { UiLanguage } from "../api/types";
+import { Composer } from "./Composer";
 import { MessageBubble } from "./MessageBubble";
-
-const HISTORY_TURNS = 10;
-
-interface Turn {
-  id: number;
-  role: "user" | "assistant";
-  text: string;
-  act: string | null;
-}
-
-interface Failed {
-  message: string;
-  history: HistoryTurnOut[];
-  rateLimited: boolean;
-  retryAfter?: number;
-}
-
-function toHistory(turns: Turn[]): HistoryTurnOut[] {
-  return turns.slice(-HISTORY_TURNS).map((t) => {
-    const text = t.text.slice(0, MAX_CHARS);
-    return t.role === "assistant"
-      ? { text, role: "assistant", act: t.act }
-      : { text, role: "user" };
-  });
-}
+import { useChatSession } from "./session";
 
 function prefersReducedMotion(): boolean {
   return (
@@ -43,73 +18,19 @@ export function ChatScreen() {
   const { t, i18n } = useTranslation();
   const language: UiLanguage = i18n.language === "roman_ur" ? "roman_ur" : "en";
 
-  const [turns, setTurns] = useState<Turn[]>([]);
-  // Opener text kept once the conversation starts, so a later language switch
-  // does not change the first message.
-  const [frozenOpener, setFrozenOpener] = useState<string | null>(null);
-  const [text, setText] = useState("");
-  const [failed, setFailed] = useState<Failed | null>(null);
-  // Server-issued id, taken from the first reply and sent with every later message.
-  const [conversationId, setConversationId] = useState<string | null>(null);
-  const nextId = useRef(1);
+  // Turns, draft, conversation id and sending live in the session, so they survive route changes.
+  const session = useChatSession();
+  const { turns, draft, setDraft, sending, failed, frozenOpener } = session;
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const logRef = useRef<HTMLDivElement | null>(null);
 
-  const send = useSendChat();
   const started = turns.length > 0;
   const opener = useOpener(language, !started);
   const openerText = started ? frozenOpener : (opener.data?.opener ?? null);
   const showEmptyState = !started && (opener.isError || (opener.isSuccess && !openerText));
 
-  // The opener is an assistant turn (no act) at the head of the history.
-  const openerTurn: Turn[] = openerText
-    ? [{ id: 0, role: "assistant", text: openerText, act: null }]
-    : [];
-
-  const submit = (message: string, history: HistoryTurnOut[]) => {
-    setFailed(null);
-    send.mutate(
-      { message, history, conversation_id: conversationId },
-      {
-        onSuccess: (reply) => {
-          if (reply.conversation_id) setConversationId(reply.conversation_id);
-          setTurns((l) => [
-            ...l,
-            {
-              id: nextId.current++,
-              role: "assistant",
-              text: reply.reply,
-              act: reply.dialogue_act ?? null,
-            },
-          ]);
-        },
-        onError: (err) =>
-          setFailed({
-            message,
-            history,
-            rateLimited: err instanceof ApiError && err.status === 429,
-            retryAfter: err instanceof ApiError ? err.retryAfter : undefined,
-          }),
-      },
-    );
-  };
-
-  const onSend = () => {
-    const message = text.trim().slice(0, MAX_CHARS);
-    if (!message || send.isPending) return;
-    const history = toHistory([...openerTurn, ...turns]);
-    if (!started) setFrozenOpener(openerText);
-    setTurns((l) => [
-      ...l,
-      { id: nextId.current++, role: "user", text: message, act: null },
-    ]);
-    setText("");
-    submit(message, history);
-  };
-
-  const onRetry = () => {
-    if (failed && !send.isPending) submit(failed.message, failed.history);
-  };
+  const onSend = () => session.sendMessage(draft, openerText);
+  const onRetry = () => session.retry(openerText);
 
   // Follow the newest message.
   useEffect(() => {
@@ -120,14 +41,14 @@ export function ChatScreen() {
     } else {
       el.scrollTop = el.scrollHeight;
     }
-  }, [turns, openerText, send.isPending, failed]);
+  }, [turns, openerText, sending, failed]);
 
   // Return focus to the composer once a reply (or error) arrives.
   const wasPending = useRef(false);
   useEffect(() => {
-    if (wasPending.current && !send.isPending) inputRef.current?.focus();
-    wasPending.current = send.isPending;
-  }, [send.isPending]);
+    if (wasPending.current && !sending) inputRef.current?.focus();
+    wasPending.current = sending;
+  }, [sending]);
 
   return (
     <section className="mx-auto flex h-[calc(100dvh-9rem)] min-h-96 max-w-2xl flex-col">
@@ -151,7 +72,7 @@ export function ChatScreen() {
               {m.text}
             </MessageBubble>
           ))}
-          {send.isPending && (
+          {sending && (
             <li className="flex justify-start">
               <div
                 role="status"
@@ -161,7 +82,7 @@ export function ChatScreen() {
               </div>
             </li>
           )}
-          {failed && !send.isPending && (
+          {failed && !sending && (
             <li className="flex justify-start">
               <div
                 role="alert"
@@ -191,10 +112,10 @@ export function ChatScreen() {
       </div>
 
       <Composer
-        value={text}
-        onChange={setText}
+        value={draft}
+        onChange={setDraft}
         onSend={onSend}
-        disabled={send.isPending}
+        sending={sending}
         inputRef={inputRef}
       />
     </section>
