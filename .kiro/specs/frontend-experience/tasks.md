@@ -269,7 +269,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/mood/CheckInScreen.test.tsx`
     - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.5, 21.6, 21.7, 21.8, 21.9_
 
-  - [~] 7.2 Trends screen
+  - [x] 7.2 Trends screen
     - Read: design "Screens / 8. Trends", requirements R22
     - Create `src/dashboard/TrendsScreen.tsx`, `src/dashboard/TrendSummary.tsx`, `src/dashboard/MoodChart.tsx` (lazy-loaded Recharts). TrendSummary: hedged sentence from trend.label and trend.n, "Not enough data yet" with days-needed from trend.mk_min_n. S/z/p/slope in a Disclosure. No diagnosis. Keep chart design from current DashboardScreen.
     - Files: `src/dashboard/TrendsScreen.tsx`, `src/dashboard/TrendSummary.tsx`, `src/dashboard/MoodChart.tsx`

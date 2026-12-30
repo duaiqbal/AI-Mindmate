@@ -114,24 +114,25 @@ describe("dashboard screen", () => {
       }),
     );
     renderAt("/dashboard");
-    expect(await screen.findByText("Last 7 days")).toBeInTheDocument();
-    expect(screen.getByText("2025-01-01: average mood 3.5 (2 entries)")).toBeInTheDocument();
-    expect(screen.getByText("2025-01-02: average mood 4 (1 entries)")).toBeInTheDocument();
-    expect(query).toBe("?window_days=7");
-  });
+    expect(await screen.findByText("Your check-ins over the last 7 days. Higher means a better mood.")).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: /2 days with a check-in/ }, { timeout: 15000 })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "2025-01-01" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "3.5" })).toBeInTheDocument();
+    expect(query).toBe("?window_days=30");
+  }, 20000);
 
   it("shows the empty state when points is empty", async () => {
     server.use(
       http.get("*/v1/mood/trends", () => HttpResponse.json({ window_days: 7, points: [] })),
     );
     renderAt("/dashboard");
-    expect(await screen.findByText("No mood entries yet.")).toBeInTheDocument();
+    expect(await screen.findByText("No check-ins in the last 7 days")).toBeInTheDocument();
   });
 
   it("shows an alert when loading fails", async () => {
     server.use(http.get("*/v1/mood/trends", () => new HttpResponse(null, { status: 500 })));
     renderAt("/dashboard");
-    expect(await screen.findByRole("alert")).toHaveTextContent("could not load your mood trend");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Your trends didn't load.");
   });
 });
 

@@ -1,6 +1,6 @@
 {
   "app": { "title": "MindMate", "tagline": "Sochne ke liye aik jagah." },
-  "_review": "PENDING HUMAN REVIEW: Roman Urdu strings for keys nav.talk, nav.checkIn, nav.patterns, nav.trends, nav.memory, shell.*, patterns.*, checkin.*, mood.scale.*, help.*, insight.*, auth.*, why.*, chat.slow, chat.title, chat.emptyTitle, chat.offline, chat.canSendAgain were drafted by the developer and need a native-speaker review.",
+  "_review": "PENDING HUMAN REVIEW: Roman Urdu strings for keys nav.talk, nav.checkIn, nav.patterns, nav.trends, nav.memory, trends.*, shell.*, patterns.*, checkin.*, mood.scale.*, help.*, insight.*, auth.*, why.*, chat.slow, chat.title, chat.emptyTitle, chat.offline, chat.canSendAgain were drafted by the developer and need a native-speaker review.",
   "nav": { "chat": "Baat cheet", "mood": "Mood", "dashboard": "Dashboard", "memory": "Meri yaaddasht", "settings": "Settings", "talk": "Baat karein", "checkIn": "Check-in", "patterns": "Rujhanat", "trends": "Trends" },
   "shell": { "skip": "Content par jayein", "helpNow": "Abhi madad", "settings": "Settings", "navLabel": "Main menu", "devNotice": "Developer mode: sign-in nahi, sirf test data. Asal istemal ke liye nahi.", "declinedTitle": "Koi baat nahi", "declinedBody": "MindMate ko kaam karne ke liye aap ki razamandi chahiye. Aap jab chahein apna iraada badal sakte hain.", "declinedBack": "Wapas jayein" },
   "patterns": {
@@ -90,7 +90,39 @@
   },
   "mood": { "scale": { "1": "Bohat low", "2": "Low", "3": "Theek thaak", "4": "Acha", "5": "Bohat acha" } },
   "checkin": { "title": "Check-in", "intro": "Apni halat ka chhota sa note, sirf agar aap chahein.", "prompt": "Is waqt mood kaisa hai?", "scaleHint": "1 ka matlab bohat low, 5 ka matlab bohat acha.", "noteLabel": "Note likhein (zaroori nahi)", "save": "Check-in save karein", "saving": "Save ho raha hai…", "chooseFirst": "Pehle scale par koi point chunein.", "saved": "{{time}} par save ho gaya.", "error": "Ye save nahi hua. Aap ka intikhab aur note yahin mojood hain.", "todayTitle": "Aaj", "todayEmpty": "Aaj abhi kuch save nahi hua.", "todayLoading": "Aaj ke check-ins load ho rahe hain…", "todayError": "Aaj ke check-ins load nahi huay." },
-  "dashboard": { "title": "Dashboard", "trend": "Aap ka mood trend", "empty": "Abhi koi mood entry nahi.", "loading": "Aap ka mood trend load ho raha hai...", "error": "Mood trend load nahi ho saka. Dobara koshish karein.", "window": "Pichhle {{days}} din", "pointSummary": "{{day}}: ausat mood {{average}} ({{count}} entries)" },
+  "trends": {
+    "title": "Trends",
+    "intro": "Pichhle {{days}} din ke aap ke check-ins. Upar ka matlab behtar mood.",
+    "loading": "Aap ke check-ins load ho rahe hain…",
+    "error": "Trends load nahi huay.",
+    "retry": "Dobara koshish karein",
+    "emptyTitle": "Pichhle {{days}} din mein koi check-in nahi",
+    "emptyBody": "Jab aap check-in karein ge, aap ke din yahan nazar aayen ge.",
+    "goCheckIn": "Check-in par jayein",
+    "rising": "Check-in wale pichhle {{n}} dinon mein aap ke check-ins halka sa upar jaate nazar aate hain.",
+    "falling": "Check-in wale pichhle {{n}} dinon mein aap ke check-ins halka sa neeche jaate nazar aate hain.",
+    "fallingTalk": "Agar chahein to is par baat kar sakte hain.",
+    "flat": "Check-in wale pichhle {{n}} dinon mein koi wazeh upar ya neeche ka rukh nazar nahi aata.",
+    "notEnough": "Trend dekhne ke liye {{days}} din ke andar kam az kam {{min}} dinon par check-in chahiye. Abhi tak: {{n}}.",
+    "notEnoughNoMin": "Trend dekhne ke liye abhi check-ins kaafi nahi. Abhi tak: {{n}}.",
+    "unavailable": "Abhi trend nahi nikala ja sakta.",
+    "scope": "Ye sirf aap ke check-ins ki baat hai, aur mazeed check-ins ke saath badal sakti hai.",
+    "daysCount": "Check-in wale din: {{n}}",
+    "how": {
+      "toggle": "Ye kaise nikala jata hai?",
+      "method": "MindMate aap ki rozana average par aik aam test (Mann-Kendall test) chalata hai jo mustaqil tabdeeli dekhta hai. Ye sirf tab koi rukh batata hai jab din kaafi hon aur nateeja is ke rules ke mutabiq wazeh ho.",
+      "higher": "Zyada value ka matlab behtar mood (1 bohat low, 5 bohat acha).",
+      "limits": "Is ke liye kam az kam {{min}} din aur p {{alpha}} se kam hona chahiye.",
+      "days": "Check-in wale din",
+      "slope": "Sen's slope (har check-in din ke points)",
+      "policy": "Rules: {{version}}. Ye hudood abhi aarzi hain aur un ka jaiza liya ja raha hai."
+    },
+    "chartLabel": "Rozana ausat mood, 1 (bohat low) se 5 (bohat acha) tak, {{count}} check-in wale din. Aakhri: {{latest}}, {{day}} ko.",
+    "tableCaption": "Rozana average",
+    "colDay": "Din",
+    "colAverage": "Average (1–5)",
+    "colCount": "Check-ins"
+  },
   "memory": { "title": "Yaaddasht", "empty": "Abhi kuch save nahi.", "delete": "Delete", "loading": "Aap ki save ki hui cheezein load ho rahi hain...", "loadError": "Save ki hui cheezein load nahi ho sakin. Dobara koshish karein.", "error": "Ye nahi ho saka. Dobara koshish karein.", "addLabel": "Koi baat likhein jo MindMate yaad rakhe", "add": "Shamil karein", "edit": "Tabdeel karein", "editLabel": "Save ki hui cheez tabdeel karein", "save": "Save karein", "cancel": "Cancel", "confirmDelete": "Kya ye save ki hui cheez delete karni hai?", "confirmDeleteYes": "Haan, delete karein" },
   "settings": { "title": "Settings", "language": "Zaban", "export": "Mera data export karein", "deleteAccount": "Mera account delete karein", "exportDone": "Aap ka data file download ho gayi.", "exportError": "Aap ka data export nahi ho saka. Dobara koshish karein.", "deleteDialogTitle": "Kya apna account delete karna hai?", "deleteDialogBody": "Is se aap ka account aur tamam save kiya hua data hamesha ke liye delete ho jaye ga. Ise wapas nahi liya ja sakta.", "deleteCancel": "Cancel", "deleteConfirm": "Haan, mera account delete karein", "deleteFailed": "Abhi aap ka account delete nahi ho saka. Baad mein dobara koshish karein.", "deleteUnavailable": "Account delete karna abhi mumkin nahi. Baad mein dobara koshish karein." }
 }

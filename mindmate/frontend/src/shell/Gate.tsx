@@ -11,7 +11,7 @@ import { LoginScreen } from "../auth/LoginScreen";
 import { ChatScreen } from "../chat/ChatScreen";
 import { ChatSessionProvider } from "../chat/session";
 import { ConsentScreen } from "../consent/ConsentScreen";
-import { DashboardScreen } from "../dashboard/DashboardScreen";
+import { TrendsScreen } from "../dashboard/TrendsScreen";
 import { HelpScreen } from "../help/HelpScreen";
 import { PatternsScreen } from "../insights/PatternsScreen";
 import { MemoryScreen } from "../memory/MemoryScreen";
@@ -59,7 +59,7 @@ function AppRoutes() {
       <Route path="/talk" element={<ChatScreen />} />
       <Route path="/check-in" element={<CheckInScreen />} />
       <Route path="/patterns" element={<PatternsScreen />} />
-      <Route path="/trends" element={<DashboardScreen />} />
+      <Route path="/trends" element={<TrendsScreen />} />
       <Route path="/memory" element={<MemoryScreen />} />
       <Route path="/settings" element={<SettingsScreen />} />
       <Route path="*" element={<Navigate to="/talk" replace />} />
