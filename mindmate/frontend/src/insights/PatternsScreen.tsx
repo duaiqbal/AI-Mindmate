@@ -68,7 +68,7 @@ export function PatternsScreen() {
   } else if (!data) {
     body = (
       <p role="status" className="flex items-center gap-2 text-base text-ink-muted">
-        <QuestionMark className="size-6 shrink-0 animate-pulse" />
+        <QuestionMark className="size-6 shrink-0 motion-safe:animate-pulse" />
         <span>{t("patterns.loading")}</span>
       </p>
     );

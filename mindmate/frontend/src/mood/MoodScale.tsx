@@ -41,7 +41,9 @@ export function MoodScale({
       e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
     if (delta === 0) return;
     e.preventDefault();
-    const current = value ?? (delta === 1 ? 0 : 6);
+    // With nothing chosen yet, start from the radio that has focus (Tab lands on the first).
+    const focused = Number((e.target as HTMLInputElement).value);
+    const current = value ?? (focused >= 1 && focused <= 5 ? focused : delta === 1 ? 0 : 6);
     const next = Math.min(5, Math.max(1, current + delta)) as MoodValue;
     onChange(next);
     ref.current?.querySelector<HTMLInputElement>(`input[value="${next}"]`)?.focus();

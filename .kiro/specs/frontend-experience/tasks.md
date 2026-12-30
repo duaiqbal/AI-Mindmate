@@ -333,7 +333,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
 - [ ] 10. Accessibility pass and performance budget
   _Model: Sonnet 5.5_
 
-  - [~] 10.1 Accessibility test file
+  - [x] 10.1 Accessibility test file
     - Read: design "Accessibility", requirements R31
     - Create `src/a11y/a11y.test.tsx`: visible focus on all interactive elements; focus management after route change and after card removal; aria-live regions present and announce; colour-independent meaning (disable CSS in tests); keyboard-only navigation of all UI_Primitives; text resize 200% (CSS transform in jsdom). Testing Library role queries only; no jest-axe.
     - Files: `src/a11y/a11y.test.tsx`
