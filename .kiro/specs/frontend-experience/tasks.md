@@ -33,14 +33,15 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     { "id": 0, "tasks": ["1.1"] },
     { "id": 1, "tasks": ["1.2", "1.3", "1.4", "2.1", "3.1"] },
     { "id": 2, "tasks": ["1.5", "2.2", "2.3", "3.2", "4.1"] },
-    { "id": 3, "tasks": ["1.6", "2.4", "3.3", "4.2"] },
+    { "id": 3, "tasks": ["1.6", "2.4", "3.3"] },
     { "id": 4, "tasks": ["1.7", "5.1", "7.1", "8.1"] },
     { "id": 5, "tasks": ["5.2", "6.1", "7.2", "8.2"] },
     { "id": 6, "tasks": ["5.3", "6.2", "7.3", "8.3"] },
     { "id": 7, "tasks": ["5.4", "6.3", "8.4"] },
     { "id": 8, "tasks": ["6.4", "9.1"] },
     { "id": 9, "tasks": ["10.1", "10.2"] },
-    { "id": 10, "tasks": ["10.3", "11"] }
+    { "id": 10, "tasks": ["4.2", "10.3"] },
+    { "id": 11, "tasks": ["11"] }
   ]
 }
 ```
@@ -171,7 +172,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
 - [ ] 4. Screenshot harness
   _Model: Sonnet 5.5_
 
-  - [~] 4.1 Install Playwright and harness skeleton
+  - [x] 4.1 Install Playwright and harness skeleton
     - Read: design "Screenshot harness", requirements R15.1-R15.5
     - Install `playwright@1.66.1` to devDependencies (one-line reason: render each screen to PNG for visual review without the owner running the app). Install Chromium shell to `D:\mm-dev\ms-playwright` using `PLAYWRIGHT_BROWSERS_PATH`. Create `mindmate/frontend/scripts/screenshots.mjs` and `scripts/lib/`: build in screenshot mode, start `vite preview`, capture shell and login only, stop server. Output PNGs to `D:\mm-dev\screens/`. Add `report.json`.
     - Files: `mindmate/frontend/scripts/screenshots.mjs`, `scripts/lib/*.mjs`, `package.json`, `package-lock.json`

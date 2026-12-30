@@ -1,0 +1,90 @@
+// Screenshot harness (task 4.1 skeleton: login + shell, phone, Dawn, English).
+// Usage: node scripts/screenshots.mjs [--only login,shell] [--quick] [--out <dir>]
+// Builds with `vite build --mode screenshot`, serves with `vite preview`, drives
+// one headless Chromium shell, one page at a time. Cleans up on every exit path.
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+process.env.PLAYWRIGHT_BROWSERS_PATH ??= "D:\\mm-dev\\ms-playwright";
+
+import { chromium } from "playwright";
+import { capture } from "./lib/capture.mjs";
+import { installGuards, onCleanup, runCleanup } from "./lib/cleanup.mjs";
+import { buildAndServe } from "./lib/server.mjs";
+
+const TIMEOUT_MS = 5 * 60 * 1000;
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+// `variant` picks the build: "login" needs a (placeholder, unused) Supabase
+// config so the app starts signed-out; "dev" has none and lands in dev mode.
+const SCREENS = [
+  { name: "login", variant: "login", route: "/", ready: "input[type=email]" },
+  { name: "shell", variant: "dev", route: "/chat", ready: "nav[aria-label=Primary]" },
+];
+const VARIANT_ENV = {
+  login: {
+    VITE_SUPABASE_URL: "http://127.0.0.1:9",
+    VITE_SUPABASE_ANON_KEY: "screenshot-placeholder-key",
+  },
+  dev: { VITE_SUPABASE_URL: "", VITE_SUPABASE_ANON_KEY: "" },
+};
+
+function parseArgs(argv) {
+  const args = { only: null, quick: false, out: "D:\\mm-dev\\screens" };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--quick") args.quick = true;
+    else if (a === "--only") args.only = (argv[++i] ?? "").split(",").filter(Boolean);
+    else if (a === "--out") args.out = argv[++i];
+    else throw new Error(`Unknown option: ${a}`);
+  }
+  return args;
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const screens = args.only ? SCREENS.filter((s) => args.only.includes(s.name)) : SCREENS;
+  if (screens.length === 0) throw new Error(`No screen matches --only ${args.only}`);
+  // Task 4.1 only has the phone/Dawn/English cell, so --quick equals the default.
+  const matrix = [{ lang: "en", theme: "dawn", viewport: "phone" }];
+
+  const report = { startedAt: new Date().toISOString(), quick: args.quick, captures: [], failures: [], notes: [] };
+  mkdirSync(args.out, { recursive: true });
+
+  const baseUrl = {};
+  for (const variant of [...new Set(screens.map((s) => s.variant))]) {
+    const srv = await buildAndServe({ root, variant, env: VARIANT_ENV[variant] });
+    onCleanup(() => srv.stop());
+    baseUrl[variant] = srv.url;
+    report.notes.push(`${variant}: mockServiceWorker.js in screenshot build = ${srv.hasWorker}`);
+  }
+
+  const browser = await chromium.launch({ headless: true });
+  onCleanup(() => browser.close());
+
+  for (const screen of screens) {
+    for (const cell of matrix) {
+      const entry = await capture(browser, baseUrl, screen, cell, args.out);
+      report.captures.push(entry);
+      if (!entry.ok) report.failures.push(entry);
+      console.log(`${entry.ok ? "ok  " : "FAIL"} ${entry.file}`);
+    }
+  }
+
+  report.finishedAt = new Date().toISOString();
+  writeFileSync(path.join(args.out, "report.json"), JSON.stringify(report, null, 2));
+  return report.failures.length === 0 ? 0 : 1;
+}
+
+const clearTimer = installGuards(TIMEOUT_MS);
+let code = 1;
+try {
+  code = await main();
+} catch (err) {
+  console.error(err?.stack ?? err);
+} finally {
+  clearTimer();
+  await runCleanup();
+}
+process.exit(code);
