@@ -140,7 +140,7 @@ describe("memory screen", () => {
   it("shows the empty state", async () => {
     server.use(http.get("*/v1/memory", () => HttpResponse.json({ items: [] })));
     renderAt("/memory");
-    expect(await screen.findByText("Nothing saved yet.")).toBeInTheDocument();
+    expect(await screen.findByText("Nothing here yet.")).toBeInTheDocument();
   });
 
   it("adds an item with POST /v1/memory", async () => {
@@ -153,7 +153,7 @@ describe("memory screen", () => {
       }),
     );
     renderAt("/memory");
-    fireEvent.change(await screen.findByLabelText("Add something for MindMate to remember"), {
+    fireEvent.change(await screen.findByLabelText("Something you'd like MindMate to keep"), {
       target: { value: "likes tea" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Add" }));
@@ -171,7 +171,7 @@ describe("memory screen", () => {
     );
     renderAt("/memory");
     fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
-    fireEvent.change(screen.getByLabelText("Edit saved item"), {
+    fireEvent.change(screen.getByLabelText("Edit this note"), {
       target: { value: "likes coffee" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -191,9 +191,9 @@ describe("memory screen", () => {
     );
     renderAt("/memory");
     fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
-    expect(screen.getByText("Delete this saved item?")).toBeInTheDocument();
+    expect(screen.getByText("Delete this note? This can't be undone.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.queryByText("Delete this saved item?")).not.toBeInTheDocument();
+    expect(screen.queryByText("Delete this note? This can't be undone.")).not.toBeInTheDocument();
     expect(deletes).toBe(0);
 
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
@@ -204,7 +204,7 @@ describe("memory screen", () => {
   it("shows an alert when the list cannot be loaded", async () => {
     server.use(http.get("*/v1/memory", () => new HttpResponse(null, { status: 500 })));
     renderAt("/memory");
-    expect(await screen.findByRole("alert")).toHaveTextContent("could not load your saved items");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Your notes didn't load.");
   });
 });
 

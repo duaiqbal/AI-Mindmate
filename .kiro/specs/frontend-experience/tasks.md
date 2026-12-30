@@ -303,7 +303,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/consent/ConsentScreen.test.tsx`
     - _Requirements: 24.1, 24.2, 24.3, 24.4, 24.5, 24.6, 24.7, 24.8, 24.9, 24.10_
 
-  - [~] 8.3 Memory screen
+  - [x] 8.3 Memory screen
     - Read: design "Screens / 10. What I remember", requirements R25
     - Rewrite `src/memory/MemoryScreen.tsx`: list with edit and delete, empty state, plain explanation of what is remembered. Keep existing API hooks.
     - Files: `src/memory/MemoryScreen.tsx`
