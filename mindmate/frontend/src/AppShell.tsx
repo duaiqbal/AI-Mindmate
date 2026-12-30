@@ -2,10 +2,12 @@ import { useTranslation } from "react-i18next";
 
 import { useHtmlDirection } from "./i18n/useHtmlDirection";
 import { Gate } from "./shell/Gate";
+import { useTheme } from "./theme/useTheme";
 
 /** Skip link first, then the gate (header, notices, navigation, `main#main`). */
 export default function AppShell() {
   useHtmlDirection();
+  useTheme();
   const { t } = useTranslation();
   return (
     <div className="flex h-dvh flex-col bg-paper text-ink">

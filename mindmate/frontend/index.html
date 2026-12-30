@@ -3,8 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="" />
     <link rel="icon" type="image/svg+xml" href="/src/brand/favicon.svg" />
     <title>MindMate AI</title>
+    <script id="pre-paint">
+      (function () {
+        try {
+          var d = document.documentElement;
+          var t = localStorage.getItem("mindmate.theme");
+          if (t !== "dawn" && t !== "dusk") {
+            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dusk" : "dawn";
+          }
+          d.setAttribute("data-theme", t);
+          var l = localStorage.getItem("mindmate.lang");
+          d.setAttribute("lang", l === "roman_ur" ? "ur-Latn" : "en");
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

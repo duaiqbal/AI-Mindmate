@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 
+import { setLanguage } from "./i18n/language";
 import { SUPPORTED_LANGUAGES, type AppLanguage } from "./i18n/languages";
 
 const LABELS: Record<AppLanguage, string> = {
@@ -16,7 +17,7 @@ export function LanguageSwitcher() {
           key={lang}
           type="button"
           aria-pressed={i18n.language === lang}
-          onClick={() => void i18n.changeLanguage(lang)}
+          onClick={() => void setLanguage(lang)}
           className={
             i18n.language === lang
               ? "min-h-11 rounded-xl bg-primary px-3 text-on-primary"

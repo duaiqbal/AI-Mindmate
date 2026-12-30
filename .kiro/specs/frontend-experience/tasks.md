@@ -48,7 +48,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
 
 ## Tasks
 
-- [ ] 1. Design foundation
+- [x] 1. Design foundation
   _Model: Opus 5.5. This task sets tokens, fonts, components and the shell that all other tasks build on._
 
   - [x] 1.1 Baseline, decision record and dependency verification
@@ -99,7 +99,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/shell/shell.test.tsx && node_modules\.bin\tsc.cmd -b`
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11, 6.12, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6_
 
-  - [~] 1.7 Theme module and pre-paint script
+  - [x] 1.7 Theme module and pre-paint script
     - Read: design "Runtime modes", requirements R1.6, R1.7, R1.8
     - Create `src/theme/theme.ts`, `src/theme/useTheme.ts`, `src/theme/useThemeTokens.ts`. Persist theme choice in `localStorage["mindmate.theme"]`. Add inline `<script>` in `index.html` that reads the stored theme and language and applies `data-theme` and `lang` before first paint. Update `perf-budget.json` with initial budget (main chunk < 100 kB, total JS < 300 kB, CSS < 30 kB).
     - Files: `src/theme/theme.ts`, `src/theme/useTheme.ts`, `src/theme/useThemeTokens.ts`, `index.html`, `mindmate/frontend/perf-budget.json`
@@ -287,7 +287,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
 - [ ] 8. Login, consent, memory, settings and Help now
   _Model: Sonnet 5.5_
 
-  - [~] 8.1 Login screen
+  - [-] 8.1 Login screen
     - Read: design "Screens / 2. Login", requirements R23
     - Rewrite `src/auth/LoginScreen.tsx`: centered column, MindMate mark and wordmark (Literata), h1 from copy, two-sentence what/not, raised card with existing Supabase sign-in/sign-up, privacy note, Help now link. States: sign-in, sign-up (password hint "At least 8 characters."), busy, failed (no provider detail, no password), confirm-email. Errors move focus to alert.
     - Files: `src/auth/LoginScreen.tsx`

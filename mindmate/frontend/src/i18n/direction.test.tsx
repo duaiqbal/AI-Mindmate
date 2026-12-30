@@ -48,7 +48,8 @@ describe("language + direction (en + roman_ur, both LTR)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Roman Urdu" }));
     await Promise.resolve();
     expect(document.documentElement.getAttribute("dir")).toBe("ltr");
-    expect(document.documentElement.getAttribute("lang")).toBe("roman_ur");
+    expect(document.documentElement.getAttribute("lang")).toBe("ur-Latn");
+    expect(localStorage.getItem("mindmate.lang")).toBe("roman_ur");
   });
 
   it("offers exactly two languages", async () => {
