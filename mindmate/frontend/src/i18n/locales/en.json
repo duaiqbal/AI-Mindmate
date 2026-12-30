@@ -3,6 +3,24 @@
   "nav": { "chat": "Chat", "mood": "Mood", "dashboard": "Dashboard", "memory": "What I remember", "settings": "Settings", "talk": "Talk", "checkIn": "Check-in", "patterns": "Patterns", "trends": "Trends" },
   "shell": { "skip": "Skip to content", "helpNow": "Help now", "settings": "Settings", "navLabel": "Main", "devNotice": "Developer mode: no sign-in, test data only. Not for real use.", "declinedTitle": "That's okay", "declinedBody": "MindMate needs your agreement to work. You can change your mind whenever you like.", "declinedBack": "Go back" },
   "patterns": { "title": "Patterns", "placeholder": "Patterns you and MindMate notice together will appear here." },
+  "insight": {
+    "label": "A question, not a conclusion",
+    "basisDays": "Based on what you wrote on {{count}} different days",
+    "basisEarlier": "Based on things you wrote earlier",
+    "yourWords": "Your words",
+    "notRight": "That's not right",
+    "removed": "Thanks for telling me. MindMate won't suggest this again.",
+    "failed": "That didn't save. Please try again.",
+    "how": {
+      "toggle": "How was this worked out?",
+      "compare": "MindMate compared your messages that mention this topic with your other messages, and checked how often this feeling came up in each.",
+      "spread": "A question is only offered when the topic has come up on several different days, spread over time.",
+      "scores": "Scores from 0 to 1 (higher means a clearer link): {{primary}}, and {{jeffreys}} on a second check with a different starting assumption.",
+      "bar": "Both had to pass a bar. The bar gets stricter when many topic and feeling pairs are checked at once, so chance matches are less likely to show up.",
+      "policy": "Rules: {{version}}. The numbers in these rules are placeholders that are still being reviewed."
+    },
+    "rules": { "noCause": "This means the two came up together. It doesn't mean one causes the other." }
+  },
   "help": { "title": "Help now", "placeholder": "Support information is being prepared." },
   "consent": {
     "title": "Before we begin",

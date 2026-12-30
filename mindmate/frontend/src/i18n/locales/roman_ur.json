@@ -1,9 +1,27 @@
 {
   "app": { "title": "MindMate", "tagline": "Sochne ke liye aik jagah." },
-  "_review": "PENDING HUMAN REVIEW: Roman Urdu strings for keys nav.talk, nav.checkIn, nav.patterns, nav.trends, nav.memory, shell.*, patterns.*, help.* were drafted by the developer and need a native-speaker review.",
+  "_review": "PENDING HUMAN REVIEW: Roman Urdu strings for keys nav.talk, nav.checkIn, nav.patterns, nav.trends, nav.memory, shell.*, patterns.*, help.*, insight.* were drafted by the developer and need a native-speaker review.",
   "nav": { "chat": "Baat cheet", "mood": "Mood", "dashboard": "Dashboard", "memory": "Meri yaaddasht", "settings": "Settings", "talk": "Baat karein", "checkIn": "Check-in", "patterns": "Rujhanat", "trends": "Trends" },
   "shell": { "skip": "Content par jayein", "helpNow": "Abhi madad", "settings": "Settings", "navLabel": "Main menu", "devNotice": "Developer mode: sign-in nahi, sirf test data. Asal istemal ke liye nahi.", "declinedTitle": "Koi baat nahi", "declinedBody": "MindMate ko kaam karne ke liye aap ki razamandi chahiye. Aap jab chahein apna iraada badal sakte hain.", "declinedBack": "Wapas jayein" },
   "patterns": { "title": "Rujhanat", "placeholder": "Jo rujhanat aap aur MindMate mil kar dekhein ge wo yahan nazar aayenge." },
+  "insight": {
+    "label": "Sawal hai, faisla nahi",
+    "basisDays": "Aap ki {{count}} alag dinon ki baaton se",
+    "basisEarlier": "Aap ki pehle likhi baaton se",
+    "yourWords": "Aap ke alfaaz",
+    "notRight": "Ye theek nahi",
+    "removed": "Batane ka shukriya. MindMate ye dobara nahi kahe ga.",
+    "failed": "Ye save nahi hua. Dobara koshish karein.",
+    "how": {
+      "toggle": "Ye kaise samjha gaya?",
+      "compare": "MindMate ne wo messages jin mein ye topic aaya, aap ke baqi messages se milaye, aur dekha ke dono mein ye jazba kitni baar aaya.",
+      "spread": "Sawal tabhi poocha jata hai jab ye topic kai alag dinon par, waqt ke saath saath aaya ho.",
+      "scores": "0 se 1 tak score (zyada ka matlab zyada wazeh taalluq): {{primary}}, aur mukhtalif shuruati andaze wali doosri check mein {{jeffreys}}.",
+      "bar": "Dono ko aik had paar karni thi. Jab aik saath bohat se topic aur jazbaat ke jore check hon to ye had sakht ho jati hai, taake ittefaqi milaap kam nazar aayen.",
+      "policy": "Rules: {{version}}. In rules ke numbers abhi aarzi hain aur un ka jaiza liya ja raha hai."
+    },
+    "rules": { "noCause": "Is ka matlab hai ke ye dono saath saath aaye. Is ka ye matlab nahi ke aik doosre ki wajah hai." }
+  },
   "help": { "title": "Abhi madad", "placeholder": "Madad ki maloomat tayyar ki ja rahi hain." },
   "consent": {
     "title": "Shuru karne se pehle",

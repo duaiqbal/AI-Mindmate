@@ -107,7 +107,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/theme/prePaint.test.ts && node_modules\.bin\vite.cmd build > D:\mm-dev\tmp\t17.log 2>&1; Get-Content D:\mm-dev\tmp\t17.log -Tail 10`
     - _Requirements: 1.6, 1.7, 1.8_
 
-- [ ] 2. API layer, mocks and contract check
+- [x] 2. API layer, mocks and contract check
   _Model: Sonnet 5.5_
 
   - [x] 2.1 TypeScript types and endpoint table
@@ -134,7 +134,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/mocks/handlers.test.ts`
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9_
 
-  - [-] 2.4 Contract check and dist/budget checks
+  - [x] 2.4 Contract check and dist/budget checks
     - Read: design "Mocks and the contract check / Contract check", requirements R11
     - Create `mindmate/backend/tools/export_api_contract.py`. Run it once to generate `src/api/contract/openapi.json`. Create `src/api/contract/validate.ts`. Create `src/api/contract/contract.test.ts`. Create `mindmate/backend/tests/test_api_contract_snapshot.py`. Create `mindmate/frontend/scripts/check-dist.mjs` (no SAMPLE text, no mockServiceWorker.js in dist/). Create `mindmate/frontend/scripts/check-budget.mjs` with `perf-budget.json`.
     - Files: `mindmate/backend/tools/export_api_contract.py`, `mindmate/backend/tests/test_api_contract_snapshot.py`, `src/api/contract/openapi.json`, `src/api/contract/validate.ts`, `src/api/contract/contract.test.ts`, `mindmate/frontend/scripts/check-dist.mjs`, `mindmate/frontend/scripts/check-budget.mjs`, `mindmate/frontend/perf-budget.json`
@@ -191,7 +191,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
 - [ ] 5. Insight card and Patterns screen
   _Model: Sonnet 5.5_
 
-  - [~] 5.1 InsightCard shared component
+  - [x] 5.1 InsightCard shared component
     - Read: design "Screens / 6. Insight card", requirements R16
     - Create `src/insights/InsightCard.tsx`: role="article", accessible name from the question, Literata question text, "Based on N days", quoted evidence snippets with dates, "How was this worked out?" Disclosure (message-level comparison explained in plain English, Bonferroni correction in plain English, policy version, placeholder note), "That's not right" button. No diagnosis wording, no score outside the Disclosure. `cardUnfold` animation. After correction: confirmation line, focus management, aria-live announcement.
     - Files: `src/insights/InsightCard.tsx`
@@ -199,7 +199,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/insights/InsightCard.test.tsx`
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8, 16.9, 16.10, 16.11, 16.12_
 
-  - [~] 5.2 Patterns screen
+  - [-] 5.2 Patterns screen
     - Read: design "Screens / 6. Insight card and Patterns", requirements R17
     - Create `src/insights/PatternsScreen.tsx`: h1 (focused on route change), header explanation paragraph, useInsights hook, states: loading, empty ("Patterns appear once you have shared your thoughts across several days. There is nothing to review yet."), error, 403 consent message, list of InsightCard. After correction: focus moves to next card or h1 if none remain. Document title.
     - Files: `src/insights/PatternsScreen.tsx`
