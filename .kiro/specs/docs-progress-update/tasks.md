@@ -94,7 +94,7 @@ One task updates the defense docs and the master plan to match the code, git his
     - Verify per the rules above: numbers match sources or `D:\mm-dev\tmp\` scripts, grep finds no invented phone number or URL, UNVERIFIED items listed.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 7.11, 7.12, 7.14, 7.15, 7.16_
 
-  - [ ] 4.2 Guide part 2: reasoning, language model and output checks
+  - [x] 4.2 Guide part 2: reasoning, language model and output checks
     - Append to the file after part 1. Do not edit part 1 except to fix a table-of-contents link.
     - Module 6 Decision table: YAML rules, precedence.
     - Module 7 Evidence store and pattern insights: Beta-Binomial, message-level counting, the Bonferroni-style correction with a worked example of the corrected threshold.
