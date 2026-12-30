@@ -1,6 +1,6 @@
 {
   "app": { "title": "MindMate", "tagline": "Sochne ke liye aik jagah." },
-  "_review": "PENDING HUMAN REVIEW: Roman Urdu strings for keys nav.talk, nav.checkIn, nav.patterns, nav.trends, nav.memory, shell.*, patterns.*, help.*, insight.* were drafted by the developer and need a native-speaker review.",
+  "_review": "PENDING HUMAN REVIEW: Roman Urdu strings for keys nav.talk, nav.checkIn, nav.patterns, nav.trends, nav.memory, shell.*, patterns.*, help.*, insight.*, auth.* were drafted by the developer and need a native-speaker review.",
   "nav": { "chat": "Baat cheet", "mood": "Mood", "dashboard": "Dashboard", "memory": "Meri yaaddasht", "settings": "Settings", "talk": "Baat karein", "checkIn": "Check-in", "patterns": "Rujhanat", "trends": "Trends" },
   "shell": { "skip": "Content par jayein", "helpNow": "Abhi madad", "settings": "Settings", "navLabel": "Main menu", "devNotice": "Developer mode: sign-in nahi, sirf test data. Asal istemal ke liye nahi.", "declinedTitle": "Koi baat nahi", "declinedBody": "MindMate ko kaam karne ke liye aap ki razamandi chahiye. Aap jab chahein apna iraada badal sakte hain.", "declinedBack": "Wapas jayein" },
   "patterns": {
@@ -44,14 +44,21 @@
     "checking": "Aap ki settings check ho rahi hain..."
   },
   "auth": {
+    "heading": "Sukoon se sochne ki aik jagah",
+    "whatItIs": "MindMate aap ke din par sochne mein saath deta hai: ye sunta hai, aur andaza lagane se pehle poochta hai.",
+    "rules": { "notClinical": "Ye doctor ya counsellor nahi hai, aur kabhi diagnosis nahi karta." },
     "signInTitle": "Sign in karein",
     "signUpTitle": "Apna account banayein",
     "email": "Email",
     "password": "Password",
+    "passwordHint": "Kam az kam 8 huroof.",
     "signIn": "Sign in",
+    "signingIn": "Sign in ho raha hai…",
     "createAccount": "Account banayein",
-    "switchToSignUp": "Account banayein",
-    "switchToSignIn": "Sign in",
+    "creating": "Account ban raha hai…",
+    "switchToSignUp": "Naye hain? Account banayein",
+    "switchToSignIn": "Pehle se account hai? Sign in karein",
+    "privacy": "Jo aap yahan likhte hain, wo sirf aap ka account parh sakta hai. Aap jab chahein sab kuch download ya delete kar sakte hain.",
     "errorSignIn": "Sign in nahi ho saka. Apna email aur password check karke dobara koshish karein.",
     "errorSignUp": "Account nahi ban saka. Apni tafseelat check karke dobara koshish karein.",
     "confirmEmail": "Account ban gaya. Agar email confirm karni ho to apna inbox dekhein, phir sign in karein.",

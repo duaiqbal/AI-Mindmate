@@ -86,7 +86,10 @@ describe("auth and consent flow", () => {
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "wrong-password" } });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("We couldn't sign you in.");
     expect(alert).not.toHaveTextContent("wrong-password");
+    await waitFor(() => expect(alert).toHaveFocus());
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("A quiet place to think things through");
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "right-password" } });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByRole("navigation", { name: "Main" })).toBeInTheDocument();
