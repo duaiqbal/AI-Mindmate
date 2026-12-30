@@ -50,7 +50,7 @@ export function DashboardScreen() {
                 <YAxis domain={[1, 5]} />
                 <Tooltip />
                 {/* data-blue is used for the chart series (AA for graphics) */}
-                <Line type="monotone" dataKey="average_mood" stroke="#5F7F96" />
+                <Line type="monotone" dataKey="average_mood" stroke="var(--sk-primary)" />
               </LineChart>
             </ResponsiveContainer>
           </div>
