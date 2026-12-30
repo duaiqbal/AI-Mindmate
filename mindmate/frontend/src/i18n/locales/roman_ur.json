@@ -1,6 +1,7 @@
 {
   "app": { "title": "MindMate", "tagline": "Sochne ke liye aik jagah." },
-  "_review": "PENDING HUMAN REVIEW: Roman Urdu strings for keys nav.talk, nav.checkIn, nav.patterns, nav.trends, nav.memory, memory.*, consent.*, trends.*, shell.*, patterns.*, checkin.*, mood.scale.*, help.*, settings.*, insight.*, auth.*, why.*, chat.slow, chat.title, chat.emptyTitle, chat.offline, chat.canSendAgain were drafted by the developer and need a native-speaker review.",
+  "_review": "PENDING HUMAN REVIEW: Roman Urdu strings for keys nav.talk, nav.checkIn, nav.patterns, nav.trends, nav.memory, memory.*, consent.*, trends.*, shell.*, patterns.*, checkin.*, mood.scale.*, help.*, settings.*, insight.*, auth.*, why.*, chat.slow, chat.title, chat.emptyTitle, chat.offline, chat.canSendAgain, crisis.* were drafted by the developer and need a native-speaker review.",
+  "crisis": { "label": "Madad ka paigham", "openHelp": "Abhi madad kholein" },
   "nav": { "chat": "Baat cheet", "mood": "Mood", "dashboard": "Dashboard", "memory": "Meri yaaddasht", "settings": "Settings", "talk": "Baat karein", "checkIn": "Check-in", "patterns": "Rujhanat", "trends": "Trends" },
   "shell": { "skip": "Content par jayein", "helpNow": "Abhi madad", "settings": "Settings", "navLabel": "Main menu", "devNotice": "Developer mode: sign-in nahi, sirf test data. Asal istemal ke liye nahi." },
   "patterns": {

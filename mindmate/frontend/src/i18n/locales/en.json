@@ -1,5 +1,6 @@
 {
   "app": { "title": "MindMate", "tagline": "A space to reflect." },
+  "crisis": { "label": "Support message", "openHelp": "Open Help now" },
   "nav": { "chat": "Chat", "mood": "Mood", "dashboard": "Dashboard", "memory": "What I remember", "settings": "Settings", "talk": "Talk", "checkIn": "Check-in", "patterns": "Patterns", "trends": "Trends" },
   "shell": { "skip": "Skip to content", "helpNow": "Help now", "settings": "Settings", "navLabel": "Main", "devNotice": "Developer mode: no sign-in, test data only. Not for real use." },
   "patterns": {

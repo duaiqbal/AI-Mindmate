@@ -52,7 +52,9 @@ function renderChat() {
     <QueryClientProvider client={qc}>
       <MotionProvider>
         <ChatSessionProvider>
-          <ChatScreen />
+          <MemoryRouter>
+            <ChatScreen />
+          </MemoryRouter>
         </ChatSessionProvider>
       </MotionProvider>
     </QueryClientProvider>,

@@ -222,7 +222,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node scripts/screenshots.mjs --only patterns --out D:\mm-dev\screens 2>&1 | Select-Object -Last 10`
     - _Requirements: 15_
 
-- [ ] 6. Talk screen redesign
+- [x] 6. Talk screen redesign
   _Model: Sonnet 5.5; crisis container (task 6.4): Opus 5.5, Supervised_
 
   - [x] 6.1 Chat session and composer
@@ -249,7 +249,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/chat/ChatScreen.test.tsx`
     - _Requirements: 18.1, 18.12, 18.13, 18.14, 18.15, 18.16, 18.17_
 
-  - [~] 6.4 Crisis container
+  - [x] 6.4 Crisis container
     - _Opus 5.5. Supervised: review every diff. This renders the safety reply._
     - Read: design "Screens / 4. Talk / Crisis reply", requirements R20
     - Create `src/chat/CrisisReply.tsx` and `src/help/ResourceCard.tsx`. CrisisReply: deep plum container (crisis token, no red), HandHeart icon with label "Support message", crisis.message text exactly as received (no editing), ResourceCard list from crisis.resources, "Open Help now" link. ResourceCard: name, tel: link for phone, URL link, notes. Never an insight card or "Why this reply?" on crisis replies. No invented numbers.

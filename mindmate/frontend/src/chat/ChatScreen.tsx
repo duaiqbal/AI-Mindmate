@@ -12,6 +12,7 @@ import { Notice } from "../ui/Notice";
 import { AssistantMessage } from "./AssistantMessage";
 import { Composer } from "./Composer";
 import { MessageBubble } from "./MessageBubble";
+import { CrisisReply } from "./CrisisReply";
 import { useChatSession, type Turn } from "./session";
 import { Thinking } from "./Thinking";
 import { useOnline } from "./useOnline";
@@ -161,6 +162,8 @@ export function ChatScreen() {
               <MessageBubble key={turn.id} at={turn.at}>
                 {turn.text}
               </MessageBubble>
+            ) : turn.reply?.is_crisis ? (
+              <CrisisReply key={turn.id} reply={turn.reply} />
             ) : (
               <AssistantMessage
                 key={turn.id}
