@@ -13,7 +13,7 @@ import { capture } from "./lib/capture.mjs";
 import { installGuards, onCleanup, runCleanup } from "./lib/cleanup.mjs";
 import { buildAndServe } from "./lib/server.mjs";
 
-const TIMEOUT_MS = 5 * 60 * 1000;
+const TIMEOUT_MS = 30 * 60 * 1000; // the full matrix is 176 sequential captures
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 // `variant` picks the build: "login" needs a (placeholder, unused) Supabase
@@ -31,14 +31,13 @@ const app = (name, route, ready = "main h1", extra = {}) => ({
 });
 const SCREENS = [
   { name: "login", variant: "login", route: "/", ready: "input[type=email]" },
-  { name: "shell", variant: "dev", route: "/chat", consentReady: "#consent-title", ready: "#consent-title" },
   { name: "consent", variant: "dev", route: "/talk", ready: "#consent-title" },
   app("talk-empty", "/talk", "#chat-input"),
   app("talk-insight", "/talk?scene=insight", "#chat-input", { send: "I keep feeling tense before exams." }),
   app("talk-crisis", "/talk?scene=crisis", "#chat-input", { send: "I do not know how to go on." }),
   app("check-in", "/check-in"),
   app("patterns", "/patterns"),
-  app("trends", "/trends"),
+  app("trends", "/trends?scene=trend", "main h1", { chart: true }),
   app("memory", "/memory"),
   app("settings", "/settings"),
   { name: "help", variant: "dev", route: "/help", ready: "main h1" },
@@ -67,10 +66,13 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const screens = args.only ? SCREENS.filter((s) => args.only.includes(s.name)) : SCREENS;
   if (screens.length === 0) throw new Error(`No screen matches --only ${args.only}`);
-  // Task 4.1 only has the phone/Dawn/English cell, so --quick equals the default.
-  const matrix = args.quick
-    ? [{ lang: "en", theme: "dawn", viewport: "phone" }]
-    : ["dawn", "dusk"].map((theme) => ({ lang: "en", theme, viewport: "phone" }));
+  const matrix = [];
+  if (args.quick) matrix.push({ lang: "en", theme: "dawn", viewport: "phone" });
+  else {
+    for (const viewport of ["phone", "desktop"])
+      for (const lang of ["en", "roman_ur"])
+        for (const theme of ["dawn", "dusk"]) matrix.push({ lang, theme, viewport });
+  }
 
   const report = { startedAt: new Date().toISOString(), quick: args.quick, captures: [], failures: [], notes: [] };
   mkdirSync(args.out, { recursive: true });
@@ -91,7 +93,8 @@ async function main() {
       const entry = await capture(browser, baseUrl, screen, cell, args.out);
       report.captures.push(entry);
       if (!entry.ok) report.failures.push(entry);
-      console.log(`${entry.ok ? "ok  " : "FAIL"} ${entry.file}`);
+      console.log(`${entry.ok ? "ok  " : "FAIL"} ${entry.file} (${entry.warnings.length} warn)`);
+      for (const m of [...entry.errors, ...entry.failures]) console.log(`       ${m}`);
     }
   }
 

@@ -229,6 +229,14 @@ describe("sample and dev handler sets", () => {
     );
   });
 
+  it("sample scene trend: nine SAMPLE days with a rising trend", async () => {
+    server.use(...createSampleHandlers("?scene=trend"));
+    const body = await (await fetch(`${BASE}/mood/trends?window_days=30`)).json();
+    expect(body.points).toHaveLength(9);
+    expect(body.trend.label).toBe("rising");
+    expect(readScene("?scene=trend")).toBe("trend");
+  });
+
   it("readScene ignores unknown scenes", () => {
     expect(readScene("?scene=nope")).toBeNull();
     expect(readScene("")).toBeNull();

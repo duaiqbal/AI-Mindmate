@@ -169,7 +169,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `mindmate\backend\.venv\Scripts\python.exe -m pytest tests/test_mood_entries_route.py tests/test_mood_trend_api.py -q -p no:cacheprovider --basetemp=D:\mm-dev\pytest-tmp\t33`
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6_
 
-- [ ] 4. Screenshot harness
+- [x] 4. Screenshot harness
   _Model: Sonnet 5.5_
 
   - [x] 4.1 Install Playwright and harness skeleton
@@ -180,7 +180,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\playwright.cmd install --only-shell chromium 2>&1 | Select-Object -Last 3; node scripts/screenshots.mjs --only shell --quick --out D:\mm-dev\screens 2>&1 | Tee-Object D:\mm-dev\tmp\t41.log | Select-Object -Last 10`
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5_
 
-  - [~] 4.2 Full capture matrix and automated checks
+  - [x] 4.2 Full capture matrix and automated checks
     - Read: design "Screenshot harness", requirements R15.6-R15.12
     - Extend harness to cover all screens x 2 themes x 2 languages x 2 viewports. Add automated checks: contrast of rendered text, touch target sizes >= 24px, horizontal overflow, CLS, console errors. Exit 1 on any failure. Copy representative PNGs to `mindmate/docs/defense/screens/`.
     - Files: `scripts/lib/checks.mjs`, `mindmate/docs/defense/screens/`
@@ -188,7 +188,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node scripts/screenshots.mjs --out D:\mm-dev\screens 2>&1 | Tee-Object D:\mm-dev\tmp\t42.log | Select-Object -Last 15; Get-Content D:\mm-dev\screens\report.json | ConvertFrom-Json | Select-Object failed`
     - _Requirements: 15.6, 15.7, 15.8, 15.9, 15.10, 15.11, 15.12_
 
-- [ ] 5. Insight card and Patterns screen
+- [x] 5. Insight card and Patterns screen
   _Model: Sonnet 5.5_
 
   - [x] 5.1 InsightCard shared component
@@ -215,7 +215,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/help/noInventedContacts.test.ts`
     - _Requirements: 13.9_
 
-  - [~] 5.4 Patterns screenshots
+  - [x] 5.4 Patterns screenshots
     - Run the harness for `/patterns` only (empty, with 1 insight, 403 state) and review the PNGs. Fix anything that does not match the design. Copy representative PNGs to `mindmate/docs/defense/screens/patterns-*.png`.
     - Files: `mindmate/docs/defense/screens/patterns-*.png` (and any component fixes)
     - Tests: visual review of PNGs.

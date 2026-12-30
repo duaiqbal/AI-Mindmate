@@ -21,7 +21,11 @@ export default function MoodChart({ points }: { points: MoodTrendPoint[] }) {
         <ResponsiveContainer>
           <LineChart data={points}>
             <CartesianGrid vertical={false} stroke={tokens.line} />
-            <XAxis dataKey="day" tick={{ fill: tokens.inkMuted, fontSize: 12 }} stroke={tokens.line} />
+            <XAxis
+              dataKey="day"
+              tickFormatter={(d: string) => d.slice(5)}
+              minTickGap={16}
+              tick={{ fill: tokens.inkMuted, fontSize: 12 }} stroke={tokens.line} />
             <YAxis
               domain={[1, 5]}
               ticks={[1, 2, 3, 4, 5]}

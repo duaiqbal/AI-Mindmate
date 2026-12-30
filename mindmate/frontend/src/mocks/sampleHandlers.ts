@@ -7,6 +7,7 @@ import {
   sampleCrisisReply,
   sampleInsightReply,
   sampleNeutralReply,
+  sampleRisingTrends,
 } from "./fixtures";
 
 /*
@@ -14,7 +15,7 @@ import {
   read once when the handlers are created. /v1/chat IS mocked here.
 */
 
-export const SCENES = ["insight", "crisis", "empty"] as const;
+export const SCENES = ["insight", "crisis", "empty", "trend"] as const;
 export type Scene = (typeof SCENES)[number];
 
 export function readScene(search: string): Scene | null {
@@ -35,8 +36,19 @@ export function createSampleHandlers(search: string = globalThis.location?.searc
     HttpResponse.json({ opener: null, language: "en", seeds_version: "SAMPLE", source: "none" }),
   );
 
+  const windowDays = (request: Request) => {
+    const raw = Number(new URL(request.url).searchParams.get("window_days"));
+    return Number.isInteger(raw) && raw > 0 ? raw : 7;
+  };
+
   const scenic =
-    scene === "empty"
+    scene === "trend"
+      ? [
+          http.get("*/v1/mood/trends", ({ request }) =>
+            HttpResponse.json(sampleRisingTrends(windowDays(request))),
+          ),
+        ]
+      : scene === "empty"
       ? [
           http.get("*/v1/insights", () =>
             HttpResponse.json({ insights: [], policy_version: SAMPLE_POLICY_VERSION }),

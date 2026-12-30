@@ -65,6 +65,33 @@ export const NOT_ENOUGH_TREND = {
   window_days: 14,
 } satisfies TrendResult;
 
+/** SAMPLE: nine consecutive days ending at `end`, moods rising from 2 to 4. */
+export function sampleRisingTrends(windowDays: number, end: Date = new Date()) {
+  const moods = [2, 2.5, 2, 3, 3, 3.5, 3, 4, 4];
+  const points = moods.map((average_mood, i) => {
+    const d = new Date(end);
+    d.setDate(d.getDate() - (moods.length - 1 - i));
+    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return { day, average_mood, count: 1 };
+  });
+  return {
+    window_days: windowDays,
+    points,
+    trend: {
+      label: "rising",
+      n: points.length,
+      s: 28,
+      z: 2.6,
+      p: 0.009,
+      sen_slope: 0.25,
+      policy_version: SAMPLE_POLICY_VERSION,
+      min_n: 7,
+      alpha: 0.05,
+      window_days: 14,
+    } satisfies TrendResult,
+  };
+}
+
 function baseReply(): ChatReply {
   return {
     reply: "SAMPLE reply",
