@@ -58,3 +58,27 @@ Measured with `node scripts/check-budget.mjs` after `vite build` (production). R
 | Fonts (4 files) | 70,692 | 75,000 | ok |
 
 `check-budget.mjs` only warns until route and chart splitting (task 10.2); `--strict` makes it fail. Production builds drop `mockServiceWorker.js` (plugin in `vite.config.ts`, production mode only) and `scripts/check-dist.mjs` passes. Screenshot-mode builds keep the worker and fail the dist check on purpose.
+
+## Bundle sizes after code splitting (task 10.2)
+
+Raw bytes, 1 kB = 1000 B, production build, Supabase variables blank.
+
+| Item | Before (task 2.4) | After | Budget now | Status |
+|---|---|---|---|---|
+| Entry JS | 722,492 | 60,580 | 100,000 | ok |
+| Initial JS (entry + preloads, 9 files, about 130 kB gzip) | 722,492 | 402,292 | 445,000 (was 300,000) | ok |
+| Largest JS chunk (`MoodChart`, Recharts) | 722,492 | 365,541 | 500,000 | ok |
+| CSS | 24,384 | 25,326 | 30,000 | ok |
+| Fonts | 70,692 (4 files) | 70,692 (4 files) | 75,000 / 4 | ok |
+| JS chunks | 1 | 18 | | |
+
+What was split:
+
+- **Screens.** Talk, Check-in, Patterns, Trends, What I remember and Settings are `React.lazy` (`src/shell/routes.tsx`), one `Suspense` boundary around the signed-in routes with a fallback of `min-h-[60dvh]`, so nothing shifts. Login, consent, declined and Help stay eager: they are the first paint, and crisis help must not wait for a download.
+- **Recharts** stays in the lazy `MoodChart` chunk.
+- **supabase-js** is loaded with a dynamic import (`loadSupabase` in `src/auth/supabase.ts`) only when the URL and key are set. A build with dummy values gives a separate lazy chunk of 219,659 B and the same entry size. In dev mode (blank variables) the library is not in the build at all.
+- **msw** is not in the production bundle: `main.tsx` imports `./mocks/start` only in dev and screenshot modes, and the production `index-*.js` contains no `msw` string. `check-dist` passes.
+- **Vendor chunks** (`manualChunks` in `vite.config.ts`): `vendor-react` (174 kB), `vendor-router`, `vendor-query`, `vendor-motion`. Reason: the entry stays small (app code only, 60 kB) and library code is cached across releases. They are all needed on first paint, so they do not lower the initial total.
+- **`RouteFocus`** now waits (MutationObserver on `#main`) for the h1 of a screen that is still loading, then sets the title and moves focus.
+
+Budget change: the interim 300,000 B initial limit could not hold React DOM, router, query, i18n and motion together (about 391 kB before any screen). As the design says, the limit is the measurement plus about 10%: 445,000 B. `npm run check:budget` now runs `--strict`.

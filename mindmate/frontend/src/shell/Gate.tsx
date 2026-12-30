@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
@@ -8,21 +8,23 @@ import { CONSENT_KEY, useConsents, useGrantConsent } from "../api/hooks";
 import type { ConsentRecord } from "../api/types";
 import { useAuth } from "../auth/context";
 import { LoginScreen } from "../auth/LoginScreen";
-import { ChatScreen } from "../chat/ChatScreen";
 import { ChatSessionProvider } from "../chat/session";
 import { ConsentDeclined } from "../consent/ConsentDeclined";
 import { ConsentScreen } from "../consent/ConsentScreen";
-import { TrendsScreen } from "../dashboard/TrendsScreen";
 import { HelpScreen } from "../help/HelpScreen";
-import { PatternsScreen } from "../insights/PatternsScreen";
-import { MemoryScreen } from "../memory/MemoryScreen";
-import { CheckInScreen } from "../mood/CheckInScreen";
-import { SettingsScreen } from "../settings/SettingsScreen";
 import { Button } from "../ui/Button";
 import { Notice } from "../ui/Notice";
 import { Header } from "./Header";
 import { NavBar } from "./NavBar";
 import { RouteFocus } from "./RouteFocus";
+import {
+  ChatScreen,
+  CheckInScreen,
+  MemoryScreen,
+  PatternsScreen,
+  SettingsScreen,
+  TrendsScreen,
+} from "./routes";
 
 /** Old paths and the root go to the new ones, in every state. */
 const LEGACY: Record<string, string> = {
@@ -37,9 +39,22 @@ function Splash() {
   return <p role="status">{t("auth.loading")}</p>;
 }
 
+/** Quiet placeholder with a fixed minimum height, so the page does not jump when a screen arrives. */
+function ScreenFallback() {
+  const { t } = useTranslation();
+  return (
+    <div className="min-h-[60dvh]" aria-busy="true">
+      <p role="status" className="text-ink-muted">
+        {t("auth.loading")}
+      </p>
+    </div>
+  );
+}
+
 function AppRoutes() {
   return (
-    <Routes>
+    <Suspense fallback={<ScreenFallback />}>
+      <Routes>
       <Route path="/talk" element={<ChatScreen />} />
       <Route path="/check-in" element={<CheckInScreen />} />
       <Route path="/patterns" element={<PatternsScreen />} />
@@ -47,7 +62,8 @@ function AppRoutes() {
       <Route path="/memory" element={<MemoryScreen />} />
       <Route path="/settings" element={<SettingsScreen />} />
       <Route path="*" element={<Navigate to="/talk" replace />} />
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }
 

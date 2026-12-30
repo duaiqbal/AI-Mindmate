@@ -341,7 +341,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/a11y/a11y.test.tsx`
     - _Requirements: 31.1, 31.2, 31.3, 31.4, 31.5, 31.6, 31.7, 31.8, 31.9, 31.10, 31.11, 31.12, 31.13_
 
-  - [~] 10.2 Code splitting and budget check
+  - [x] 10.2 Code splitting and budget check
     - Read: design "Performance plan and budget", requirements (all tasks)
     - Add `React.lazy` and `Suspense` for all screen routes. Add `() => import(...)` for MoodChart and any other heavy component. Build, run `check-budget.mjs`, record after sizes in decision record 0007. If main chunk > 100 kB, split further until it passes.
     - Files: `src/main.tsx`, `src/AppShell.tsx`, `mindmate/docs/decisions/0007-frontend-experience.md`

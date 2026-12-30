@@ -7,7 +7,7 @@ import {
   type AuthSessionLike,
   type AuthStatus,
 } from "./context";
-import { supabase } from "./supabase";
+import { loadSupabase, supabaseConfigured } from "./supabase";
 
 interface Props {
   children: ReactNode;
@@ -19,9 +19,22 @@ interface Props {
 }
 
 export function AuthProvider({ children, client }: Props) {
-  const active: AuthClientLike | null =
-    client === undefined ? (supabase as AuthClientLike | null) : client;
-  const [status, setStatus] = useState<AuthStatus>(active ? "loading" : "dev");
+  const [real, setReal] = useState<AuthClientLike | null>(null);
+  const active: AuthClientLike | null = client === undefined ? real : client;
+  const expectClient = client === undefined ? supabaseConfigured : client !== null;
+  const [status, setStatus] = useState<AuthStatus>(expectClient ? "loading" : "dev");
+
+  // The real client is loaded on demand (own chunk); dev mode never loads it.
+  useEffect(() => {
+    if (client !== undefined || !supabaseConfigured) return;
+    let cancelled = false;
+    void loadSupabase().then((c) => {
+      if (!cancelled) setReal(c as AuthClientLike | null);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [client]);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const tokenRef = useRef<string | null>(null);
 

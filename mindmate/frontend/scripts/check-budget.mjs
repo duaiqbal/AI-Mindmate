@@ -50,7 +50,7 @@ for (const r of rows) {
 console.log(`JS chunks: ${js.length}, initial files: ${initial.length}`);
 
 if (over > 0) {
-  console.log(`check-budget: ${over} limit(s) exceeded${strict ? "" : " (warning only until code splitting, task 10.2)"}`);
+  console.log(`check-budget: ${over} limit(s) exceeded${strict ? "" : " (warning only without --strict)"}`);
   process.exit(strict ? 1 : 0);
 }
 console.log("check-budget ok");

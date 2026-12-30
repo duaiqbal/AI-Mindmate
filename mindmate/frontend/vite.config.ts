@@ -27,6 +27,23 @@ function dropMockWorkerInProduction(): Plugin {
 // Tailwind v4 is wired through its Vite plugin (no tailwind.config.js / PostCSS).
 export default defineConfig({
   plugins: [react(), tailwindcss(), dropMockWorkerInProduction()],
+  build: {
+    rollupOptions: {
+      output: {
+        // Stable vendor chunks: the app entry stays small and library code is cached
+        // across releases. Only libraries the first paint needs are named here; Recharts
+        // and supabase-js stay in their own lazy chunks.
+        manualChunks(id: string) {
+          if (!id.includes("node_modules")) return undefined;
+          if (/node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return "vendor-react";
+          if (/node_modules[\\/](react-router|react-router-dom|@remix-run)[\\/]/.test(id)) return "vendor-router";
+          if (/node_modules[\\/](@tanstack)[\\/]/.test(id)) return "vendor-query";
+          if (/node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/.test(id)) return "vendor-motion";
+          return undefined;
+        },
+      },
+    },
+  },
   test: {
     environment: "jsdom",
     globals: true,
