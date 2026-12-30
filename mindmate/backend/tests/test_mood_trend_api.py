@@ -19,7 +19,9 @@ from app.main import create_app
 from app.reasoning import load_policy
 
 POLICY = load_policy()
-TREND_KEYS = {"label", "n", "s", "z", "p", "sen_slope", "policy_version"}
+TREND_KEYS = {
+    "label", "n", "s", "z", "p", "sen_slope", "policy_version", "min_n", "alpha", "window_days",
+}  # fmt: skip
 RISING = [1, 1, 2, 2, 3, 3, 4, 5]  # 8 days that never fall: S = 25, p about 0.002
 
 
@@ -66,6 +68,14 @@ def test_fewer_than_seven_days_is_not_enough_evidence(consented_dev_user, days):
     assert trend["label"] == "not_enough_evidence"
     assert trend["n"] == len(days)
     assert trend["policy_version"] == POLICY.version
+
+
+def test_trend_carries_the_policy_limits(consented_dev_user):
+    trend = get_trends()["trend"]
+
+    assert trend["min_n"] == POLICY.mk_min_n
+    assert trend["alpha"] == POLICY.mk_alpha
+    assert trend["window_days"] == POLICY.mk_window_days
 
 
 def test_eight_days_that_never_fall_are_rising(consented_dev_user):
@@ -171,5 +181,8 @@ def test_unavailable_policy_reports_not_enough_evidence(consented_dev_user, monk
         "p": 1.0,
         "sen_slope": 0.0,
         "policy_version": "unavailable",
+        "min_n": None,
+        "alpha": None,
+        "window_days": None,
     }
     assert body["points"] == compute_trend(rows, 90)

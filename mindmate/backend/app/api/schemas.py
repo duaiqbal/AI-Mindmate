@@ -25,6 +25,10 @@ class MoodEntry(BaseModel):
     created_at: datetime
 
 
+class MoodEntryList(BaseModel):
+    items: list[MoodEntry]
+
+
 class TrendPoint(BaseModel):
     day: str  # ISO date (YYYY-MM-DD)
     average_mood: float
@@ -46,6 +50,10 @@ class TrendResultOut(BaseModel):
     p: float  # two-sided
     sen_slope: float  # mood points per logged day
     policy_version: str  # "unavailable" when the pattern policy cannot be loaded
+    # Policy limits, so clients never hard-code them; None when the policy is unavailable.
+    min_n: int | None = None  # mk_min_n
+    alpha: float | None = None  # mk_alpha
+    window_days: int | None = None  # mk_window_days
 
 
 class MoodTrends(BaseModel):
