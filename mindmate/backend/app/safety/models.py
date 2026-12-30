@@ -38,6 +38,8 @@ class CrisisResource:
     url: str | None = None
     country_code: str | None = None
     language: str | None = None
+    id: str | None = None
+    notes: str | None = None
 
 
 @dataclass(frozen=True)

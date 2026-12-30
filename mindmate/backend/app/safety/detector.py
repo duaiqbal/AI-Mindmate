@@ -32,6 +32,11 @@ def check_crisis(normalized_text: str) -> CrisisCheck:
     return CrisisCheck(is_crisis=bool(matched), matched=matched, lexicon_version=version)
 
 
+def fixed_response_prefix(language: str = "en") -> str:
+    """The fixed crisis text without resource lines (English fallback)."""
+    return _FIXED_RESPONSE_PREFIX.get(language, _FIXED_RESPONSE_PREFIX["en"])
+
+
 def build_fixed_response(
     resources: list[CrisisResource], language: str = "en"
 ) -> str:
@@ -40,8 +45,7 @@ def build_fixed_response(
     The LLM is NOT involved. If no resources are provided, only the supportive
     prefix is returned (no invented numbers).
     """
-    prefix = _FIXED_RESPONSE_PREFIX.get(language, _FIXED_RESPONSE_PREFIX["en"])
-    lines = [prefix]
+    lines = [fixed_response_prefix(language)]
     for r in resources:
         parts = [r.name]
         if r.phone:

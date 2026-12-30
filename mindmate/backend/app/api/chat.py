@@ -22,11 +22,13 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 
+from app.api.crisis import CrisisResourceOut
 from app.api.deps import get_repository
 from app.api.ratelimit import enforce_chat_rate_limit
 from app.api.schemas import (
     ChatRequest,
     ChatResponse,
+    CrisisOut,
     HistoryTurn,
     InsightOut,
     OpenerRequest,
@@ -47,6 +49,8 @@ from app.longitudinal.patterns import Turn, _snippet
 from app.reasoning.evidence import EvidenceItem
 from app.reasoning.frame import ReasoningTrace
 from app.reasoning.insights import PatternInsight
+from app.safety.detector import fixed_response_prefix
+from app.safety.models import CrisisResource
 
 log = logging.getLogger(__name__)
 
@@ -106,6 +110,29 @@ def get_gateway() -> LlmGateway | None:
         ),
         provider,
     )
+
+
+_CRISIS_COLUMNS = ("id", "name", "phone", "url", "notes", "country_code", "language")
+
+
+def _load_crisis_rows(repo: Repository) -> list[dict]:
+    """Active crisis resources, or [] if loading fails (the request still answers)."""
+    try:
+        return [dict(r) for r in repo.list_active_resources()]
+    except Exception as exc:
+        log.warning("loading crisis resources failed (%s)", type(exc).__name__)
+        return []
+
+
+def _to_crisis_resource(row: Mapping[str, Any]) -> CrisisResource:
+    values = {k: row.get(k) for k in _CRISIS_COLUMNS}
+    if values["id"] is not None:
+        values["id"] = str(values["id"])
+    return CrisisResource(**values)
+
+
+def _to_crisis_out(row: Mapping[str, Any]) -> CrisisResourceOut:
+    return CrisisResourceOut(**_to_crisis_resource(row).__dict__)
 
 
 def split_history(
@@ -282,10 +309,12 @@ def chat(
     rejected = set(body.dismissed_insights)
     if stored_history is not None:
         rejected |= stored_history.rejected_keys
+    crisis_rows = _load_crisis_rows(repo)
     result = respond(
         body.message,
         gateway=gateway,
         classifier=classifier,
+        crisis_resources=[_to_crisis_resource(r) for r in crisis_rows],
         recent_turns=recent_turns,
         recent_acts=recent_acts,
         # A new user has no rows, and [] still selects the Phase C pipeline: the
@@ -314,6 +343,14 @@ def chat(
             stored_history.evidence if stored_history is not None else [],
         ),
         dialogue_act=result.dialogue_act,
+        crisis=(
+            CrisisOut(
+                message=fixed_response_prefix(result.language),
+                resources=[_to_crisis_out(r) for r in crisis_rows],
+            )
+            if result.is_crisis
+            else None
+        ),
     )
 
 

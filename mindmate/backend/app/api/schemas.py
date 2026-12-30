@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 
+from app.api.crisis import CrisisResourceOut
 from app.chat.acts import VALID_ACTS
 from app.emotion import LABELS, LANGUAGES
 
@@ -129,6 +130,13 @@ class InsightOut(BaseModel):
     evidence: list[str]
 
 
+class CrisisOut(BaseModel):
+    """Crisis payload: the fixed text without resource lines, plus the resources."""
+
+    message: str
+    resources: list[CrisisResourceOut]
+
+
 class ChatResponse(BaseModel):
     reply: str
     language: str
@@ -141,6 +149,7 @@ class ChatResponse(BaseModel):
     insights: list[InsightOut] = []
     dialogue_act: str | None = None
     conversation_id: str | None = None
+    crisis: CrisisOut | None = None
 
 
 # ---- Opener ----

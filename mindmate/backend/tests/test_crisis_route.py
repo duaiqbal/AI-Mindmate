@@ -1,4 +1,4 @@
-"""Tests for GET /v1/crisis-resources.
+﻿"""Tests for GET /v1/crisis-resources.
 
 Safety requirement: the LLM is never called on this route. The endpoint is
 public (no auth, no consent) so unauthenticated users can reach help numbers.
@@ -8,7 +8,6 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-import pytest
 from fastapi.testclient import TestClient
 
 BACKEND = Path(__file__).resolve().parents[1]
@@ -58,11 +57,11 @@ def test_get_crisis_resources_active_only(consented_dev_user):
     repo.add_crisis_resource(
         {
             "id": "res-1",
-            "name": "Umang Helpline",
-            "phone": "0317-4288665",
-            "url": None,
-            "notes": "Pakistan",
-            "country_code": "PK",
+            "name": "PLACEHOLDER resource",
+            "phone": None,
+            "url": "https://example.invalid/x",
+            "notes": "placeholder notes",
+            "country_code": "XX",
             "language": "roman_ur",
             "is_active": True,
         }
@@ -70,11 +69,11 @@ def test_get_crisis_resources_active_only(consented_dev_user):
     repo.add_crisis_resource(
         {
             "id": "res-2",
-            "name": "Old Defunct Line",
-            "phone": "0000000000",
+            "name": "PLACEHOLDER inactive",
+            "phone": None,
             "url": None,
             "notes": None,
-            "country_code": "PK",
+            "country_code": "XX",
             "language": "en",
             "is_active": False,
         }
@@ -84,7 +83,7 @@ def test_get_crisis_resources_active_only(consented_dev_user):
     assert response.status_code == 200
     data = response.json()
     assert len(data["resources"]) == 1
-    assert data["resources"][0]["name"] == "Umang Helpline"
+    assert data["resources"][0]["name"] == "PLACEHOLDER resource"
 
 
 def test_get_crisis_resources_cache_header(consented_dev_user):
