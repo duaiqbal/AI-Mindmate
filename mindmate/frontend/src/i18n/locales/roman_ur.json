@@ -1,6 +1,6 @@
 {
   "app": { "title": "MindMate", "tagline": "Sochne ke liye aik jagah." },
-  "_review": "PENDING HUMAN REVIEW: Roman Urdu strings for keys nav.talk, nav.checkIn, nav.patterns, nav.trends, nav.memory, memory.*, consent.*, trends.*, shell.*, patterns.*, checkin.*, mood.scale.*, help.*, insight.*, auth.*, why.*, chat.slow, chat.title, chat.emptyTitle, chat.offline, chat.canSendAgain were drafted by the developer and need a native-speaker review.",
+  "_review": "PENDING HUMAN REVIEW: Roman Urdu strings for keys nav.talk, nav.checkIn, nav.patterns, nav.trends, nav.memory, memory.*, consent.*, trends.*, shell.*, patterns.*, checkin.*, mood.scale.*, help.*, settings.*, insight.*, auth.*, why.*, chat.slow, chat.title, chat.emptyTitle, chat.offline, chat.canSendAgain were drafted by the developer and need a native-speaker review.",
   "nav": { "chat": "Baat cheet", "mood": "Mood", "dashboard": "Dashboard", "memory": "Meri yaaddasht", "settings": "Settings", "talk": "Baat karein", "checkIn": "Check-in", "patterns": "Rujhanat", "trends": "Trends" },
   "shell": { "skip": "Content par jayein", "helpNow": "Abhi madad", "settings": "Settings", "navLabel": "Main menu", "devNotice": "Developer mode: sign-in nahi, sirf test data. Asal istemal ke liye nahi." },
   "patterns": {
@@ -34,7 +34,7 @@
     },
     "rules": { "noCause": "Is ka matlab hai ke ye dono saath saath aaye. Is ka ye matlab nahi ke aik doosre ki wajah hai." }
   },
-  "help": { "title": "Abhi madad", "placeholder": "Madad ki maloomat tayyar ki ja rahi hain." },
+  "help": { "title": "Abhi madad", "provenance": "Ye rabte MindMate team ke logon ne shamil kiye hain, AI ne nahi.", "callPrefix": "Call karein:", "loading": "Rabte load ho rahe hain…", "empty": "Is waqt koi rabta mojood nahi.", "error": "Rabton ki list load nahi hui.", "retry": "Dobara koshish karein", "cached": "Is device par {{date}} ko save hui list dikhayi ja rahi hai.", "offlineNoCache": "Aap offline hain, aur ye list abhi is device par save nahi hui.", "devEmpty": "Developer notice: crisis_resources mein koi active row nahi. Jab tak log rabte shamil aur check na karein, release ruki hui hai." },
   "consent": {
     "title": "Shuru karne se pehle",
     "lead": "MindMate kya save karta hai, kyun, aur kya kabhi nahi karega, sab yahan likha hai. Aaram se parhein.",
@@ -153,5 +153,35 @@
     "colCount": "Check-ins"
   },
   "memory": { "title": "Mujhe kya yaad hai", "intro": "Is list mein sirf wo hai jo aap shamil karein. MindMate aap ki baat cheet se is mein kuch nahi dalta, aur filhal jawab dete waqt is list ko istemal nahi karta.", "introControl": "Aap koi bhi note badal ya delete kar sakte hain. Yahan kuch bhi diagnosis ya faisla nahi hai.", "addLabel": "Koi baat jo aap MindMate ke paas rakhna chahein", "add": "Shamil karein", "adding": "Shamil ho raha hai…", "added": "Shamil ho gaya.", "loading": "Aap ke notes load ho rahe hain…", "loadError": "Aap ke notes load nahi huay.", "error": "Ye nahi ho saka. Dobara koshish karein.", "empty": "Abhi yahan kuch nahi.", "emptyBody": "Wo baatein shamil karein jo aap rakhna chahein, jaise koi reminder ya aap kaise parhna pasand karte hain.", "addedOn": "{{date}} ko shamil kiya", "edit": "Badlein", "editLabel": "Ye note badlein", "save": "Save karein", "saving": "Save ho raha hai…", "cancel": "Cancel", "delete": "Delete", "confirmDelete": "Ye note delete karna hai? Ye wapas nahi hoga.", "confirmDeleteYes": "Haan, delete karein", "deleting": "Delete ho raha hai…", "deleted": "Delete ho gaya." },
-  "settings": { "title": "Settings", "language": "Zaban", "export": "Mera data export karein", "deleteAccount": "Mera account delete karein", "exportDone": "Aap ka data file download ho gayi.", "exportError": "Aap ka data export nahi ho saka. Dobara koshish karein.", "deleteDialogTitle": "Kya apna account delete karna hai?", "deleteDialogBody": "Is se aap ka account aur tamam save kiya hua data hamesha ke liye delete ho jaye ga. Ise wapas nahi liya ja sakta.", "deleteCancel": "Cancel", "deleteConfirm": "Haan, mera account delete karein", "deleteFailed": "Abhi aap ka account delete nahi ho saka. Baad mein dobara koshish karein.", "deleteUnavailable": "Account delete karna abhi mumkin nahi. Baad mein dobara koshish karein." }
+  "settings": {
+    "title": "Settings",
+    "languageTitle": "Zaban",
+    "languageHint": "MindMate usi zaban mein jawab deta hai jis mein aap likhte hain. Is se app ke buttons aur labels badalte hain.",
+    "lang": { "en": "English", "roman_ur": "Roman Urdu" },
+    "themeTitle": "Theme",
+    "theme": { "system": "Device ke mutabiq", "dawn": "Dawn (roshan)", "dusk": "Dusk (gehra, raat ke liye)" },
+    "dataTitle": "Aap ka data",
+    "exportBody": "Aik file (JSON) download karein jis mein aap ke account ka sara saved data ho.",
+    "export": "Mera data download karein",
+    "exporting": "File tayyar ho rahi hai…",
+    "exportDone": "Aap ki data file download ho gayi.",
+    "exportError": "Aap ka data export nahi ho saka. Dobara koshish karein.",
+    "consentTitle": "Aap ki ijazat",
+    "consentGiven": "Aap ne {{date}} ko ijazat di.",
+    "consentHow": "Agar aap chahte hain ke MindMate aap ka data istemal na kare, to neeche apna account delete karein. Is se sab kuch mit jata hai.",
+    "accountTitle": "Account",
+    "signOut": "Sign out karein",
+    "deleteTitle": "Account delete karein",
+    "deleteBody": "Is se aap ka account aur us mein save sab kuch hamesha ke liye delete ho jaye ga: guftagu, check-ins, notes aur aap ki ijazat.",
+    "deleteAccount": "Mera account delete karein",
+    "deleteDialogTitle": "Kya apna account delete karna hai?",
+    "deleteDialogBody": "Ye wapas nahi ho sakta. Agar copy chahiye to pehle apna data download kar lein.",
+    "typeToConfirm": "Tasdeeq ke liye DELETE likhein",
+    "confirmWord": "DELETE",
+    "deleteCancel": "Cancel",
+    "deleteConfirm": "Haan, mera account delete karein",
+    "deleting": "Delete ho raha hai…",
+    "deleteFailed": "Abhi aap ka account delete nahi ho saka. Baad mein dobara koshish karein.",
+    "deleteUnavailable": "Account delete karna abhi mumkin nahi. Baad mein dobara koshish karein."
+  }
 }

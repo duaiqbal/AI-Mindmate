@@ -234,7 +234,7 @@ describe("settings: export", () => {
     });
 
     renderAt("/settings");
-    fireEvent.click(await screen.findByRole("button", { name: "Export my data" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Download my data" }));
     await waitFor(() => expect(revoke).toHaveBeenCalledWith("blob:mindmate-test"));
     expect(create).toHaveBeenCalledTimes(1);
     const blob = (create.mock.calls[0] as unknown as [Blob])[0];
@@ -245,6 +245,13 @@ describe("settings: export", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("downloaded");
   });
 });
+
+/** Types the confirmation word in the open dialog and returns the enabled confirm button. */
+async function typedConfirm() {
+  const dialog = within(await screen.findByRole("dialog"));
+  fireEvent.change(dialog.getByLabelText("Type DELETE to confirm"), { target: { value: "DELETE" } });
+  return dialog.getByRole("button", { name: "Yes, delete my account" });
+}
 
 describe("settings: delete account", () => {
   function countDeletes() {
@@ -280,9 +287,7 @@ describe("settings: delete account", () => {
     const { client, calls } = createFakeAuthClient({ access_token: "fake-token" });
     renderAt("/settings", client);
     fireEvent.click(await screen.findByRole("button", { name: "Delete my account" }));
-    const confirm = within(await screen.findByRole("dialog")).getByRole("button", {
-      name: "Yes, delete my account",
-    });
+    const confirm = await typedConfirm();
     fireEvent.click(confirm);
     fireEvent.click(confirm);
     expect(await screen.findByLabelText("Email")).toBeInTheDocument();
@@ -295,9 +300,7 @@ describe("settings: delete account", () => {
     renderAt("/settings");
     fireEvent.click(await screen.findByRole("button", { name: "Delete my account" }));
     fireEvent.click(
-      within(await screen.findByRole("dialog")).getByRole("button", {
-        name: "Yes, delete my account",
-      }),
+      await typedConfirm(),
     );
     expect(await screen.findByText("Before we begin")).toBeInTheDocument();
     expect(deletes.n).toBe(1);
@@ -313,12 +316,10 @@ describe("settings: delete account", () => {
     renderAt("/settings", client);
     fireEvent.click(await screen.findByRole("button", { name: "Delete my account" }));
     fireEvent.click(
-      within(await screen.findByRole("dialog")).getByRole("button", {
-        name: "Yes, delete my account",
-      }),
+      await typedConfirm(),
     );
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("could not delete your account right now");
+    expect(alert).toHaveTextContent("couldn't delete your account right now");
     expect(alert).not.toHaveTextContent("account_deletion_failed");
     expect(calls.signOut).toBe(0);
     expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
@@ -333,10 +334,8 @@ describe("settings: delete account", () => {
     renderAt("/settings");
     fireEvent.click(await screen.findByRole("button", { name: "Delete my account" }));
     fireEvent.click(
-      within(await screen.findByRole("dialog")).getByRole("button", {
-        name: "Yes, delete my account",
-      }),
+      await typedConfirm(),
     );
-    expect(await screen.findByRole("alert")).toHaveTextContent("not available right now");
+    expect(await screen.findByRole("alert")).toHaveTextContent("isn't available right now");
   });
 });

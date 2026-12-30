@@ -5,6 +5,7 @@ import { BrowserRouter } from "react-router-dom";
 
 import AppShell from "./AppShell";
 import { AuthProvider } from "./auth/AuthProvider";
+import { ThemeProvider } from "./theme/ThemeProvider";
 import "./theme/fonts";
 import "./i18n";
 import "./index.css";
@@ -23,9 +24,11 @@ void enableMocks().then(() => {
     <StrictMode>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <BrowserRouter>
-            <AppShell />
-          </BrowserRouter>
+          <ThemeProvider>
+            <BrowserRouter>
+              <AppShell />
+            </BrowserRouter>
+          </ThemeProvider>
         </AuthProvider>
       </QueryClientProvider>
     </StrictMode>,

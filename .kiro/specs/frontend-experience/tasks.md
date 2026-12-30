@@ -284,7 +284,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node scripts/screenshots.mjs --only check-in,trends --out D:\mm-dev\screens 2>&1 | Select-Object -Last 10`
     - _Requirements: 15_
 
-- [ ] 8. Login, consent, memory, settings and Help now
+- [x] 8. Login, consent, memory, settings and Help now
   _Model: Sonnet 5.5_
 
   - [x] 8.1 Login screen
@@ -311,7 +311,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/memory/MemoryScreen.test.tsx`
     - _Requirements: 25.1, 25.2, 25.3_
 
-  - [~] 8.4 Settings screen and Help now screen
+  - [x] 8.4 Settings screen and Help now screen
     - Read: design "Screens / 9. Settings", "Screens / 10. Help now", requirements R26, R27
     - Rewrite `src/settings/SettingsScreen.tsx`: language RadioCards, theme RadioCards, export button (downloads JSON), delete account (DeleteDialog with typed confirmation). Create `src/settings/DeleteAccountDialog.tsx`. Create `src/help/HelpScreen.tsx`: resource cards from useCrisisResources, empty state (developer-only warning in dev mode, no invented text in production), Help now always reachable.
     - Files: `src/settings/SettingsScreen.tsx`, `src/settings/DeleteAccountDialog.tsx`, `src/help/HelpScreen.tsx`

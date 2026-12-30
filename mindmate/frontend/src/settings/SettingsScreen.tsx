@@ -1,18 +1,30 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { LanguageSwitcher } from "../LanguageSwitcher";
 import { ApiError } from "../api/client";
-import { CONSENT_KEY, useDeleteAccount, useExportData } from "../api/hooks";
+import { CONSENT_KEY, useConsents, useDeleteAccount, useExportData } from "../api/hooks";
 import type { ConsentRecord, ExportBundle } from "../api/types";
 import { useAuth } from "../auth/context";
 import { useChatSession } from "../chat/session";
+import { setLanguage } from "../i18n/language";
+import { SUPPORTED_LANGUAGES, type AppLanguage } from "../i18n/languages";
+import type { ThemePreference } from "../theme/theme";
+import { useTheme } from "../theme/useTheme";
+import { Button } from "../ui/Button";
+import { Download, LogOut, Trash2 } from "../ui/icons";
+import { Notice } from "../ui/Notice";
+import { RadioCards } from "../ui/RadioCards";
+import { DeleteAccountDialog } from "./DeleteAccountDialog";
 
-const FOCUS =
-  "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
+const THEMES: readonly ThemePreference[] = ["system", "dawn", "dusk"];
+
+function localDate(now = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
 
 function exportFileName(now = new Date()): string {
-  return `mindmate-export-${now.toISOString().slice(0, 10)}.json`;
+  return `mindmate-export-${localDate(now)}.json`;
 }
 
 function downloadJson(data: ExportBundle): void {
@@ -27,116 +39,46 @@ function downloadJson(data: ExportBundle): void {
   URL.revokeObjectURL(url);
 }
 
-function DeleteDialog({
-  pending,
-  errorKey,
-  onCancel,
-  onConfirm,
-}: {
-  pending: boolean;
-  errorKey: string | null;
-  onCancel: () => void;
-  onConfirm: () => void;
-}) {
-  const { t } = useTranslation();
-  const cancelRef = useRef<HTMLButtonElement | null>(null);
-  const dialogRef = useRef<HTMLDivElement | null>(null);
-
-  // Move focus into the dialog on open.
-  useEffect(() => {
-    cancelRef.current?.focus();
-  }, []);
-
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") {
-      e.stopPropagation();
-      if (!pending) onCancel();
-      return;
-    }
-    if (e.key === "Tab") {
-      // Keep focus inside the dialog.
-      const items = dialogRef.current?.querySelectorAll<HTMLElement>("button:not([disabled])");
-      if (!items || items.length === 0) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    }
-  };
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="delete-dialog-title"
-        aria-describedby="delete-dialog-body"
-        onKeyDown={onKeyDown}
-        className="w-full max-w-md rounded-lg bg-surface p-5 shadow-lg"
-      >
-        <h3 id="delete-dialog-title" className="mb-2 text-lg font-semibold text-ink">
-          {t("settings.deleteDialogTitle")}
-        </h3>
-        <p id="delete-dialog-body" className="mb-3 text-ink">
-          {t("settings.deleteDialogBody")}
-        </p>
-        {errorKey && (
-          <p role="alert" className="mb-3 text-accent">
-            {t(errorKey)}
-          </p>
-        )}
-        <div className="flex justify-end gap-2">
-          <button
-            ref={cancelRef}
-            type="button"
-            className={`rounded-md border border-sand px-4 py-2 text-ink ${FOCUS}`}
-            disabled={pending}
-            onClick={onCancel}
-          >
-            {t("settings.deleteCancel")}
-          </button>
-          <button
-            type="button"
-            className={`rounded-md bg-accent px-4 py-2 text-surface ${FOCUS}`}
-            disabled={pending}
-            onClick={onConfirm}
-          >
-            {t("settings.deleteConfirm")}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+function formatDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  // Both supported languages use the day-first Latin format.
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(d);
 }
 
 function deleteErrorKey(err: unknown): string {
-  if (err instanceof ApiError) {
-    if (err.status === 502) return "settings.deleteFailed";
-    if (err.status === 503) return "settings.deleteUnavailable";
-  }
+  if (err instanceof ApiError && err.status === 503) return "settings.deleteUnavailable";
   return "settings.deleteFailed";
 }
 
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="space-y-3">
+      <h2 id={id} className="text-lg font-semibold text-ink">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
 export function SettingsScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { status, signOut } = useAuth();
   const qc = useQueryClient();
   const exportData = useExportData();
   const del = useDeleteAccount();
   const chat = useChatSession();
+  const consents = useConsents(status === "signed-in" || status === "dev");
+  const theme = useTheme();
   const [open, setOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
+
+  const consent = consents.data?.find((c) => c.consent_type === "data_processing" && !c.revoked_at);
+  const agreedOn = consent ? formatDate(consent.granted_at) : "";
 
   const closeDialog = () => {
     setOpen(false);
     del.reset();
-    triggerRef.current?.focus();
   };
 
   const onExport = () => exportData.mutate(undefined, { onSuccess: downloadJson });
@@ -163,48 +105,66 @@ export function SettingsScreen() {
   };
 
   return (
-    <section className="mx-auto max-w-xl space-y-6">
-      <h1 className="text-xl font-semibold text-ink">{t("settings.title")}</h1>
-      <div>
-        <h3 className="mb-2 text-ink-muted">{t("settings.language")}</h3>
-        <LanguageSwitcher />
-      </div>
-      <div className="flex gap-3">
-        <button
-          type="button"
-          className={`rounded-md bg-primary px-4 py-2 text-surface ${FOCUS}`}
-          disabled={exportData.isPending}
-          onClick={onExport}
-        >
-          {t("settings.export")}
-        </button>
-        <button
-          ref={triggerRef}
-          type="button"
-          className={`rounded-md bg-accent px-4 py-2 text-surface ${FOCUS}`}
-          onClick={() => setOpen(true)}
-        >
-          {t("settings.deleteAccount")}
-        </button>
-      </div>
-      {exportData.isSuccess && (
-        <p role="status" className="text-primary">
-          {t("settings.exportDone")}
-        </p>
-      )}
-      {exportData.isError && (
-        <p role="alert" className="text-accent">
-          {t("settings.exportError")}
-        </p>
-      )}
-      {open && (
-        <DeleteDialog
-          pending={del.isPending}
-          errorKey={del.isError ? deleteErrorKey(del.error) : null}
-          onCancel={closeDialog}
-          onConfirm={onConfirmDelete}
+    <div className="mx-auto max-w-xl space-y-8">
+      <h1 className="text-2xl font-semibold text-ink">{t("settings.title")}</h1>
+
+      <Section id="settings-language" title={t("settings.languageTitle")}>
+        <RadioCards<AppLanguage>
+          name="language"
+          legend={t("settings.languageTitle")}
+          description={t("settings.languageHint")}
+          options={SUPPORTED_LANGUAGES.map((l) => ({ value: l, label: t(`settings.lang.${l}`) }))}
+          value={(SUPPORTED_LANGUAGES as readonly string[]).includes(i18n.language) ? (i18n.language as AppLanguage) : null}
+          onChange={(l) => void setLanguage(l)}
         />
-      )}
-    </section>
+      </Section>
+
+      <Section id="settings-theme" title={t("settings.themeTitle")}>
+        <RadioCards<ThemePreference>
+          name="theme"
+          legend={t("settings.themeTitle")}
+          options={THEMES.map((p) => ({ value: p, label: t(`settings.theme.${p}`) }))}
+          value={theme.preference}
+          onChange={theme.setPreference}
+        />
+      </Section>
+
+      <Section id="settings-data" title={t("settings.dataTitle")}>
+        <p className="text-ink-muted">{t("settings.exportBody")}</p>
+        <Button variant="secondary" icon={Download} disabled={exportData.isPending} onClick={onExport}>
+          {exportData.isPending ? t("settings.exporting") : t("settings.export")}
+        </Button>
+        {exportData.isSuccess ? <Notice tone="success">{t("settings.exportDone")}</Notice> : null}
+        {exportData.isError ? <Notice tone="error">{t("settings.exportError")}</Notice> : null}
+      </Section>
+
+      <Section id="settings-consent" title={t("settings.consentTitle")}>
+        {agreedOn ? <p className="text-ink">{t("settings.consentGiven", { date: agreedOn })}</p> : null}
+        <p className="text-ink-muted">{t("settings.consentHow")}</p>
+      </Section>
+
+      {status === "signed-in" ? (
+        <Section id="settings-account" title={t("settings.accountTitle")}>
+          <Button variant="secondary" icon={LogOut} onClick={() => void signOut()}>
+            {t("settings.signOut")}
+          </Button>
+        </Section>
+      ) : null}
+
+      <Section id="settings-delete" title={t("settings.deleteTitle")}>
+        <p className="text-ink-muted">{t("settings.deleteBody")}</p>
+        <Button variant="danger-quiet" icon={Trash2} onClick={() => setOpen(true)}>
+          {t("settings.deleteAccount")}
+        </Button>
+      </Section>
+
+      <DeleteAccountDialog
+        open={open}
+        busy={del.isPending}
+        errorKey={del.isError ? deleteErrorKey(del.error) : null}
+        onClose={closeDialog}
+        onConfirm={onConfirmDelete}
+      />
+    </div>
   );
 }

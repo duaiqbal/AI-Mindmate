@@ -33,7 +33,7 @@
     },
     "rules": { "noCause": "This means the two came up together. It doesn't mean one causes the other." }
   },
-  "help": { "title": "Help now", "placeholder": "Support information is being prepared." },
+  "help": { "title": "Help now", "provenance": "These contacts are added by people on the MindMate team, not by the AI.", "callPrefix": "Call", "loading": "Loading contacts…", "empty": "No contacts are listed right now.", "error": "The contact list didn't load.", "retry": "Try again", "cached": "Showing the list saved on this device on {{date}}.", "offlineNoCache": "You're offline, and the list hasn't been saved on this device yet.", "devEmpty": "Developer notice: crisis_resources has no active rows. Release is blocked until people add and check the contacts." },
   "consent": {
     "title": "Before we begin",
     "lead": "Here is what MindMate saves, why, and what it will never do. Take your time.",
@@ -152,5 +152,35 @@
     "colCount": "Check-ins"
   },
   "memory": { "title": "What I remember", "intro": "This list holds only what you add. MindMate doesn't fill it in from your chats, and right now it doesn't use the list when replying.", "introControl": "You can edit or delete any note. Nothing here is a diagnosis or a judgement.", "addLabel": "Something you'd like MindMate to keep", "add": "Add", "adding": "Adding…", "added": "Added.", "loading": "Loading your notes…", "loadError": "Your notes didn't load.", "error": "That didn't work. Please try again.", "empty": "Nothing here yet.", "emptyBody": "Add things you'd like kept, like a reminder or how you like to study.", "addedOn": "Added {{date}}", "edit": "Edit", "editLabel": "Edit this note", "save": "Save", "saving": "Saving…", "cancel": "Cancel", "delete": "Delete", "confirmDelete": "Delete this note? This can't be undone.", "confirmDeleteYes": "Yes, delete", "deleting": "Deleting…", "deleted": "Deleted." },
-  "settings": { "title": "Settings", "language": "Language", "export": "Export my data", "deleteAccount": "Delete my account", "exportDone": "Your data file was downloaded.", "exportError": "We could not export your data. Please try again.", "deleteDialogTitle": "Delete your account?", "deleteDialogBody": "This permanently deletes your account and all your saved data. This cannot be undone.", "deleteCancel": "Cancel", "deleteConfirm": "Yes, delete my account", "deleteFailed": "We could not delete your account right now. Please try again later.", "deleteUnavailable": "Account deletion is not available right now. Please try again later." }
+  "settings": {
+    "title": "Settings",
+    "languageTitle": "Language",
+    "languageHint": "MindMate replies in the language you write in. This changes the app's buttons and labels.",
+    "lang": { "en": "English", "roman_ur": "Roman Urdu" },
+    "themeTitle": "Theme",
+    "theme": { "system": "Match my device", "dawn": "Dawn (light)", "dusk": "Dusk (dark, for night)" },
+    "dataTitle": "Your data",
+    "exportBody": "Download a file (JSON) with everything saved for your account.",
+    "export": "Download my data",
+    "exporting": "Preparing your file…",
+    "exportDone": "Your data file was downloaded.",
+    "exportError": "We couldn't export your data. Please try again.",
+    "consentTitle": "Your agreement",
+    "consentGiven": "You agreed on {{date}}.",
+    "consentHow": "To stop MindMate using your data, delete your account below. That erases everything.",
+    "accountTitle": "Account",
+    "signOut": "Sign out",
+    "deleteTitle": "Delete account",
+    "deleteBody": "This permanently deletes your account and everything saved in it: conversations, check-ins, notes and your agreement.",
+    "deleteAccount": "Delete my account",
+    "deleteDialogTitle": "Delete your account?",
+    "deleteDialogBody": "This can't be undone. Download your data first if you want a copy.",
+    "typeToConfirm": "Type DELETE to confirm",
+    "confirmWord": "DELETE",
+    "deleteCancel": "Cancel",
+    "deleteConfirm": "Yes, delete my account",
+    "deleting": "Deleting…",
+    "deleteFailed": "We couldn't delete your account right now. Please try again later.",
+    "deleteUnavailable": "Account deletion isn't available right now. Please try again later."
+  }
 }
