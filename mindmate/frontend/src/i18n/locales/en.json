@@ -1,5 +1,6 @@
 {
   "app": { "title": "MindMate", "tagline": "A space to reflect." },
+  "field": { "counter": "{{count}} of {{max}} characters" },
   "crisis": { "label": "Support message", "openHelp": "Open Help now" },
   "nav": { "chat": "Chat", "mood": "Mood", "dashboard": "Dashboard", "memory": "What I remember", "settings": "Settings", "talk": "Talk", "checkIn": "Check-in", "patterns": "Patterns", "trends": "Trends" },
   "shell": { "skip": "Skip to content", "helpNow": "Help now", "settings": "Settings", "navLabel": "Main", "devNotice": "Developer mode: no sign-in, test data only. Not for real use." },
@@ -152,7 +153,7 @@
     "colAverage": "Average (1–5)",
     "colCount": "Check-ins"
   },
-  "memory": { "title": "What I remember", "intro": "This list holds only what you add. MindMate doesn't fill it in from your chats, and right now it doesn't use the list when replying.", "introControl": "You can edit or delete any note. Nothing here is a diagnosis or a judgement.", "addLabel": "Something you'd like MindMate to keep", "add": "Add", "adding": "Adding…", "added": "Added.", "loading": "Loading your notes…", "loadError": "Your notes didn't load.", "error": "That didn't work. Please try again.", "empty": "Nothing here yet.", "emptyBody": "Add things you'd like kept, like a reminder or how you like to study.", "addedOn": "Added {{date}}", "edit": "Edit", "editLabel": "Edit this note", "save": "Save", "saving": "Saving…", "cancel": "Cancel", "delete": "Delete", "confirmDelete": "Delete this note? This can't be undone.", "confirmDeleteYes": "Yes, delete", "deleting": "Deleting…", "deleted": "Deleted." },
+  "memory": { "title": "What I remember", "intro": "This list holds only what you add. MindMate doesn't fill it in from your chats, and right now it doesn't use the list when replying.", "introControl": "You can edit or delete any note. Nothing here is a judgement about you.", "addLabel": "Something you'd like MindMate to keep", "add": "Add", "adding": "Adding…", "added": "Added.", "loading": "Loading your notes…", "loadError": "Your notes didn't load.", "error": "That didn't work. Please try again.", "empty": "Nothing here yet.", "emptyBody": "Add things you'd like kept, like a reminder or how you like to study.", "addedOn": "Added {{date}}", "edit": "Edit", "editLabel": "Edit this note", "save": "Save", "saving": "Saving…", "cancel": "Cancel", "delete": "Delete", "confirmDelete": "Delete this note? This can't be undone.", "confirmDeleteYes": "Yes, delete", "deleting": "Deleting…", "deleted": "Deleted." },
   "settings": {
     "title": "Settings",
     "languageTitle": "Language",

@@ -319,10 +319,10 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/settings/SettingsScreen.test.tsx src/help/HelpScreen.test.tsx`
     - _Requirements: 26.1, 26.2, 26.3, 26.4, 26.5, 26.6, 26.7, 26.8, 26.9, 27.1, 27.2, 27.3, 27.4, 27.5, 27.6_
 
-- [ ] 9. i18n parity and Roman Urdu review list
+- [x] 9. i18n parity and Roman Urdu review list
   _Model: Sonnet 5.5_
 
-  - [~] 9.1 Locale files, parity test and review list
+  - [x] 9.1 Locale files, parity test and review list
     - Read: design "Internationalisation", requirements R28, R29, R30
     - Create `src/i18n/locales/en/` and `src/i18n/locales/roman_ur/` namespace files for every screen (app, nav, shell, auth, consent, chat, why, insight, patterns, mood, checkin, trends, memory, settings, help). Migrate all existing strings. Add all new strings from tasks 1-8. Create `src/i18n/locales/roman_ur/_review.json` listing every new roman_ur key. Update `src/i18n/index.ts` to load with `import.meta.glob`. Create `src/i18n/parity.test.ts`, `src/i18n/guardrails.test.ts`, `src/i18n/review.test.ts`. Create `mindmate/docs/roman_urdu_ui_review.md`.
     - Files: `src/i18n/locales/**`, `src/i18n/index.ts`, `src/i18n/parity.test.ts`, `src/i18n/guardrails.test.ts`, `src/i18n/review.test.ts`, `mindmate/docs/roman_urdu_ui_review.md`

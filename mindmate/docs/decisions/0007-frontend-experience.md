@@ -1,4 +1,4 @@
-# 0007 — Frontend Experience ("Sukoon")
+﻿# 0007 â€” Frontend Experience ("Sukoon")
 
 **Date:** 2025-01-02  
 **Status:** Active  
@@ -15,7 +15,7 @@ Task 1.1 baseline: build the current code, record sizes, pin new dependencies.
 | `dist/assets/index-*.js` | 708.72 kB | 213.01 kB |
 | `dist/assets/index-*.css` | 14.16 kB | 3.64 kB |
 
-One monolithic JS chunk — the design spec lists this as problem P3. Code-splitting is a goal of this spec.
+One monolithic JS chunk â€” the design spec lists this as problem P3. Code-splitting is a goal of this spec.
 
 ## New dependencies
 
@@ -24,16 +24,16 @@ One monolithic JS chunk — the design spec lists this as problem P3. Code-split
 | `@fontsource/literata` | `6.0.2` | OFL-1.1 | Self-hosted Literata serif for assistant replies and insights; privacy (no Google Fonts request) |
 | `@fontsource/atkinson-hyperlegible-next` | `6.0.0` | OFL-1.1 | Self-hosted Atkinson Hyperlegible Next sans for UI and user text; privacy, and high legibility for Roman Urdu readers |
 | `lucide-react` | `1.97.0` | ISC | Approved 20-icon set, one consistent 24 px grid, tree-shakeable per icon via `src/ui/icons.ts` |
-| `playwright` | `1.66.1` | Apache-2.0 | Screenshot harness only — renders each screen to PNG for visual review without the owner running the app |
+| `playwright` | `1.66.1` | Apache-2.0 | Screenshot harness only â€” renders each screen to PNG for visual review without the owner running the app |
 
 All four are `devDependencies`. None ship to production in the main bundle (font CSS is imported in `src/theme/fonts.ts`; playwright is a test tool; lucide icons are tree-shaken via `src/ui/icons.ts`).
 
 ### Version notes
 
 - **`lucide-react`**: The design spec references `1.96.0`; latest stable at time of install is `1.97.0`. Pinned to `1.97.0`. Confirm approved icon names still present in 1.97.0 tarball in task 1.5.
-- **`playwright`**: Design spec and npm both show `1.66.1`. ✓
-- **`@fontsource/literata`**: Design spec and npm both show `6.0.2`. ✓
-- **`@fontsource/atkinson-hyperlegible-next`**: Design spec and npm both show `6.0.0`. ✓
+- **`playwright`**: Design spec and npm both show `1.66.1`. âœ“
+- **`@fontsource/literata`**: Design spec and npm both show `6.0.2`. âœ“
+- **`@fontsource/atkinson-hyperlegible-next`**: Design spec and npm both show `6.0.0`. âœ“
 
 ## UNVERIFIED
 
@@ -42,8 +42,8 @@ None. All four packages confirmed on npm with the commands:
 
 ## Open choices (from design)
 
-- Fraunces as an alternative to Literata — left open for the owner.
-- Variable vs. static font files — static chosen for smaller transfer size (70 692 B vs. 92 844 B).
+- Fraunces as an alternative to Literata â€” left open for the owner.
+- Variable vs. static font files â€” static chosen for smaller transfer size (70 692 B vs. 92 844 B).
 
 ## Bundle sizes at task 2.4 (no code splitting yet)
 
@@ -82,3 +82,16 @@ What was split:
 - **`RouteFocus`** now waits (MutationObserver on `#main`) for the h1 of a screen that is still loading, then sets the title and moves focus.
 
 Budget change: the interim 300,000 B initial limit could not hold React DOM, router, query, i18n and motion together (about 391 kB before any screen). As the design says, the limit is the measurement plus about 10%: 445,000 B. `npm run check:budget` now runs `--strict`.
+
+
+## Locale files stay single files (task 9.1)
+
+The design splits locales into per-namespace folders (`src/i18n/locales/<lang>/<namespace>.json`, merged with `import.meta.glob`). That split was deferred. Every screen task already added its keys to `en.json` and `roman_ur.json`, so the split would rewrite the imports and the loader for little gain this late, with a risk of breaking tests that pass now. Key paths are unchanged, so the split can be done later without touching components.
+
+What was done instead, on the single files:
+
+- `src/i18n/parity.test.ts`: same keys in both languages, same `{{placeholders}}` per key, no empty strings.
+- `src/i18n/guardrails.test.ts`: no condition or treatment words (backend denylist plus `src/i18n/denylist.roman_ur.txt`), no `%`, no phone-like digit runs, no URLs. Keys under a `rules` segment may name what MindMate never does, but must contain a negation.
+- The `_review` string in `roman_ur.json` became `src/i18n/locales/_review.roman_ur.json` (`status` plus `keys`). `src/i18n/review.test.ts` requires it to list exactly the roman_ur leaf keys. `src/i18n/index.ts` imports the two locale files by name, so the `_` file is never loaded as a language.
+- `mindmate/docs/roman_urdu_ui_review.md` is the reviewer table, generated from the files.
+- The Field character counter is now the `field.counter` key.

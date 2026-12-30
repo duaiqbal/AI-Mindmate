@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
+import i18n from "../i18n";
 import * as icons from "./icons";
 import { Button } from "./Button";
 import { Disclosure } from "./Disclosure";
@@ -102,6 +103,16 @@ describe("Field", () => {
     const text = ids.map((i) => document.getElementById(i)?.textContent);
     expect(text).toEqual(["A hint", "3 of 10 characters", "Too short"]);
     expect(screen.getByRole("alert")).toHaveTextContent("Too short");
+  });
+
+  it("writes the counter in the active language", async () => {
+    await i18n.changeLanguage("roman_ur");
+    try {
+      render(<Field id="g" label="Note" maxLength={10} counterFrom={0} value="abc" onChange={() => {}} />);
+      expect(screen.getByText("10 mein se 3 huroof")).toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 });
 

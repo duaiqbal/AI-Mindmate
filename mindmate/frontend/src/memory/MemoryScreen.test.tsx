@@ -56,7 +56,7 @@ describe("MemoryScreen", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("What I remember");
     expect(screen.getByText(/This list holds only what you add/)).toBeInTheDocument();
-    expect(screen.getByText(/Nothing here is a diagnosis or a judgement/)).toBeInTheDocument();
+    expect(screen.getByText(/Nothing here is a judgement about you/)).toBeInTheDocument();
     expect(screen.getByText(B.content)).toBeInTheDocument();
     expect(screen.getAllByText("Added 28 Dec")).toHaveLength(2);
     expect(screen.getAllByRole("button", { name: "Edit" })).toHaveLength(2);

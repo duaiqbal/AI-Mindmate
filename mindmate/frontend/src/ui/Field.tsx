@@ -1,4 +1,5 @@
 import { useEffect, useRef, type InputHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { useTranslation } from "react-i18next";
 import { cx } from "./cx";
 
 export interface FieldProps {
@@ -16,6 +17,7 @@ export interface FieldProps {
 }
 
 export function Field({ id, label, hint, error, multiline, maxLength, counterFrom, value, onChange, inputProps }: FieldProps) {
+  const { t } = useTranslation();
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const hintId = `${id}-hint`;
   const counterId = `${id}-counter`;
@@ -61,7 +63,7 @@ export function Field({ id, label, hint, error, multiline, maxLength, counterFro
       )}
       {showCounter ? (
         <p id={counterId} className="mt-1 text-sm text-ink-muted">
-          {value.length} of {maxLength} characters
+          {t("field.counter", { count: value.length, max: maxLength })}
         </p>
       ) : null}
       {error ? (
