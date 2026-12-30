@@ -258,7 +258,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/chat/CrisisReply.test.tsx && node_modules\.bin\vitest.cmd run src/help/noInventedContacts.test.ts`
     - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6_
 
-- [ ] 7. Check-in and Trends screens
+- [x] 7. Check-in and Trends screens
   _Model: Sonnet 5.5_
 
   - [x] 7.1 Check-in screen
@@ -277,7 +277,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/dashboard/TrendSummary.test.tsx && node_modules\.bin\tsc.cmd -b`
     - _Requirements: 22.1, 22.2, 22.3, 22.4, 22.5, 22.6, 22.7, 22.8, 22.9, 22.10, 22.11_
 
-  - [~] 7.3 Check-in and Trends screenshots
+  - [x] 7.3 Check-in and Trends screenshots
     - Run the harness for `/check-in` and `/trends`. Review PNGs. Fix visual issues. Copy representative PNGs to `mindmate/docs/defense/screens/`.
     - Files: `mindmate/docs/defense/screens/`
     - Tests: visual review.

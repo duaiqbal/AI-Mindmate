@@ -18,9 +18,30 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 // `variant` picks the build: "login" needs a (placeholder, unused) Supabase
 // config so the app starts signed-out; "dev" has none and lands in dev mode.
+// `grantConsent`: the mocks start with no consent, so app screens click "I agree" first.
+// `send`: type this into the composer and send it, then wait for the mocked reply.
+const app = (name, route, ready = "main h1", extra = {}) => ({
+  name,
+  variant: "dev",
+  route,
+  consentReady: "#consent-title",
+  grantConsent: true,
+  ready,
+  ...extra,
+});
 const SCREENS = [
   { name: "login", variant: "login", route: "/", ready: "input[type=email]" },
-  { name: "shell", variant: "dev", route: "/chat", ready: "nav[aria-label=Primary]" },
+  { name: "shell", variant: "dev", route: "/chat", consentReady: "#consent-title", ready: "#consent-title" },
+  { name: "consent", variant: "dev", route: "/talk", ready: "#consent-title" },
+  app("talk-empty", "/talk", "#chat-input"),
+  app("talk-insight", "/talk?scene=insight", "#chat-input", { send: "I keep feeling tense before exams." }),
+  app("talk-crisis", "/talk?scene=crisis", "#chat-input", { send: "I do not know how to go on." }),
+  app("check-in", "/check-in"),
+  app("patterns", "/patterns"),
+  app("trends", "/trends"),
+  app("memory", "/memory"),
+  app("settings", "/settings"),
+  { name: "help", variant: "dev", route: "/help", ready: "main h1" },
 ];
 const VARIANT_ENV = {
   login: {
@@ -47,7 +68,9 @@ async function main() {
   const screens = args.only ? SCREENS.filter((s) => args.only.includes(s.name)) : SCREENS;
   if (screens.length === 0) throw new Error(`No screen matches --only ${args.only}`);
   // Task 4.1 only has the phone/Dawn/English cell, so --quick equals the default.
-  const matrix = [{ lang: "en", theme: "dawn", viewport: "phone" }];
+  const matrix = args.quick
+    ? [{ lang: "en", theme: "dawn", viewport: "phone" }]
+    : ["dawn", "dusk"].map((theme) => ({ lang: "en", theme, viewport: "phone" }));
 
   const report = { startedAt: new Date().toISOString(), quick: args.quick, captures: [], failures: [], notes: [] };
   mkdirSync(args.out, { recursive: true });

@@ -167,7 +167,7 @@ export function Gate() {
       )}
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {ready && <NavBar />}
-        <main id="main" tabIndex={-1} className="min-w-0 flex-1 overflow-y-auto p-4 outline-none md:p-6">
+        <main id="main" tabIndex={-1} className="relative min-w-0 flex-1 overflow-y-auto p-4 outline-none md:p-6">
           {body}
         </main>
       </div>

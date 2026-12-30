@@ -18,6 +18,15 @@ export function Header({ ready }: { ready: boolean }) {
         <MindMateMark width={28} height={28} />
         <span className="hidden font-serif text-lg font-semibold min-[24rem]:inline">{t("app.title")}</span>
       </Link>
+      {ready && (
+        <NavLink
+          to="/settings"
+          aria-label={t("shell.settings")}
+          className={`inline-flex size-11 items-center justify-center rounded-full text-ink hover:bg-sunken md:hidden ${FOCUS}`}
+        >
+          <Settings className="size-5" aria-hidden={true} />
+        </NavLink>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <LanguageSwitcher />
         <NavLink
@@ -27,15 +36,6 @@ export function Header({ ready }: { ready: boolean }) {
           <HandHeart className="size-5" aria-hidden={true} />
           {t("shell.helpNow")}
         </NavLink>
-        {ready && (
-          <NavLink
-            to="/settings"
-            aria-label={t("shell.settings")}
-            className={`inline-flex size-11 items-center justify-center rounded-full text-ink hover:bg-sunken md:hidden ${FOCUS}`}
-          >
-            <Settings className="size-5" aria-hidden={true} />
-          </NavLink>
-        )}
         {status === "signed-in" && (
           <button
             type="button"

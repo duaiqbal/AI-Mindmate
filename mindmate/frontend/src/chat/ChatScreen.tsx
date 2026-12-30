@@ -143,7 +143,7 @@ export function ChatScreen() {
   }, [sending]);
 
   return (
-    <section className="mx-auto flex h-[calc(100dvh-9rem)] min-h-96 max-w-[68ch] flex-col">
+    <section className="mx-auto flex h-full min-h-96 max-w-[68ch] flex-col">
       <h1 className="sr-only">{t("chat.title")}</h1>
       <p className="mb-3 text-sm text-ink-muted">{t("chat.disclaimer")}</p>
 
