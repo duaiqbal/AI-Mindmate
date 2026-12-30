@@ -14,13 +14,15 @@ interface Props {
   /** True while a message is sending: the box is read-only (it keeps focus) and Send is off. */
   sending: boolean;
   inputRef: RefObject<HTMLTextAreaElement | null>;
+  /** Send is off (offline, or waiting after a rate limit) while typing stays possible. */
+  sendBlocked?: boolean;
 }
 
 function coarsePointer(): boolean {
   return typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
 }
 
-export function Composer({ value, onChange, onSend, sending, inputRef }: Props) {
+export function Composer({ value, onChange, onSend, sending, inputRef, sendBlocked = false }: Props) {
   const { t } = useTranslation();
 
   // Auto-grow; the CSS max-height (9rem) caps it and then it scrolls.
@@ -31,7 +33,7 @@ export function Composer({ value, onChange, onSend, sending, inputRef }: Props) 
     el.style.height = `${el.scrollHeight}px`;
   }, [value, inputRef]);
 
-  const canSend = !sending && value.trim().length > 0;
+  const canSend = !sending && !sendBlocked && value.trim().length > 0;
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key !== "Enter" || e.shiftKey) return;

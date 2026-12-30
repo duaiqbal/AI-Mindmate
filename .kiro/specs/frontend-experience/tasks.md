@@ -241,7 +241,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/chat/WhyThisReply.test.tsx && node_modules\.bin\tsc.cmd -b`
     - _Requirements: 18.11, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7_
 
-  - [-] 6.3 Insight card in chat
+  - [x] 6.3 Insight card in chat
     - Read: design "Screens / 4. Talk", requirements R18.12, R18.13
     - In `src/chat/ChatScreen.tsx`: render InsightCard (from task 5.1) under assistant messages when insights is non-empty. After correction: card disappears, confirmation shown, aria-live announcement, focus management. Never show on crisis replies (is_crisis true). Rewrite the full ChatScreen with the new components from tasks 6.1 and 6.2.
     - Files: `src/chat/ChatScreen.tsx`

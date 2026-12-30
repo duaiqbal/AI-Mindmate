@@ -20,6 +20,9 @@ import type { CardData } from "./toCardData";
  *   hidden when the card has no scores or the version is "unavailable".
  * - `asHeading` renders the question as an h2 (Patterns) instead of a paragraph (chat).
  * - `blocked` lets a parent disable the button while another card's correction is pending.
+ * - Chat only (all optional): `onCorrection(key, status)` reports "pending", then "corrected" or
+ *   "failed"; `removed` shows the confirmation because the same key was corrected elsewhere;
+ *   `focusOnRemoved={false}` keeps this card from taking focus when it becomes the confirmation.
  * - A parent that lists cards from the query cache must keep a corrected card mounted
  *   (for example by key in local state) so its confirmation stays visible.
  */
@@ -28,6 +31,9 @@ export interface InsightCardProps {
   policyVersion?: string;
   asHeading?: boolean;
   blocked?: boolean;
+  onCorrection?: (key: string, status: "pending" | "corrected" | "failed") => void;
+  removed?: boolean;
+  focusOnRemoved?: boolean;
 }
 
 function dateFormatter(language: string): Intl.DateTimeFormat {
@@ -41,19 +47,31 @@ function dateFormatter(language: string): Intl.DateTimeFormat {
   }
 }
 
-export function InsightCard({ data, policyVersion, asHeading = false, blocked = false }: InsightCardProps) {
+export function InsightCard({
+  data,
+  policyVersion,
+  asHeading = false,
+  blocked = false,
+  onCorrection,
+  removed: removedByParent = false,
+  focusOnRemoved = true,
+}: InsightCardProps) {
   const { t, i18n } = useTranslation();
   const { cardUnfold, cardFold } = useMotionPresets();
   const reject = useRejectInsight();
   const questionId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const confirmRef = useRef<HTMLParagraphElement>(null);
-  const [removed, setRemoved] = useState(false);
+  const [removedLocal, setRemoved] = useState(false);
   const [failed, setFailed] = useState(false);
+  const removed = removedLocal || removedByParent;
+  const wasRemoved = useRef(removed);
 
+  // Focus only on the change to "removed", never on mount.
   useEffect(() => {
-    if (removed) confirmRef.current?.focus();
-  }, [removed]);
+    if (removed && !wasRemoved.current && focusOnRemoved) confirmRef.current?.focus();
+    wasRemoved.current = removed;
+  }, [removed, focusOnRemoved]);
 
   useEffect(() => {
     if (failed) rootRef.current?.querySelector<HTMLButtonElement>("button[data-insight-reject]")?.focus();
@@ -65,12 +83,16 @@ export function InsightCard({ data, policyVersion, asHeading = false, blocked = 
     if (disabled) return;
     setFailed(false);
     setRemoved(true);
-    reject.mutate(data.key, {
-      onError: () => {
+    onCorrection?.(data.key, "pending");
+    // mutateAsync settles even if this card unmounts meanwhile, so the session never stays "pending".
+    reject.mutateAsync(data.key).then(
+      () => onCorrection?.(data.key, "corrected"),
+      () => {
         setRemoved(false);
         setFailed(true);
+        onCorrection?.(data.key, "failed");
       },
-    });
+    );
   }
 
   const fmt = dateFormatter(i18n.language);

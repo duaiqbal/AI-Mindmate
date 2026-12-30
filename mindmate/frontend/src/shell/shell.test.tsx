@@ -140,8 +140,8 @@ describe("shell: route focus", () => {
   it("sets the title, then focuses the h1 and updates the title after navigating", async () => {
     withConsent();
     renderAt("/talk");
-    await screen.findByRole("heading", { level: 1, name: "Chat" });
-    await waitFor(() => expect(document.title).toBe("Chat · MindMate"));
+    await screen.findByRole("heading", { level: 1, name: "Talk with MindMate" });
+    await waitFor(() => expect(document.title).toBe("Talk with MindMate · MindMate"));
     expect(screen.getByRole("heading", { level: 1 })).not.toHaveFocus();
 
     const nav = screen.getByRole("navigation", { name: "Main" });

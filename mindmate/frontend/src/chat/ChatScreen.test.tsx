@@ -1,11 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import i18n from "../i18n";
 import { server } from "../mocks/server";
 import { MotionProvider } from "../motion/MotionProvider";
+import { RouteFocus } from "../shell/RouteFocus";
 import { ChatScreen } from "./ChatScreen";
 import { ChatSessionProvider } from "./session";
 
@@ -224,7 +226,7 @@ describe("ChatScreen", () => {
         if (calls === 1) {
           return HttpResponse.json(
             { detail: "rate_limited" },
-            { status: 429, headers: { "Retry-After": "12" } },
+            { status: 429, headers: { "Retry-After": "1" } },
           );
         }
         return HttpResponse.json(chatReply("back again", null));
@@ -235,9 +237,17 @@ describe("ChatScreen", () => {
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "please answer" } });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("about 12 seconds");
+    expect(alert).toHaveTextContent("about 1 seconds");
     expect(alert).not.toHaveTextContent("could not reach MindMate");
     expect(screen.getByRole("textbox")).toHaveValue("please answer");
+    // Send and Try again stay off until Retry-After has passed.
+    expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeDisabled();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled(), {
+      timeout: 3000,
+    });
+    expect(screen.getByRole("button", { name: "Send" })).toBeEnabled();
+    expect(screen.getByText("You can send again now.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("back again")).toBeInTheDocument();
   });
@@ -267,4 +277,151 @@ describe("ChatScreen", () => {
     expect(posts).toBe(1);
     await waitFor(() => expect(box).toHaveValue(""));
   });
-});
+
+  describe("states", () => {
+    it("has a visually hidden h1 that RouteFocus focuses after navigating to Talk", async () => {
+      server.use(openerHandler(null));
+      const qc = new QueryClient();
+      render(
+        <QueryClientProvider client={qc}>
+          <MotionProvider>
+            <ChatSessionProvider>
+              <MemoryRouter initialEntries={["/other"]}>
+                <main id="main">
+                  <Routes>
+                    <Route path="/other" element={<Link to="/talk">go</Link>} />
+                    <Route path="/talk" element={<ChatScreen />} />
+                  </Routes>
+                </main>
+                <RouteFocus stateKey="app" />
+              </MemoryRouter>
+            </ChatSessionProvider>
+          </MotionProvider>
+        </QueryClientProvider>,
+      );
+      fireEvent.click(screen.getByRole("link", { name: "go" }));
+      const h1 = await screen.findByRole("heading", { level: 1, name: "Talk with MindMate" });
+      expect(h1).toHaveClass("sr-only");
+      await waitFor(() => expect(h1).toHaveFocus());
+    });
+
+    it("disables Send while offline, shows the notice, keeps the draft, and re-enables when online", async () => {
+      server.use(openerHandler(null));
+      renderChat();
+      await screen.findByText(/Start with anything/);
+      fireEvent.change(screen.getByRole("textbox"), { target: { value: "still here" } });
+      const sendBtn = screen.getByRole("button", { name: "Send" });
+      expect(sendBtn).toBeEnabled();
+
+      const online = vi.spyOn(window.navigator, "onLine", "get");
+      online.mockReturnValue(false);
+      act(() => {
+        window.dispatchEvent(new Event("offline"));
+      });
+      expect(await screen.findByText(/You're offline/)).toBeInTheDocument();
+      expect(sendBtn).toBeDisabled();
+      expect(screen.getByRole("textbox")).toHaveValue("still here");
+
+      online.mockReturnValue(true);
+      act(() => {
+        window.dispatchEvent(new Event("online"));
+      });
+      await waitFor(() => expect(sendBtn).toBeEnabled());
+      expect(screen.queryByText(/You're offline/)).not.toBeInTheDocument();
+      online.mockRestore();
+    });
+  });
+
+  describe("insight cards", () => {
+    const INSIGHT = {
+      key: "work|worry",
+      question: "Does Sunday evening bring the worry back?",
+      evidence: ["I dread the week ahead"],
+    };
+
+    function insightReply(text: string, extra: Record<string, unknown> = {}) {
+      return { ...chatReply(text, "reflect"), insights: [INSIGHT], ...extra };
+    }
+
+    async function sendOne(text: string) {
+      fireEvent.change(screen.getByRole("textbox"), { target: { value: text } });
+      fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    }
+
+    it("shows the card after the reply with the user's quoted words", async () => {
+      server.use(openerHandler(null), http.post("*/v1/chat", () => HttpResponse.json(insightReply("reply one"))));
+      renderChat();
+      await screen.findByText(/Start with anything/);
+      await sendOne("hello");
+      const reply = (await screen.findByText("reply one")).closest("li") as HTMLElement;
+      const card = await within(reply).findByRole("article", { name: INSIGHT.question });
+      expect(within(card).getByText("I dread the week ahead")).toBeInTheDocument();
+      expect(within(card).getByRole("button", { name: "That's not right" })).toBeInTheDocument();
+      expect(
+        reply.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_CONTAINED_BY,
+      ).toBeTruthy();
+    });
+
+    it("shows no card on a crisis reply even if insights are present", async () => {
+      server.use(
+        openerHandler(null),
+        http.post("*/v1/chat", () => HttpResponse.json(insightReply("crisis text", { is_crisis: true }))),
+      );
+      renderChat();
+      await screen.findByText(/Start with anything/);
+      await sendOne("hello");
+      await screen.findByText("crisis text");
+      expect(screen.queryByRole("article")).not.toBeInTheDocument();
+      expect(screen.queryByText(INSIGHT.question)).not.toBeInTheDocument();
+    });
+
+    it("replaces every card with that key, moves focus to the first confirmation, and sends the key as dismissed", async () => {
+      const bodies: Array<{ dismissed_insights?: string[] }> = [];
+      let corrections = 0;
+      server.use(
+        openerHandler(null),
+        http.post("*/v1/chat", async ({ request }) => {
+          bodies.push((await request.json()) as (typeof bodies)[number]);
+          return HttpResponse.json(insightReply(`reply ${bodies.length}`));
+        }),
+        http.post("*/v1/insights/:key/correction", ({ params }) => {
+          corrections += 1;
+          return HttpResponse.json({ key: decodeURIComponent(String(params.key)), status: "rejected" });
+        }),
+      );
+      renderChat();
+      await screen.findByText(/Start with anything/);
+      await sendOne("one");
+      await screen.findByText("reply 1");
+      await sendOne("two");
+      await screen.findByText("reply 2");
+      const buttons = await screen.findAllByRole("button", { name: "That's not right" });
+      expect(buttons).toHaveLength(2);
+
+      fireEvent.click(buttons[1]);
+      await waitFor(() => expect(screen.queryByRole("article")).not.toBeInTheDocument());
+      const lines = await screen.findAllByText(/won't suggest this again/);
+      expect(lines).toHaveLength(2);
+      await waitFor(() => expect(lines[0]).toHaveFocus());
+      expect(corrections).toBe(1);
+
+      await sendOne("three");
+      await screen.findByText("reply 3");
+      expect(bodies[2].dismissed_insights).toEqual([INSIGHT.key]);
+    });
+
+    it("keeps the card with its error when the correction fails", async () => {
+      server.use(
+        openerHandler(null),
+        http.post("*/v1/chat", () => HttpResponse.json(insightReply("reply one"))),
+        http.post("*/v1/insights/:key/correction", () => new HttpResponse(null, { status: 500 })),
+      );
+      renderChat();
+      await screen.findByText(/Start with anything/);
+      await sendOne("hello");
+      fireEvent.click(await screen.findByRole("button", { name: "That's not right" }));
+      expect(await screen.findByText(/That didn't save/)).toBeInTheDocument();
+      expect(screen.getByRole("article", { name: INSIGHT.question })).toBeInTheDocument();
+      expect(screen.queryByText(/won't suggest this again/)).not.toBeInTheDocument();
+    });
+  });});
