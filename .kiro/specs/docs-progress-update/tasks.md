@@ -71,7 +71,7 @@ One task updates the defense docs and the master plan to match the code, git his
   - Verify: grep the defense docs for stale frontend claims ("not built", "pending" for screens now built, old percentages such as "about 70%" in current-state lines); re-add the 2.5 table; confirm every number in the pack appears in its cited source; `git status --short` shows only doc files modified.
   - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8_
 
-- [ ] 4. Write the Complete Defense Guide
+- [x] 4. Write the Complete Defense Guide
   - Target file: `mindmate/docs/defense/MindMate_AI_Complete_Defense_Guide.md`. Purpose: the two students (Aleesha Iftikhar and Tooba Iqbal, University of Haripur FYP) must be able to explain and defend every part of MindMate AI themselves. Documentation only; change no code.
   - Rules for every sub-task:
     - Verify every fact in the code, tests, git history, decision records (`mindmate/docs/decisions/0001` to `0007`), eval reports (`mindmate/docs/eval_reports/*`) and the existing defense documents before writing. Mark anything unconfirmed UNVERIFIED. Invent nothing: no datasets, licences, metrics, helplines or free-tier limits.
@@ -107,7 +107,7 @@ One task updates the defense docs and the master plan to match the code, git his
     - Verify per the rules above: numbers match sources or `D:\mm-dev\tmp\` scripts, grep finds no invented phone number or URL, UNVERIFIED items listed.
     - _Requirements: 7.1, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 7.11, 7.12, 7.14, 7.15, 7.16_
 
-  - [ ] 4.3 Guide part 3: data, interface, evaluation and the rest
+  - [x] 4.3 Guide part 3: data, interface, evaluation and the rest
     - Append to the file after part 2. Do not edit parts 1 and 2 except to fix a table-of-contents link.
     - Module 14 Authentication and row level security: JWKS, per-request RLS role, why the service-role key stays on the server.
     - Module 15 Data rights: consent gate, export, delete.
