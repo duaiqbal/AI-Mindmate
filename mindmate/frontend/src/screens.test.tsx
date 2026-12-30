@@ -45,7 +45,7 @@ describe("app screens", () => {
     renderApp();
     // consent visible, nav not yet
     expect(await screen.findByText("Before we begin")).toBeInTheDocument();
-    fireEvent.click(await screen.findByRole("button", { name: "I understand and agree" }));
+    fireEvent.click(await screen.findByRole("button", { name: "I agree" }));
     // after consent, primary nav appears
     await waitFor(() =>
       expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument(),
@@ -55,7 +55,7 @@ describe("app screens", () => {
   it("logs a mood via the mock API", async () => {
     await i18n.changeLanguage("en");
     renderApp();
-    fireEvent.click(await screen.findByRole("button", { name: "I understand and agree" }));
+    fireEvent.click(await screen.findByRole("button", { name: "I agree" }));
     fireEvent.click(await screen.findByRole("link", { name: "Check-in" }));
     fireEvent.click(await screen.findByRole("radio", { name: "Very good" }));
     fireEvent.click(screen.getByRole("button", { name: "Save check-in" }));

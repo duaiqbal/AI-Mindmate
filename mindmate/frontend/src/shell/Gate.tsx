@@ -10,6 +10,7 @@ import { useAuth } from "../auth/context";
 import { LoginScreen } from "../auth/LoginScreen";
 import { ChatScreen } from "../chat/ChatScreen";
 import { ChatSessionProvider } from "../chat/session";
+import { ConsentDeclined } from "../consent/ConsentDeclined";
 import { ConsentScreen } from "../consent/ConsentScreen";
 import { TrendsScreen } from "../dashboard/TrendsScreen";
 import { HelpScreen } from "../help/HelpScreen";
@@ -17,6 +18,7 @@ import { PatternsScreen } from "../insights/PatternsScreen";
 import { MemoryScreen } from "../memory/MemoryScreen";
 import { CheckInScreen } from "../mood/CheckInScreen";
 import { SettingsScreen } from "../settings/SettingsScreen";
+import { Button } from "../ui/Button";
 import { Notice } from "../ui/Notice";
 import { Header } from "./Header";
 import { NavBar } from "./NavBar";
@@ -33,24 +35,6 @@ const LEGACY: Record<string, string> = {
 function Splash() {
   const { t } = useTranslation();
   return <p role="status">{t("auth.loading")}</p>;
-}
-
-/** Placeholder: the consent task adds the "Not now" button that shows this. */
-function DeclinedView({ onBack }: { onBack: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <section className="mx-auto max-w-xl">
-      <h1 className="mb-3 text-2xl font-semibold text-ink">{t("shell.declinedTitle")}</h1>
-      <p className="mb-4 text-ink-muted">{t("shell.declinedBody")}</p>
-      <button
-        type="button"
-        className="min-h-11 rounded-xl bg-primary px-4 text-on-primary"
-        onClick={onBack}
-      >
-        {t("shell.declinedBack")}
-      </button>
-    </section>
-  );
 }
 
 function AppRoutes() {
@@ -116,22 +100,18 @@ export function Gate() {
     body = <AppRoutes />;
     stateKey = "app";
   } else if (declined) {
-    body = <DeclinedView onBack={() => setDeclined(false)} />;
+    body = <ConsentDeclined onReadAgain={() => setDeclined(false)} />;
     stateKey = "declined";
   } else if (consents.isError) {
     stateKey = "consent-error";
     body = (
       <section className="mx-auto max-w-xl">
-        <p role="alert" className="mb-3 text-clay">
-          {t("consent.error")}
-        </p>
-        <button
-          type="button"
-          className="min-h-11 rounded-xl bg-primary px-4 text-on-primary"
-          onClick={() => void consents.refetch()}
-        >
-          {t("chat.retry")}
-        </button>
+        <div className="mb-3">
+          <Notice tone="error" role="alert">
+            {t("consent.loadError")}
+          </Notice>
+        </div>
+        <Button onClick={() => void consents.refetch()}>{t("chat.retry")}</Button>
       </section>
     );
   } else if (consents.data === undefined) {
@@ -143,6 +123,7 @@ export function Gate() {
       <ConsentScreen
         pending={grant.isPending}
         failed={grant.isError}
+        onDecline={() => setDeclined(true)}
         onConsent={() => {
           if (granting.current) return; // one POST per click burst
           granting.current = true;

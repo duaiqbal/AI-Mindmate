@@ -1,8 +1,8 @@
 {
   "app": { "title": "MindMate", "tagline": "Sochne ke liye aik jagah." },
-  "_review": "PENDING HUMAN REVIEW: Roman Urdu strings for keys nav.talk, nav.checkIn, nav.patterns, nav.trends, nav.memory, trends.*, shell.*, patterns.*, checkin.*, mood.scale.*, help.*, insight.*, auth.*, why.*, chat.slow, chat.title, chat.emptyTitle, chat.offline, chat.canSendAgain were drafted by the developer and need a native-speaker review.",
+  "_review": "PENDING HUMAN REVIEW: Roman Urdu strings for keys nav.talk, nav.checkIn, nav.patterns, nav.trends, nav.memory, consent.*, trends.*, shell.*, patterns.*, checkin.*, mood.scale.*, help.*, insight.*, auth.*, why.*, chat.slow, chat.title, chat.emptyTitle, chat.offline, chat.canSendAgain were drafted by the developer and need a native-speaker review.",
   "nav": { "chat": "Baat cheet", "mood": "Mood", "dashboard": "Dashboard", "memory": "Meri yaaddasht", "settings": "Settings", "talk": "Baat karein", "checkIn": "Check-in", "patterns": "Rujhanat", "trends": "Trends" },
-  "shell": { "skip": "Content par jayein", "helpNow": "Abhi madad", "settings": "Settings", "navLabel": "Main menu", "devNotice": "Developer mode: sign-in nahi, sirf test data. Asal istemal ke liye nahi.", "declinedTitle": "Koi baat nahi", "declinedBody": "MindMate ko kaam karne ke liye aap ki razamandi chahiye. Aap jab chahein apna iraada badal sakte hain.", "declinedBack": "Wapas jayein" },
+  "shell": { "skip": "Content par jayein", "helpNow": "Abhi madad", "settings": "Settings", "navLabel": "Main menu", "devNotice": "Developer mode: sign-in nahi, sirf test data. Asal istemal ke liye nahi." },
   "patterns": {
     "title": "Rujhanat",
     "intro": "Kabhi kabhi aap ki baaton mein koi topic aur koi jazba baar baar saath aate hain. MindMate unhein yahan sawal ki soorat mein, aap ke apne alfaaz ke saath dikhata hai, taake aap khud faisla karein ke wo theek hain ya nahi. Ye nateeje nahi hain.",
@@ -37,11 +37,40 @@
   "help": { "title": "Abhi madad", "placeholder": "Madad ki maloomat tayyar ki ja rahi hain." },
   "consent": {
     "title": "Shuru karne se pehle",
-    "body": "MindMate aik wellness saathi hai, doctor nahi. Ye kabhi diagnosis ya dawai ka mashwara nahi deta. Aap apna data kabhi bhi export ya delete kar sakte hain.",
-    "agree": "Main samajhta/samajhti hoon aur raazi hoon",
-    "required": "Jari rakhne ke liye raazi hona zaroori hai.",
-    "error": "Aap ka intikhab save nahi ho saka. Dobara koshish karein.",
-    "checking": "Aap ki settings check ho rahi hain..."
+    "lead": "MindMate kya save karta hai, kyun, aur kya kabhi nahi karega, sab yahan likha hai. Aaram se parhein.",
+    "rules": {
+      "title": "MindMate kya kabhi nahi karta",
+      "noDiagnosis": "Ye kabhi diagnosis nahi karta, na aap par koi label lagata hai.",
+      "noMedication": "Ye kabhi dawai ya treatment ka mashwara nahi deta.",
+      "noCause": "Ye kabhi koi aisi wajah nahi batata jo aap ne khud na kahi ho.",
+      "asks": "Jab ye kuch notice karta hai to aap se poochta hai, aur aap \"ye theek nahi\" kahein to maan leta hai."
+    },
+    "storedTitle": "Kya save hota hai",
+    "stored": {
+      "messages": "Aap ke messages aur MindMate ke jawab, taake baat aage chal sake aur aap ke apne alfaaz aap ko dikhaye ja sakein.",
+      "moods": "Aap ke check-ins (1 se 5 tak score aur koi note), taake trends dikhaye ja sakein.",
+      "evidence": "Har message ke baare mein chhote notes: kaun se aam topics aaye aur kaun se jazbaat nazar aaye. In mein message ka text shamil nahi hota.",
+      "traces": "Har jawab kaise chuna gaya, us ka record (rule aur version numbers), taake har jawab samjhaya aur check kiya ja sake. Is mein message ka text shamil nahi hota.",
+      "memory": "Jo kuch aap MindMate ke paas rakhwayein. Aap use badal ya delete kar sakte hain.",
+      "choice": "Aap ka ye faisla aur us ki tareekh."
+    },
+    "aiTitle": "Jawab kaise likhe jaate hain",
+    "ai": "Jawab likhne ke liye MindMate aap ki haal ki guftagu aik AI service ko bhejta hai, emails, phone numbers aur links chhupa kar. Naam nahi chhupaye jaate, is liye aap poore naam na likhna chahein to behtar hai.",
+    "aiCrisis": "Agar kisi message se lage ke aap ko fori madad chahiye, to MindMate pehle se likha hua aik muqarrar jawab deta hai, aur AI ko kuch nahi bheja jata.",
+    "whoTitle": "Kaun dekh sakta hai",
+    "who": "MindMate mein aap ka data sirf aap ka account parh sakta hai. Database har doosre account ko rokta hai (ise row level security kehte hain). Project team database tak pohanch sakti hai taake ise chalta rakh sake.",
+    "controlTitle": "Faisla aap ke haath mein",
+    "control": "Settings mein aap apna sara data file ki soorat mein download kar sakte hain, ya apna account aur us ka sab kuch delete kar sakte hain.",
+    "agree": "Main raazi hoon",
+    "notNow": "Abhi nahi",
+    "saving": "Aap ka faisla save ho raha hai…",
+    "error": "Aap ka faisla save nahi ho saka. Dobara koshish karein.",
+    "checking": "Aap ki settings check ho rahi hain…",
+    "loadError": "Aap ki settings check nahi ho sakin.",
+    "declinedTitle": "Koi baat nahi",
+    "declinedBody": "MindMate ko kaam karne ke liye aap ke messages save karne hote hain, is liye abhi baat cheet ruki hui hai. Kuch save nahi hua. Abhi madad hamesha mojood hai, chahe aap raazi hon ya nahi.",
+    "declinedHelp": "Abhi madad",
+    "reviewAgain": "Dobara parhein"
   },
   "auth": {
     "heading": "Sukoon se sochne ki aik jagah",

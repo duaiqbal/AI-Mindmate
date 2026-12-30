@@ -127,7 +127,7 @@ describe("auth and consent flow", () => {
     );
     const { client } = createFakeAuthClient({ access_token: "fake-token" });
     renderApp(client);
-    const agree = await screen.findByRole("button", { name: "I understand and agree" });
+    const agree = await screen.findByRole("button", { name: "I agree" });
     fireEvent.click(agree);
     fireEvent.click(agree);
     expect(await screen.findByRole("navigation", { name: "Main" })).toBeInTheDocument();

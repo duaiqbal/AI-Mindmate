@@ -295,7 +295,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/auth/LoginScreen.test.tsx`
     - _Requirements: 23.1, 23.2, 23.3, 23.4, 23.5_
 
-  - [~] 8.2 Consent screen
+  - [x] 8.2 Consent screen
     - Read: design "Screens / 3. Consent", requirements R24
     - Rewrite `src/consent/ConsentScreen.tsx` and create `src/consent/ConsentDeclined.tsx`. Four Disclosures (What is saved / How replies / Who can see / You stay in control). Two equal-size buttons "I agree" / "Not now". No pre-checked boxes. Declined view: "That's okay", why chat paused, Help now link, "Read it again". No dark patterns.
     - Files: `src/consent/ConsentScreen.tsx`, `src/consent/ConsentDeclined.tsx`

@@ -1,7 +1,7 @@
 {
   "app": { "title": "MindMate", "tagline": "A space to reflect." },
   "nav": { "chat": "Chat", "mood": "Mood", "dashboard": "Dashboard", "memory": "What I remember", "settings": "Settings", "talk": "Talk", "checkIn": "Check-in", "patterns": "Patterns", "trends": "Trends" },
-  "shell": { "skip": "Skip to content", "helpNow": "Help now", "settings": "Settings", "navLabel": "Main", "devNotice": "Developer mode: no sign-in, test data only. Not for real use.", "declinedTitle": "That's okay", "declinedBody": "MindMate needs your agreement to work. You can change your mind whenever you like.", "declinedBack": "Go back" },
+  "shell": { "skip": "Skip to content", "helpNow": "Help now", "settings": "Settings", "navLabel": "Main", "devNotice": "Developer mode: no sign-in, test data only. Not for real use." },
   "patterns": {
     "title": "Patterns",
     "intro": "Sometimes a topic and a feeling keep turning up together in what you write. MindMate shows them here as questions, with your own words, so you can decide if they fit. They are not conclusions.",
@@ -36,11 +36,40 @@
   "help": { "title": "Help now", "placeholder": "Support information is being prepared." },
   "consent": {
     "title": "Before we begin",
-    "body": "MindMate is a wellness companion, not a clinician. It never diagnoses or gives medical advice. You can export or delete your data anytime.",
-    "agree": "I understand and agree",
-    "required": "Please agree to continue.",
-    "error": "We could not save your choice. Please try again.",
-    "checking": "Checking your settings..."
+    "lead": "Here is what MindMate saves, why, and what it will never do. Take your time.",
+    "rules": {
+      "title": "What MindMate never does",
+      "noDiagnosis": "It never diagnoses you or puts a label on you.",
+      "noMedication": "It never gives medication or treatment advice.",
+      "noCause": "It never claims a cause you didn't mention yourself.",
+      "asks": "When it notices something, it asks you, and it accepts it when you say that's not right."
+    },
+    "storedTitle": "What is saved",
+    "stored": {
+      "messages": "Your messages and MindMate's replies, so a conversation can continue and your own words can be shown back to you.",
+      "moods": "Your check-ins (a score from 1 to 5 and any note), to show your trends.",
+      "evidence": "Short notes about each message: which everyday topics came up and which feelings were detected. They hold no message text.",
+      "traces": "A record of how each reply was chosen (the rule and version numbers), so any reply can be explained and checked. No message text is kept in it.",
+      "memory": "Anything you ask MindMate to keep. You can edit or delete it.",
+      "choice": "This choice and its date."
+    },
+    "aiTitle": "How replies are written",
+    "ai": "To write a reply, MindMate sends your recent conversation to an AI service, with emails, phone numbers and links masked. Names are not masked, so you may want to leave out full names.",
+    "aiCrisis": "If a message shows you may need urgent help, MindMate answers with a fixed, pre-written message, and nothing is sent to the AI.",
+    "whoTitle": "Who can see it",
+    "who": "Only your account can read your data in MindMate. The database blocks every other account (this is called row level security). The project team can reach the database to keep it running.",
+    "controlTitle": "You stay in control",
+    "control": "In Settings you can download all your data as a file, or delete your account and everything in it.",
+    "agree": "I agree",
+    "notNow": "Not now",
+    "saving": "Saving your choice…",
+    "error": "We couldn't save your choice. Please try again.",
+    "checking": "Checking your settings…",
+    "loadError": "We couldn't check your settings.",
+    "declinedTitle": "That's okay",
+    "declinedBody": "MindMate needs to save your messages to work, so talking is paused for now. Nothing has been saved. Help now is always available, with or without agreeing.",
+    "declinedHelp": "Help now",
+    "reviewAgain": "Read it again"
   },
   "auth": {
     "heading": "A quiet place to think things through",
