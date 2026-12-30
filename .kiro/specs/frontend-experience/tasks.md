@@ -357,7 +357,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/test/manualCheckDoc.test.ts && node scripts/screenshots.mjs --out D:\mm-dev\screens 2>&1 | Select-Object -Last 15`
     - _Requirements: 15_
 
-- [~] 11. Final checkpoint
+- [x] 11. Final checkpoint
   _Model: Auto. Run all quality gates. Report counts, failures and before/after sizes._
   - Run `node_modules\.bin\vitest.cmd run > D:\mm-dev\tmp\t11_vitest.log 2>&1; Get-Content D:\mm-dev\tmp\t11_vitest.log -Tail 5`
   - Run `node_modules\.bin\eslint.cmd . > D:\mm-dev\tmp\t11_eslint.log 2>&1; Get-Content D:\mm-dev\tmp\t11_eslint.log -Tail 5`

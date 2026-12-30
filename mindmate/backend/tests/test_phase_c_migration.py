@@ -18,8 +18,11 @@ def _sql() -> str:
 
 def test_sorts_after_existing_migrations() -> None:
     names = sorted(p.name for p in MIGRATIONS_DIR.glob("*.sql"))
-    assert names[-1] == MIGRATION.name
-    assert "20261227000000_analyses_provenance.sql" in names[:-1]
+    # Later migrations (e.g. crisis_resources_public_read) may follow; Phase C
+    # must still apply after the migrations it depends on.
+    earlier = names[: names.index(MIGRATION.name)]
+    assert "20250101000000_init_schema.sql" in earlier
+    assert "20261227000000_analyses_provenance.sql" in earlier
 
 
 def test_parses_as_postgres() -> None:

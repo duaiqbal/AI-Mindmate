@@ -1,7 +1,7 @@
 {
-  "_note": "Raw bytes, 1 kB = 1000 B. `npm run check:budget` runs --strict. initialJsBytes is the measured initial JS after task 10.2 (402,292 B, about 130 kB gzip) plus about 10%, as the design says; the earlier 300,000 could not hold React, router, query, i18n and motion.",
+  "_note": "Raw bytes, 1 kB = 1000 B. `npm run check:budget` runs --strict. initialJsBytes is the measured initial JS plus about 10%, as the design says. Task 10.2 measured 402,292 B (limit 445,000). Task 11 measured 471,317 B (about 157 kB gzip) after commit 312c83d mounted MotionProvider, which puts framer-motion's domAnimation features in the first-paint vendor-motion chunk; limit now 518,000.",
   "entryJsBytes": 100000,
-  "initialJsBytes": 445000,
+  "initialJsBytes": 518000,
   "cssBytes": 30000,
   "maxChunkBytes": 500000,
   "fontFiles": 4,

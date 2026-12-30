@@ -35,6 +35,10 @@ do $$ begin
   if not exists (select from pg_roles where rolname='authenticated') then
     create role authenticated;
   end if;
+  -- Supabase also has an `anon` role; crisis_resources_public_read grants to it.
+  if not exists (select from pg_roles where rolname='anon') then
+    create role anon;
+  end if;
 end $$;
 """
 

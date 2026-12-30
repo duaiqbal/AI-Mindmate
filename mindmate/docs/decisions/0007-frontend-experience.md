@@ -83,6 +83,21 @@ What was split:
 
 Budget change: the interim 300,000 B initial limit could not hold React DOM, router, query, i18n and motion together (about 391 kB before any screen). As the design says, the limit is the measurement plus about 10%: 445,000 B. `npm run check:budget` now runs `--strict`.
 
+## Bundle sizes at the final checkpoint (task 11)
+
+Commit 312c83d mounted `MotionProvider` (`LazyMotion` with `domAnimation`) in `main.tsx`. Without it, assistant replies, insight cards and crisis cards stayed invisible. The `domAnimation` features now ship in the first-paint `vendor-motion` chunk (96,027 B), so `check-budget --strict` failed at task 11: initial JS 471,317 B against 445,000 B. The Owner chose to rebaseline instead of loading the motion features lazily, because a lazy load would leave the crisis card at its initial style until a chunk downloads.
+
+| Item | Task 10.2 | Task 11 | Budget now | Status |
+|---|---|---|---|---|
+| Entry JS | 60,580 | 60,496 | 100,000 | ok |
+| Initial JS (entry + preloads, 9 files, about 157 kB gzip) | 402,292 | 471,317 | 518,000 (was 445,000) | ok |
+| Largest JS chunk (`MoodChart`) | 365,541 | 365,588 | 500,000 | ok |
+| CSS | 25,326 | 25,382 | 30,000 | ok |
+| Fonts | 70,692 (4 files) | 70,692 (4 files) | 75,000 / 4 | ok |
+| JS chunks | 18 | 18 | | |
+
+The gzip figure is the sum of the `vite build` gzip column for the 9 initial files. It is above the 130 kB gzip that requirement 30.5 names for the entry chunk with its static imports. The entry chunk alone is 20.58 kB gzip.
+
 
 ## Locale files stay single files (task 9.1)
 
