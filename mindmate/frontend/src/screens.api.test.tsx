@@ -71,7 +71,7 @@ const ITEM = {
 };
 
 describe("mood screen", () => {
-  it("posts { mood: 5 } and shows the success status", async () => {
+  it("posts { mood: 5 } and shows the confirmation", async () => {
     const bodies: unknown[] = [];
     server.use(
       http.post("*/v1/mood", async ({ request }) => {
@@ -83,16 +83,18 @@ describe("mood screen", () => {
       }),
     );
     renderAt("/mood");
-    fireEvent.click(await screen.findByRole("button", { name: "5" }));
-    expect(await screen.findByRole("status")).toHaveTextContent("Mood logged");
+    fireEvent.click(await screen.findByRole("radio", { name: "Very good" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save check-in" }));
+    expect(await screen.findByText(/^Saved at /)).toBeInTheDocument();
     expect(bodies).toEqual([{ mood: 5 }]);
   });
 
   it("shows an alert when saving fails", async () => {
     server.use(http.post("*/v1/mood", () => new HttpResponse(null, { status: 500 })));
     renderAt("/mood");
-    fireEvent.click(await screen.findByRole("button", { name: "2" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("could not save your mood");
+    fireEvent.click(await screen.findByRole("radio", { name: "Low" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save check-in" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("That didn't save");
   });
 });
 

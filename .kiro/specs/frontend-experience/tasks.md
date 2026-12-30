@@ -261,7 +261,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
 - [ ] 7. Check-in and Trends screens
   _Model: Sonnet 5.5_
 
-  - [~] 7.1 Check-in screen
+  - [x] 7.1 Check-in screen
     - Read: design "Screens / 7. Check-in", requirements R21
     - Create `src/mood/CheckInScreen.tsx` and `src/mood/MoodScale.tsx`. Five-point scale: each point has a distinct Brand_Mark shape, a text label (Very low / Low / Okay / Good / Great), RadioCards group. Labels always visible, meaning never colour-only. Optional note (max 1000 chars) with counter. Confirmation. Today's entries list from GET /v1/mood/entries. No streaks, no praise, no judgement.
     - Files: `src/mood/CheckInScreen.tsx`, `src/mood/MoodScale.tsx`
@@ -287,7 +287,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
 - [ ] 8. Login, consent, memory, settings and Help now
   _Model: Sonnet 5.5_
 
-  - [-] 8.1 Login screen
+  - [x] 8.1 Login screen
     - Read: design "Screens / 2. Login", requirements R23
     - Rewrite `src/auth/LoginScreen.tsx`: centered column, MindMate mark and wordmark (Literata), h1 from copy, two-sentence what/not, raised card with existing Supabase sign-in/sign-up, privacy note, Help now link. States: sign-in, sign-up (password hint "At least 8 characters."), busy, failed (no provider detail, no password), confirm-email. Errors move focus to alert.
     - Files: `src/auth/LoginScreen.tsx`

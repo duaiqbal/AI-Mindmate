@@ -14,7 +14,7 @@ import { DashboardScreen } from "../dashboard/DashboardScreen";
 import { HelpScreen } from "../help/HelpScreen";
 import { PatternsScreen } from "../insights/PatternsScreen";
 import { MemoryScreen } from "../memory/MemoryScreen";
-import { MoodScreen } from "../mood/MoodScreen";
+import { CheckInScreen } from "../mood/CheckInScreen";
 import { SettingsScreen } from "../settings/SettingsScreen";
 import { Notice } from "../ui/Notice";
 import { Header } from "./Header";
@@ -56,7 +56,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/talk" element={<ChatScreen />} />
-      <Route path="/check-in" element={<MoodScreen />} />
+      <Route path="/check-in" element={<CheckInScreen />} />
       <Route path="/patterns" element={<PatternsScreen />} />
       <Route path="/trends" element={<DashboardScreen />} />
       <Route path="/memory" element={<MemoryScreen />} />
