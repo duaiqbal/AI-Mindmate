@@ -1,5 +1,12 @@
 import { http, HttpResponse, passthrough } from "msw";
 
+import {
+  NOT_ENOUGH_TREND,
+  PLACEHOLDER_RESOURCE,
+  SAMPLE_INSIGHTS,
+  SAMPLE_POLICY_VERSION,
+} from "./fixtures";
+
 /*
   Mock API for the MindMate v1 endpoints (see design.md section 6).
   Placeholder data only. In particular, /v1/crisis-resources returns a clearly
@@ -48,7 +55,26 @@ export const handlers = [
   // Mood trends: real shape (empty by default).
   http.get(`${BASE}/mood/trends`, ({ request }) => {
     const raw = Number(new URL(request.url).searchParams.get("window_days"));
-    return HttpResponse.json({ window_days: Number.isInteger(raw) && raw > 0 ? raw : 7, points: [] });
+    return HttpResponse.json({
+      window_days: Number.isInteger(raw) && raw > 0 ? raw : 7,
+      points: [],
+      trend: NOT_ENOUGH_TREND,
+    });
+  }),
+
+  // Mood entries: real shape (empty by default).
+  http.get(`${BASE}/mood/entries`, () => HttpResponse.json({ items: [] })),
+
+  // Insights: two SAMPLE insights; correction accepts "<topic>:<emotion>" keys only.
+  http.get(`${BASE}/insights`, () =>
+    HttpResponse.json({ insights: SAMPLE_INSIGHTS, policy_version: SAMPLE_POLICY_VERSION }),
+  ),
+  http.post(`${BASE}/insights/:key/correction`, ({ params }) => {
+    const key = decodeURIComponent(String(params.key));
+    if (!key.includes(":")) {
+      return HttpResponse.json({ detail: "unknown_insight_key" }, { status: 422 });
+    }
+    return HttpResponse.json({ key, status: "rejected" });
   }),
 
   // Memory: list, add, edit, delete (real shapes; stateless).
@@ -94,20 +120,7 @@ export const handlers = [
   // Account deletion.
   http.delete(`${BASE}/account`, () => new HttpResponse(null, { status: 204 })),
   // Crisis resources: PLACEHOLDER only, no invented numbers.
-  http.get(`${BASE}/crisis-resources`, () => {
-    return HttpResponse.json({
-      resources: [
-        {
-          id: "PLACEHOLDER",
-          country_code: null,
-          language: null,
-          name: "PLACEHOLDER — human-authored helpline",
-          phone: null,
-          url: null,
-          notes: "Populated from crisis_resources table; no numbers invented.",
-          is_active: false,
-        },
-      ],
-    });
-  }),
+  http.get(`${BASE}/crisis-resources`, () =>
+    HttpResponse.json({ resources: [PLACEHOLDER_RESOURCE] }),
+  ),
 ];

@@ -109,7 +109,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
 - [ ] 2. API layer, mocks and contract check
   _Model: Sonnet 5.5_
 
-  - [ ] 2.1 TypeScript types and endpoint table
+  - [x] 2.1 TypeScript types and endpoint table
     - Read: design "Data models / Frontend types", requirements R8
     - Rewrite `src/api/types.ts` aligned to backend schemas: `Insight`, `InsightEvidence`, `InsightList`, updated `ChatResponse` (optional `crisis: { message: string; resources: CrisisResource[] }`), updated `MoodTrends` (optional `trend`), `CrisisResource`, `CrisisResources`, updated `ExportBundle` (with `evidence_items`, `insight_corrections`). Create `src/api/endpoints.ts` with the `ENDPOINTS` constant. Verify each key against `mindmate/backend/app/api/schemas.py`.
     - Files: `src/api/types.ts`, `src/api/endpoints.ts`
@@ -125,7 +125,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/api/hooks.test.ts`
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10, 9.11_
 
-  - [~] 2.3 MSW handlers and sample data
+  - [x] 2.3 MSW handlers and sample data
     - Read: design "Mocks and the contract check / Handler sets", requirements R10
     - Create `src/mocks/sampleHandlers.ts` for Sample_Mode (scene query param: `insight`, `crisis`, `empty`). Update `src/mocks/handlers.ts` with `GET /v1/insights`, `POST /v1/insights/:key/correction`, `GET /v1/crisis-resources`, `GET /v1/mood/entries` using SAMPLE / PLACEHOLDER data. Create `src/mocks/devHandlers.ts` with `/sample-insight` and `/sample-crisis` triggers. Create `src/mocks/start.ts` choosing handler set by mode.
     - Files: `src/mocks/sampleHandlers.ts`, `src/mocks/handlers.ts`, `src/mocks/devHandlers.ts`, `src/mocks/start.ts`

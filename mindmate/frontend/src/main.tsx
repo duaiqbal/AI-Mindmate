@@ -11,14 +11,14 @@ import "./index.css";
 
 const queryClient = new QueryClient();
 
-async function enableMocksInDev() {
-  if (import.meta.env.DEV) {
-    const { worker } = await import("./mocks/browser");
-    await worker.start({ quiet: true });
+async function enableMocks() {
+  if (import.meta.env.DEV || import.meta.env.MODE === "screenshot") {
+    const { startMocks } = await import("./mocks/start");
+    await startMocks();
   }
 }
 
-void enableMocksInDev().then(() => {
+void enableMocks().then(() => {
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
