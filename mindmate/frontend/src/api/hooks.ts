@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-query";
 
 import { api } from "./client";
+import { loadCrisisResources, saveCrisisResources } from "./crisisCache";
 import type {
   ChatReply,
   ChatRequest,
@@ -12,9 +13,13 @@ import type {
   CrisisResources,
   ExportBundle,
   HistoryTurnOut,
+  InsightCorrection,
+  InsightDetail,
+  InsightList,
   MemoryItem,
   MemoryList,
   MoodEntry,
+  MoodEntryList,
   MoodTrends,
   OpenerReply,
   OpenerRequest,
@@ -30,12 +35,75 @@ export function useMoodTrends(windowDays = TREND_WINDOW_DAYS) {
   });
 }
 
+export function useMoodEntriesToday() {
+  return useQuery({
+    queryKey: ["mood", "entries", "today"],
+    queryFn: () => api.get<MoodEntryList>("/v1/mood/entries"),
+  });
+}
+
+export const INSIGHTS_KEY = ["insights"] as const;
+
+export function useInsights(enabled = true) {
+  return useQuery({
+    enabled,
+    queryKey: INSIGHTS_KEY,
+    queryFn: () => api.get<InsightList>("/v1/insights"),
+    retry: 1,
+    refetchOnWindowFocus: false,
+    staleTime: 60_000,
+  });
+}
+
+interface RejectContext {
+  previous: InsightList | undefined;
+  index: number;
+  removed: InsightDetail | undefined;
+}
+
+export function useRejectInsight() {
+  const qc = useQueryClient();
+  return useMutation<InsightCorrection, Error, string, RejectContext>({
+    mutationFn: (key) =>
+      api.post<InsightCorrection>(
+        `/v1/insights/${encodeURIComponent(key)}/correction`,
+        {},
+      ),
+    onMutate: async (key) => {
+      await qc.cancelQueries({ queryKey: INSIGHTS_KEY });
+      const previous = qc.getQueryData<InsightList>(INSIGHTS_KEY);
+      const index = previous?.insights.findIndex((i) => i.key === key) ?? -1;
+      const removed = index >= 0 ? previous?.insights[index] : undefined;
+      if (previous) {
+        qc.setQueryData<InsightList>(INSIGHTS_KEY, {
+          ...previous,
+          insights: previous.insights.filter((i) => i.key !== key),
+        });
+      }
+      return { previous, index, removed };
+    },
+    onError: (_err, _key, ctx) => {
+      if (!ctx) return;
+      const current = qc.getQueryData<InsightList>(INSIGHTS_KEY);
+      if (!current || !ctx.removed) {
+        if (ctx.previous) qc.setQueryData(INSIGHTS_KEY, ctx.previous);
+        return;
+      }
+      if (current.insights.some((i) => i.key === ctx.removed!.key)) return;
+      const next = [...current.insights];
+      next.splice(Math.min(ctx.index, next.length), 0, ctx.removed);
+      qc.setQueryData<InsightList>(INSIGHTS_KEY, { ...current, insights: next });
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: INSIGHTS_KEY }),
+  });
+}
+
 export function useLogMood() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (entry: { mood: number; note?: string }) =>
       api.post<MoodEntry>("/v1/mood", entry),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["mood", "trends"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["mood"] }),
   });
 }
 
@@ -85,11 +153,12 @@ export function useSendChat() {
       message: string;
       history: HistoryTurnOut[];
       conversation_id?: string | null;
+      dismissedInsights?: string[];
     }) =>
       api.post<ChatReply>("/v1/chat", {
         message: req.message,
         history: req.history,
-        dismissed_insights: [],
+        dismissed_insights: req.dismissedInsights ?? [],
         ...(req.conversation_id ? { conversation_id: req.conversation_id } : {}),
       } satisfies ChatRequest),
   });
@@ -132,8 +201,20 @@ export function useGrantConsent() {
 }
 
 export function useCrisisResources() {
+  const cached = loadCrisisResources();
   return useQuery({
     queryKey: ["crisis-resources"],
-    queryFn: () => api.get<CrisisResources>("/v1/crisis-resources"),
+    queryFn: async () => {
+      const data = await api.get<CrisisResources>("/v1/crisis-resources");
+      saveCrisisResources(data.resources);
+      return data;
+    },
+    // Cached help shows at once and survives being offline; updatedAt 0 keeps it stale so it refreshes.
+    initialData: cached ? { resources: cached.resources } : undefined,
+    initialDataUpdatedAt: 0,
+    staleTime: 3_600_000,
+    retry: 1,
+    retryDelay: 1500,
+    refetchOnWindowFocus: false,
   });
 }

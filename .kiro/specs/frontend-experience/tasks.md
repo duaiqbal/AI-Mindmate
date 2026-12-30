@@ -82,7 +82,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/motion/motion.test.tsx`
     - _Requirements: 3.1, 3.2, 3.4, 3.5, 3.6_
 
-  - [~] 1.5 Icons, brand marks and UI primitives
+  - [x] 1.5 Icons, brand marks and UI primitives
     - Read: design "Visual language / Iconography", "Components and interfaces / UI_Primitives", requirements R4, R5
     - Create `src/ui/icons.ts` re-exporting only the 20 approved lucide-react icons. Create `src/brand/` SVG components: MindMateMark, MoodShape1-5, QuestionMark - each 24x24 viewBox, currentColor, aria-hidden unless a label is passed. Create `src/ui/`: Button (min-height 44px), Disclosure (aria-expanded, panel not rendered while collapsed), Dialog (focus trap, inert on rest of body, Escape closes), Field (label+hint+counter+error linked with for/aria-describedby), Notice (icon+text, never colour-only), RadioCards (fieldset+legend, native radio inputs), Card, VisuallyHidden. No Radix, no shadcn. Update `index.html` with favicon link.
     - Files: `src/ui/icons.ts`, `src/brand/*.tsx`, `src/ui/*.tsx`, `index.html`
@@ -117,7 +117,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\tsc.cmd -b`
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8_
 
-  - [~] 2.2 TanStack Query hooks
+  - [x] 2.2 TanStack Query hooks
     - Read: design "API layer / Hooks", requirements R9
     - Add to `src/api/hooks.ts`: `useInsights()`, `useRejectInsight()` (optimistic card removal, rollback on error with the card restored in its original position, 422 triggers rollback). Update `useMoodTrends` to include `trend`. Add `useCrisisResources()` with `src/api/crisisCache.ts` (localStorage `mindmate.crisisResources.v1`). Keep all existing hooks.
     - Files: `src/api/hooks.ts`, `src/api/crisisCache.ts`
@@ -152,7 +152,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `mindmate\backend\.venv\Scripts\python.exe -m pytest tests/test_crisis_route.py -q -p no:cacheprovider --basetemp=D:\mm-dev\pytest-tmp\t31 && mindmate\backend\.venv\Scripts\python.exe -m ruff check --no-cache app/api/crisis.py app/db/repository.py`
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 12.8, 12.9, 12.10_
 
-  - [~] 3.2 Chat route crisis payload
+  - [x] 3.2 Chat route crisis payload
     - Read: design "Backend changes / Chat route and crisis payload", requirements R13
     - In `app/api/chat.py` load active resources via `list_active_resources` before calling `respond`. Pass them as `crisis_resources`. Extend `ChatResponse` / schemas to include optional `crisis: { message: str, resources: list[dict] }` (populated only on crisis, `reply` unchanged for compatibility). Create `mindmate/backend/tests/test_no_invented_contacts.py` scanning source, tests and fixtures for phone-like digit runs and non-.invalid URLs in crisis-related data.
     - Files: `app/api/chat.py`, `app/api/schemas.py`, `mindmate/backend/tests/test_no_invented_contacts.py`
