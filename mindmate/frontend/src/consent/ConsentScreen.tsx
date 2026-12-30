@@ -10,7 +10,7 @@ export function ConsentScreen({ onConsent, pending = false, failed = false }: Pr
   const { t } = useTranslation();
   return (
     <section className="mx-auto max-w-xl rounded-xl bg-surface p-6 shadow-sm">
-      <h2 className="mb-3 text-xl font-semibold text-ink">{t("consent.title")}</h2>
+      <h1 className="mb-3 text-xl font-semibold text-ink">{t("consent.title")}</h1>
       <p className="mb-6 text-ink-muted">{t("consent.body")}</p>
       {failed && (
         <p role="alert" className="mb-3 text-accent">

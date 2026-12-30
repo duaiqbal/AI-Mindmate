@@ -38,9 +38,9 @@ export function LoginScreen() {
   const isSignIn = mode === "sign-in";
   return (
     <section className="mx-auto max-w-md rounded-xl bg-surface p-6 shadow-sm">
-      <h2 className="mb-4 text-xl font-semibold text-ink">
+      <h1 className="mb-4 text-xl font-semibold text-ink">
         {isSignIn ? t("auth.signInTitle") : t("auth.signUpTitle")}
-      </h2>
+      </h1>
       <form onSubmit={onSubmit} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 text-ink">
           {t("auth.email")}

@@ -91,7 +91,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/ui/primitives.test.tsx && node_modules\.bin\tsc.cmd -b`
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9_
 
-  - [~] 1.6 Shell, navigation and Help now route
+  - [x] 1.6 Shell, navigation and Help now route
     - Read: design "Layout and navigation", "Screens / 1. Shell", requirements R6, R7
     - Rewrite `src/AppShell.tsx` and `src/shell/`: skip link targeting `#main`, header with Help_Entry (always present), responsive Nav_Bar (bottom bar on phones, side rail from md breakpoint), Gate logic (login → consent → app), Route_Focus (focus h1 and update document.title on route change), dev banner. Add routes `/patterns` and `/help`. Update the NAV array. Keep all existing routes.
     - Files: `src/AppShell.tsx`, `src/shell/Gate.tsx`, `src/shell/Header.tsx`, `src/shell/NavBar.tsx`, `src/shell/RouteFocus.tsx`

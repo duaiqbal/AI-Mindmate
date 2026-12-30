@@ -131,7 +131,7 @@ export function MemoryScreen() {
 
   return (
     <section className="mx-auto max-w-2xl">
-      <h2 className="mb-4 text-xl font-semibold text-ink">{t("memory.title")}</h2>
+      <h1 className="mb-4 text-xl font-semibold text-ink">{t("memory.title")}</h1>
 
       <form onSubmit={onAdd} className="mb-4">
         <label htmlFor="memory-new" className="mb-1 block text-sm text-ink-muted">

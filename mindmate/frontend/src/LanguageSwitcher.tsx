@@ -17,7 +17,11 @@ export function LanguageSwitcher() {
           type="button"
           aria-pressed={i18n.language === lang}
           onClick={() => void i18n.changeLanguage(lang)}
-          className="rounded-md bg-primary px-3 py-1 text-surface"
+          className={
+            i18n.language === lang
+              ? "min-h-11 rounded-xl bg-primary px-3 text-on-primary"
+              : "min-h-11 rounded-xl border border-line-strong px-3 text-ink hover:bg-sunken"
+          }
         >
           {LABELS[lang]}
         </button>

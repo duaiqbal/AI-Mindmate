@@ -147,6 +147,20 @@
   --color-crisis-raised: var(--sk-crisis-raised);
   --color-on-crisis:     var(--sk-on-crisis);
   --color-crisis-edge:   var(--sk-crisis-edge);
+
+  /* LEGACY-ALIASES-START
+     Utility names used by screens written before the Sukoon tokens
+     (bg-bg, bg-surface, text-surface, bg-sand, border-sand, text-accent,
+     bg-accent, border-accent, ring-accent). They exist only so those screens
+     stay readable. Later screen tasks remove each alias as the screen moves to
+     Sukoon names; delete the line here when its last use is gone.
+     text-surface on bg-primary: Dawn raised on teal and Dusk raised (dark) on
+     light teal both clear 4.5:1, so no on-primary replacement is needed. */
+  --color-bg:            var(--sk-paper);
+  --color-surface:       var(--sk-raised);
+  --color-sand:          var(--sk-line);
+  --color-accent:        var(--sk-clay);
+  /* LEGACY-ALIASES-END */
 }
 
 /* ── Typography tokens ────────────────────────────────────────────── */

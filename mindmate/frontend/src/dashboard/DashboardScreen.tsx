@@ -16,7 +16,7 @@ export function DashboardScreen() {
   const points = data?.points ?? [];
   return (
     <section className="mx-auto max-w-2xl">
-      <h2 className="mb-4 text-xl font-semibold text-ink">{t("dashboard.title")}</h2>
+      <h1 className="mb-4 text-xl font-semibold text-ink">{t("dashboard.title")}</h1>
       <h3 className="mb-2 text-ink-muted">{t("dashboard.trend")}</h3>
       {isLoading ? (
         <p role="status" className="text-ink-muted">

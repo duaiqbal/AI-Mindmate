@@ -48,7 +48,7 @@ describe("app screens", () => {
     fireEvent.click(await screen.findByRole("button", { name: "I understand and agree" }));
     // after consent, primary nav appears
     await waitFor(() =>
-      expect(screen.getByRole("navigation", { name: "Primary" })).toBeInTheDocument(),
+      expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument(),
     );
   });
 
@@ -56,7 +56,7 @@ describe("app screens", () => {
     await i18n.changeLanguage("en");
     renderApp();
     fireEvent.click(await screen.findByRole("button", { name: "I understand and agree" }));
-    fireEvent.click(await screen.findByText("Mood"));
+    fireEvent.click(await screen.findByRole("link", { name: "Check-in" }));
     const five = await screen.findByRole("button", { name: "5" });
     fireEvent.click(five);
     await waitFor(() =>

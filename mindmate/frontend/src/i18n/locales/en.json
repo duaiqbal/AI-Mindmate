@@ -1,6 +1,9 @@
 {
   "app": { "title": "MindMate", "tagline": "A space to reflect." },
-  "nav": { "chat": "Chat", "mood": "Mood", "dashboard": "Dashboard", "memory": "Memory", "settings": "Settings" },
+  "nav": { "chat": "Chat", "mood": "Mood", "dashboard": "Dashboard", "memory": "What I remember", "settings": "Settings", "talk": "Talk", "checkIn": "Check-in", "patterns": "Patterns", "trends": "Trends" },
+  "shell": { "skip": "Skip to content", "helpNow": "Help now", "settings": "Settings", "navLabel": "Main", "devNotice": "Developer mode: no sign-in, test data only. Not for real use.", "declinedTitle": "That's okay", "declinedBody": "MindMate needs your agreement to work. You can change your mind whenever you like.", "declinedBack": "Go back" },
+  "patterns": { "title": "Patterns", "placeholder": "Patterns you and MindMate notice together will appear here." },
+  "help": { "title": "Help now", "placeholder": "Support information is being prepared." },
   "consent": {
     "title": "Before we begin",
     "body": "MindMate is a wellness companion, not a clinician. It never diagnoses or gives medical advice. You can export or delete your data anytime.",

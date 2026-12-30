@@ -21,7 +21,7 @@ async function renderConsented() {
     </QueryClientProvider>,
   );
   fireEvent.click(await screen.findByRole("button", { name: /agree|raazi/i }));
-  await waitFor(() => screen.getByRole("navigation", { name: "Primary" }));
+  await waitFor(() => screen.getByRole("navigation", { name: "Main" }));
 }
 
 describe("language + direction (en + roman_ur, both LTR)", () => {

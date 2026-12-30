@@ -20,7 +20,7 @@ export function MoodScreen() {
 
   return (
     <section className="mx-auto max-w-md text-center">
-      <h2 className="mb-4 text-xl font-semibold text-ink">{t("mood.title")}</h2>
+      <h1 className="mb-4 text-xl font-semibold text-ink">{t("mood.title")}</h1>
       <p className="mb-4 text-ink-muted">{t("mood.prompt")}</p>
       <div role="group" aria-label={t("mood.prompt")} className="flex justify-center gap-2">
         {SCORES.map((s) => (

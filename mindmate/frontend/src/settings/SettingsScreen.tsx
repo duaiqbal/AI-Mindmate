@@ -161,7 +161,7 @@ export function SettingsScreen() {
 
   return (
     <section className="mx-auto max-w-xl space-y-6">
-      <h2 className="text-xl font-semibold text-ink">{t("settings.title")}</h2>
+      <h1 className="text-xl font-semibold text-ink">{t("settings.title")}</h1>
       <div>
         <h3 className="mb-2 text-ink-muted">{t("settings.language")}</h3>
         <LanguageSwitcher />

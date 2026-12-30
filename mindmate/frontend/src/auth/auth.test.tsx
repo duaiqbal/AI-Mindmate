@@ -89,7 +89,7 @@ describe("auth and consent flow", () => {
     expect(alert).not.toHaveTextContent("wrong-password");
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "right-password" } });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    expect(await screen.findByRole("navigation", { name: "Primary" })).toBeInTheDocument();
+    expect(await screen.findByRole("navigation", { name: "Main" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
   });
 
@@ -127,7 +127,7 @@ describe("auth and consent flow", () => {
     const agree = await screen.findByRole("button", { name: "I understand and agree" });
     fireEvent.click(agree);
     fireEvent.click(agree);
-    expect(await screen.findByRole("navigation", { name: "Primary" })).toBeInTheDocument();
+    expect(await screen.findByRole("navigation", { name: "Main" })).toBeInTheDocument();
     expect(posts).toEqual([{ consent_type: "data_processing" }]);
   });
 
@@ -142,7 +142,7 @@ describe("auth and consent flow", () => {
     );
     const { client } = createFakeAuthClient({ access_token: "fake-token" });
     renderApp(client);
-    expect(await screen.findByRole("navigation", { name: "Primary" })).toBeInTheDocument();
+    expect(await screen.findByRole("navigation", { name: "Main" })).toBeInTheDocument();
     expect(screen.queryByText("Before we begin")).not.toBeInTheDocument();
     expect(posts).toBe(0);
   });
@@ -191,7 +191,7 @@ describe("auth and consent flow", () => {
       }),
     );
     renderApp(null);
-    expect(screen.getByText("Development mode: no login")).toBeInTheDocument();
+    expect(screen.getByText("Developer mode: no sign-in, test data only. Not for real use.")).toBeInTheDocument();
     await sendChat("hi");
     await screen.findByText("hello back");
     expect(screen.queryByLabelText("Email")).not.toBeInTheDocument();
