@@ -23,6 +23,8 @@
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
+    "@fontsource/atkinson-hyperlegible-next": "6.0.0",
+    "@fontsource/literata": "6.0.2",
     "@tailwindcss/vite": "4.3.4",
     "@testing-library/jest-dom": "7.0.1",
     "@testing-library/react": "16.3.3",
@@ -32,7 +34,9 @@
     "eslint": "9.39.5",
     "globals": "16.5.0",
     "jsdom": "31.0.0",
+    "lucide-react": "1.97.0",
     "msw": "3.0.3",
+    "playwright": "1.66.1",
     "tailwindcss": "4.3.4",
     "typescript": "5.9.3",
     "typescript-eslint": "8.77.0",
