@@ -58,7 +58,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vite.cmd build > D:\mm-dev\tmp\t11_after.log 2>&1; Get-Content D:\mm-dev\tmp\t11_after.log -Tail 5`
     - _Requirements: 2.1, 2.2_
 
-  - [~] 1.2 Colour tokens and themes
+  - [x] 1.2 Colour tokens and themes
     - Read: design "Visual language / Colour tokens", requirements R1
     - Replace the token section of `src/index.css` with the full `--sk-*` sheet (all Dawn `:root` and Dusk `:root[data-theme="dusk"]` values). Remove the default Tailwind palette with `--color-*: initial`. Expose tokens as Tailwind utilities with `@theme inline`. Write `src/theme/contrastPairs.ts` listing all 46 pairs from the design table.
     - Files: `src/index.css`, `src/theme/contrastPairs.ts`
@@ -66,7 +66,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/theme/tokens.test.ts src/theme/noHardcodedColors.test.ts`
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.9_
 
-  - [~] 1.3 Typography and fonts
+  - [x] 1.3 Typography and fonts
     - Read: design "Visual language / Typography", requirements R2
     - Add `@fontsource/literata` and `@fontsource/atkinson-hyperlegible-next` Latin-subset imports in `src/theme/fonts.ts`. Set font-family tokens in `index.css`. Add fallback stacks. Set `font-synthesis: none` and `min-font-size: 0.8125rem` in base layer. Import `fonts.ts` from `main.tsx`.
     - Files: `src/theme/fonts.ts`, `src/index.css`, `src/main.tsx`
@@ -74,7 +74,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/theme/fonts.test.ts && node_modules\.bin\vite.cmd build > D:\mm-dev\tmp\t13.log 2>&1; Get-Content D:\mm-dev\tmp\t13.log -Tail 5`
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
 
-  - [~] 1.4 Motion provider and presets
+  - [x] 1.4 Motion provider and presets
     - Read: design "Visual language / Motion", requirements R3
     - Create `src/motion/MotionProvider.tsx` (LazyMotion domAnimation strict + MotionConfig reducedMotion="user"). Create `src/motion/presets.ts` with variants `messageEntry`, `cardUnfold`, `cardFold`, `disclosureHeight` - all tween, no spring, no bounce. Reduced-motion variants use opacity-only. Set `MotionGlobalConfig.skipAnimations = true` in `src/test/setup.ts`. Wrap the app in MotionProvider in `main.tsx`.
     - Files: `src/motion/MotionProvider.tsx`, `src/motion/presets.ts`, `src/test/setup.ts`, `src/main.tsx`
@@ -109,7 +109,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
 - [ ] 2. API layer, mocks and contract check
   _Model: Sonnet 5.5_
 
-  - [~] 2.1 TypeScript types and endpoint table
+  - [ ] 2.1 TypeScript types and endpoint table
     - Read: design "Data models / Frontend types", requirements R8
     - Rewrite `src/api/types.ts` aligned to backend schemas: `Insight`, `InsightEvidence`, `InsightList`, updated `ChatResponse` (optional `crisis: { message: string; resources: CrisisResource[] }`), updated `MoodTrends` (optional `trend`), `CrisisResource`, `CrisisResources`, updated `ExportBundle` (with `evidence_items`, `insight_corrections`). Create `src/api/endpoints.ts` with the `ENDPOINTS` constant. Verify each key against `mindmate/backend/app/api/schemas.py`.
     - Files: `src/api/types.ts`, `src/api/endpoints.ts`
@@ -144,7 +144,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
 - [ ] 3. Backend crisis-resources fix
   _Model: Opus 5.5. Supervised: review every diff before accepting. This task touches the safety path._
 
-  - [~] 3.1 Repository, migration and crisis route
+  - [x] 3.1 Repository, migration and crisis route
     - Read: design "Backend changes / Repository and migration", "Backend changes / Crisis route", requirements R12
     - Add `list_active_resources(repo)` to `app/db/repository.py` protocol and both implementations. Create `mindmate/supabase/migrations/20270102000000_crisis_resources_public_read.sql` with an anon read policy for active rows only (no service-role key). Create `app/api/crisis.py` with `GET /v1/crisis-resources`: no auth, no consent, returns active rows, `Cache-Control: max-age=300`, rate-limited 10 req/min by IP. Register in `app/main.py`.
     - Files: `app/db/repository.py`, `app/db/postgres.py`, `mindmate/supabase/migrations/20270102000000_crisis_resources_public_read.sql`, `app/api/crisis.py`, `app/main.py`

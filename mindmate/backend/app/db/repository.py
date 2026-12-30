@@ -121,6 +121,7 @@ class Repository(Protocol):
     ) -> list[dict]: ...
     def export_all(self, user_id: str) -> dict: ...
     def delete_all(self, user_id: str) -> int: ...
+    def list_active_resources(self) -> list[dict]: ...
 
 
 class InMemoryRepository:
@@ -135,6 +136,7 @@ class InMemoryRepository:
         self._analyses: dict[str, list[dict]] = defaultdict(list)
         self._evidence: dict[str, list[dict]] = defaultdict(list)
         self._corrections: dict[str, list[dict]] = defaultdict(list)
+        self._crisis_resources: list[dict] = []
 
     def add_mood(self, user_id: str, mood: int, note: str | None) -> dict:
         row = {"id": _new_id(), "mood": mood, "note": note, "created_at": _now()}
@@ -367,3 +369,13 @@ class InMemoryRepository:
             count += len(store.get(user_id, ()))
             store.pop(user_id, None)
         return count
+
+    # --- crisis resources (public, not user-scoped) ---
+
+    def add_crisis_resource(self, resource: dict) -> None:
+        """Test helper: insert a resource dict directly into the store."""
+        self._crisis_resources.append(dict(resource))
+
+    def list_active_resources(self) -> list[dict]:
+        """Return all resources where is_active is truthy."""
+        return [dict(r) for r in self._crisis_resources if r.get("is_active")]

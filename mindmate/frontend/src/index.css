@@ -1,32 +1,204 @@
 @import "tailwindcss";
 
 /*
-  MindMate design tokens (from .kiro/specs/phase-0-foundation/design.md).
-  WCAG note: data-blue fails AA for normal body text (3.96:1 on bg); use it
-  only for charts / large headings. Enforced by convention, documented in the
-  design spec.
+  MindMate / Sukoon design tokens.
+  --sk-* raw values on :root (Dawn) and :root[data-theme="dusk"] (Dusk).
+  Tailwind 4 @theme inline maps them to --color-* utilities.
+  --color-*: initial removes the default Tailwind palette so bg-white / text-red-500
+  cannot be used by accident.
 */
-@theme {
-  --color-bg: #faf7f2;
-  --color-surface: #ffffff;
-  --color-ink: #2b2a28;
-  --color-ink-muted: #5e5b56;
-  --color-primary: #4a6b58;
-  --color-primary-soft: #dce8e0;
-  --color-accent: #a8553d;
-  --color-sand: #efe7db;
-  --color-data-blue: #5f7f96;
+
+:root {
+  /* ── Surfaces ──────────────────────────────────────────────────── */
+  --sk-paper:           #F4EEE3;
+  --sk-raised:          #FBF8F2;
+  --sk-sunken:          #ECE4D6;
+
+  /* ── Text ───────────────────────────────────────────────────────── */
+  --sk-ink:             #1D2340;
+  --sk-ink-muted:       #4F536B;
+
+  /* ── Primary (teal) ─────────────────────────────────────────────── */
+  --sk-primary:         #1D5E58;
+  --sk-primary-strong:  #164A45;
+  --sk-on-primary:      #FBF8F2;
+
+  /* ── You (user bubble) ──────────────────────────────────────────── */
+  --sk-you:             #DCE9E4;
+
+  /* ── Clay (warm accent / error) ─────────────────────────────────── */
+  --sk-clay:            #9B4A31;
+  --sk-clay-soft:       #C9765A;
+  --sk-clay-tint:       #F6E3DA;
+
+  /* ── Sage (confirmation) ────────────────────────────────────────── */
+  --sk-sage:            #3F6247;
+  --sk-sage-tint:       #E1EBDF;
+
+  /* ── Saffron (question / insight) ───────────────────────────────── */
+  --sk-saffron:         #D89A2E;
+  --sk-saffron-tint:    #FAEFD6;
+  --sk-saffron-ink:     #7A4E00;
+
+  /* ── Lines ──────────────────────────────────────────────────────── */
+  --sk-line:            #E0D6C5;
+  --sk-line-strong:     #857B6C;
+
+  /* ── Focus (alias) ──────────────────────────────────────────────── */
+  --sk-focus:           var(--sk-primary);
+
+  /* ── Crisis (plum) ──────────────────────────────────────────────── */
+  --sk-crisis:          #3A2148;
+  --sk-crisis-raised:   #4B2D5B;
+  --sk-on-crisis:       #F7EFF6;
+  --sk-crisis-edge:     #3A2148;
+
+  /* ── Elevation / shape ──────────────────────────────────────────── */
+  --shadow-card:        0 1px 2px rgb(29 35 64 / 0.06), 0 6px 16px -8px rgb(29 35 64 / 0.12);
+  --radius-control:     0.75rem;
+  --radius-card:        1rem;
+  --radius-pill:        999px;
 }
 
+:root[data-theme="dusk"] {
+  /* ── Surfaces ──────────────────────────────────────────────────── */
+  --sk-paper:           #151826;
+  --sk-raised:          #1D2132;
+  --sk-sunken:          #0F1220;
+
+  /* ── Text ───────────────────────────────────────────────────────── */
+  --sk-ink:             #ECE6DA;
+  --sk-ink-muted:       #B3AEA4;
+
+  /* ── Primary (teal) ─────────────────────────────────────────────── */
+  --sk-primary:         #79C4B8;
+  --sk-primary-strong:  #9AD6CB;
+  --sk-on-primary:      #0E1C1B;
+
+  /* ── You (user bubble) ──────────────────────────────────────────── */
+  --sk-you:             #1F3A3A;
+
+  /* ── Clay (warm accent / error) ─────────────────────────────────── */
+  --sk-clay:            #E29A80;
+  --sk-clay-soft:       #B5644B;
+  --sk-clay-tint:       #3A231E;
+
+  /* ── Sage (confirmation) ────────────────────────────────────────── */
+  --sk-sage:            #A7C9A5;
+  --sk-sage-tint:       #1F2E24;
+
+  /* ── Saffron (question / insight) ───────────────────────────────── */
+  --sk-saffron:         #E7B65A;
+  --sk-saffron-tint:    #2B2514;
+  --sk-saffron-ink:     #F0C979;
+
+  /* ── Lines ──────────────────────────────────────────────────────── */
+  --sk-line:            #2B3045;
+  --sk-line-strong:     #7F869C;
+
+  /* ── Focus (alias) ──────────────────────────────────────────────── */
+  --sk-focus:           var(--sk-primary);
+
+  /* ── Crisis (plum) ──────────────────────────────────────────────── */
+  --sk-crisis:          #3B2350;
+  --sk-crisis-raised:   #4A2E62;
+  --sk-on-crisis:       #F6ECF7;
+  --sk-crisis-edge:     #B79AD0;
+
+  /* ── Elevation: Dusk uses raised + line borders instead of shadows ─ */
+  --shadow-card:        none;
+}
+
+@theme inline {
+  /* Reset the entire Tailwind default palette */
+  --color-*: initial;
+
+  /* ── Map Sukoon tokens to Tailwind utilities ──────────────────── */
+  --color-paper:         var(--sk-paper);
+  --color-raised:        var(--sk-raised);
+  --color-sunken:        var(--sk-sunken);
+
+  --color-ink:           var(--sk-ink);
+  --color-ink-muted:     var(--sk-ink-muted);
+
+  --color-primary:       var(--sk-primary);
+  --color-primary-strong: var(--sk-primary-strong);
+  --color-on-primary:    var(--sk-on-primary);
+
+  --color-you:           var(--sk-you);
+
+  --color-clay:          var(--sk-clay);
+  --color-clay-soft:     var(--sk-clay-soft);
+  --color-clay-tint:     var(--sk-clay-tint);
+
+  --color-sage:          var(--sk-sage);
+  --color-sage-tint:     var(--sk-sage-tint);
+
+  --color-saffron:       var(--sk-saffron);
+  --color-saffron-tint:  var(--sk-saffron-tint);
+  --color-saffron-ink:   var(--sk-saffron-ink);
+
+  --color-line:          var(--sk-line);
+  --color-line-strong:   var(--sk-line-strong);
+
+  --color-focus:         var(--sk-focus);
+
+  --color-crisis:        var(--sk-crisis);
+  --color-crisis-raised: var(--sk-crisis-raised);
+  --color-on-crisis:     var(--sk-on-crisis);
+  --color-crisis-edge:   var(--sk-crisis-edge);
+}
+
+/* ── Typography tokens ────────────────────────────────────────────── */
+:root {
+  --font-sans: "Atkinson Hyperlegible Next", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Literata", "Noto Serif", Georgia, serif;
+}
+
+@layer base {
+  :root {
+    font-family: var(--font-sans);
+    font-synthesis: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+  }
+
+  /* Applied to assistant replies and insight questions. */
+  .font-serif {
+    font-family: var(--font-serif);
+  }
+
+  /* Minimum caption size — never render text smaller than 13px. */
+  .text-caption {
+    font-size: 0.8125rem;
+  }
+
+  /* Tabular numbers for times, dates, and counters. */
+  time,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ── Base styles ──────────────────────────────────────────────────── */
 :root {
   color-scheme: light;
 }
 
+:root[data-theme="dusk"] {
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
-  background-color: var(--color-bg);
-  color: var(--color-ink);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--sk-paper);
+  color: var(--sk-ink);
+  font-family: var(--font-sans);
+  font-synthesis: none;
 }
 
 /* Urdu script reads right-to-left. */

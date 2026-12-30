@@ -507,3 +507,18 @@ class PostgresRepository:
                 cur.execute(f"delete from {table} where {col} = %s", (uid,))
                 total += cur.rowcount
         return total
+
+    # --- crisis resources (public, not user-scoped) ---
+
+    def list_active_resources(self) -> list[dict]:
+        """Return all active crisis resources. No RLS context needed (public data)."""
+        with psycopg.connect(self._dsn, row_factory=dict_row) as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "select id::text as id, name, phone, url, notes, "
+                    "country_code, language "
+                    "from crisis_resources "
+                    "where is_active = true "
+                    "order by country_code nulls last, name"
+                )
+                return cur.fetchall()

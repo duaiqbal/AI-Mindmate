@@ -5,6 +5,7 @@ import { BrowserRouter } from "react-router-dom";
 
 import AppShell from "./AppShell";
 import { AuthProvider } from "./auth/AuthProvider";
+import "./theme/fonts";
 import "./i18n";
 import "./index.css";
 
