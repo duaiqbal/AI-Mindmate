@@ -207,7 +207,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/insights/PatternsScreen.test.tsx && node_modules\.bin\tsc.cmd -b`
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7, 17.8, 17.9_
 
-  - [~] 5.3 Fake-contact scan (frontend)
+  - [x] 5.3 Fake-contact scan (frontend)
     - Read: design "Security and privacy / Fake contact data rule", requirements R13.9
     - Create `src/help/noInventedContacts.test.ts`: scan `src/`, `public/`, `src/i18n/locales/` for phone-like digit runs (7+ in a row not `+0` prefix), real URLs with non-.invalid hosts in crisis-related files, the words helpline/hotline outside approved patterns. Must pass green.
     - Files: `src/help/noInventedContacts.test.ts`
