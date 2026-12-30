@@ -28,7 +28,7 @@ One task updates the defense docs and the master plan to match the code, git his
   - Verify: grep the docs and confirm no present-tense claim that OpenRouter is the only provider or that the backend has no logging; re-add the 2.5 table sum; `git status --short` shows only doc files modified.
   - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 1.1, 1.3, 1.4, 1.5, 1.6, 3.2, 3.5, 4.2_
 
-- [-] 3. Update defense docs for the frontend and write the viva preparation pack
+- [x] 3. Update defense docs for the frontend and write the viva preparation pack
   - Documentation only; change no code. Verify every fact in code, git and the reports before writing; mark anything unconfirmed UNVERIFIED; invent nothing.
   - Environment first: C: is nearly full. Run `$env:TEMP='D:\mm-dev\tmp'; $env:TMP='D:\mm-dev\tmp'`. No tests needed except reading reports. Start no dev servers, write nothing to C:, do not commit.
   - Sources to read (headings and the parts needed, not whole files): `mindmate/docs/decisions/0007-frontend-experience.md`, `mindmate/docs/eval_reports/frontend_traceability.md`, `mindmate/docs/eval_reports/phase_c_traceability.md`, `mindmate/docs/eval_reports/synthetic_patterns.md`, `mindmate/docs/frontend_manual_check.md`, `mindmate/docs/roman_urdu_ui_review.md`, `mindmate/docs/defense/screens/*.png` (list them), and `git log --oneline 30ee466..HEAD` for the frontend commits.
@@ -71,13 +71,63 @@ One task updates the defense docs and the master plan to match the code, git his
   - Verify: grep the defense docs for stale frontend claims ("not built", "pending" for screens now built, old percentages such as "about 70%" in current-state lines); re-add the 2.5 table; confirm every number in the pack appears in its cited source; `git status --short` shows only doc files modified.
   - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8_
 
+- [ ] 4. Write the Complete Defense Guide
+  - Target file: `mindmate/docs/defense/MindMate_AI_Complete_Defense_Guide.md`. Purpose: the two students (Aleesha Iftikhar and Tooba Iqbal, University of Haripur FYP) must be able to explain and defend every part of MindMate AI themselves. Documentation only; change no code.
+  - Rules for every sub-task:
+    - Verify every fact in the code, tests, git history, decision records (`mindmate/docs/decisions/0001` to `0007`), eval reports (`mindmate/docs/eval_reports/*`) and the existing defense documents before writing. Mark anything unconfirmed UNVERIFIED. Invent nothing: no datasets, licences, metrics, helplines or free-tier limits.
+    - Do not duplicate the Master Technical Documentation. Explain for understanding and link to it and to the question bank for detail.
+    - For EACH module use the same structure: (1) What it is, in two sentences. (2) Why it exists (the product rule or problem it answers). (3) How it works, step by step, naming the real files and functions. (4) The maths or logic with ONE small worked example computed by hand, re-computed in a scratch script under `D:\mm-dev\tmp\` (not in the repo) so the numbers are right. (5) Key design decisions and the alternatives rejected, with the decision record number. (6) How it is tested: real test file names and what they check. (7) Limitations, said honestly. (8) Three likely viva questions with short answers, pointing to the question bank number if it exists. (9) "Roman Urdu mein samjhein": 4 to 6 plain sentences in natural Roman Urdu explaining the module simply, marked PENDING HUMAN REVIEW as Roman Urdu UI text is, but written clearly.
+    - No em-dash chains. Short sentences. Tables only where they help. Keep each module to about 1 to 2 pages.
+    - Environment: C: is nearly full. Set `$env:TEMP='D:\mm-dev\tmp'; $env:TMP='D:\mm-dev\tmp'`. Read large docs in sections with grep and line ranges. No tests, builds or servers. Write nothing to C:. Do not commit.
+    - Verification for each sub-task: every number in the new part appears in its cited source or the scratch computation; grep confirms no invented phone number or URL; list the UNVERIFIED items.
+  - The three sub-tasks append to the same file, so they run one after another.
+  - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 7.11, 7.12, 7.13, 7.14, 7.15, 7.16_
+
+  - [x] 4.1 Guide part 1: overview, data flow and the first half of the pipeline
+    - Create the file. Write the header: how to use this guide, a reading order for the last week before the viva, and a table of contents for all three parts.
+    - Section 0 "MindMate in one page": problem, users, what it is and is not, the thin slice, what is human-authored.
+    - Section 1 "A message from start to finish": one real message traced through every stage with the file at each stage, plus the crisis path and the fallback path.
+    - Module 2 Safety layer: crisis detection, fixed response, `crisis_resources`, why the LLM is never called, the independence test and AST scan.
+    - Module 3 Language ID and Roman Urdu normaliser.
+    - Module 4 Emotion model: English GoEmotions ONNX, the 28-to-5 mapping, the Roman Urdu model status.
+    - Module 5 Calibration and the uncertainty gate: temperature scaling with ECE before and after, the clarify threshold.
+    - Verify per the rules above: numbers match sources or `D:\mm-dev\tmp\` scripts, grep finds no invented phone number or URL, UNVERIFIED items listed.
+    - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 7.11, 7.12, 7.14, 7.15, 7.16_
+
+  - [ ] 4.2 Guide part 2: reasoning, language model and output checks
+    - Append to the file after part 1. Do not edit part 1 except to fix a table-of-contents link.
+    - Module 6 Decision table: YAML rules, precedence.
+    - Module 7 Evidence store and pattern insights: Beta-Binomial, message-level counting, the Bonferroni-style correction with a worked example of the corrected threshold.
+    - Module 8 Mood trend: Mann-Kendall S, variance, Z, p with the plan's worked example, Sen's slope.
+    - Module 9 Concern ranking: Dirichlet, ambiguity.
+    - Module 10 ReasoningFrame and the prompt.
+    - Module 11 LLM gateway and providers: Cloudflare first, OpenRouter free fallback, templates, PII masking, timeouts and retries.
+    - Module 12 Output validator and grounding check: hard rules, regeneration budget, template fallback.
+    - Module 13 Conversation intelligence: dialogue acts, repetition guard, openers.
+    - Verify per the rules above: numbers match sources or `D:\mm-dev\tmp\` scripts, grep finds no invented phone number or URL, UNVERIFIED items listed.
+    - _Requirements: 7.1, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 7.11, 7.12, 7.14, 7.15, 7.16_
+
+  - [ ] 4.3 Guide part 3: data, interface, evaluation and the rest
+    - Append to the file after part 2. Do not edit parts 1 and 2 except to fix a table-of-contents link.
+    - Module 14 Authentication and row level security: JWKS, per-request RLS role, why the service-role key stays on the server.
+    - Module 15 Data rights: consent gate, export, delete.
+    - Module 16 Frontend "Sukoon": design decisions, every screen and its states, accessibility, performance numbers, the screenshot harness and the defect it caught, the contract check.
+    - Module 17 Evaluation: English emotion results per the frozen test set, the synthetic pattern evaluation and ablation, what each does and does not show.
+    - Module 18 Testing and quality gates: counts from the final checkpoint, what CI runs, traceability files.
+    - Module 19 Security and privacy.
+    - Module 20 What is not done yet and why: an honest list with owners (Colab, human content, credentials, memory tiers, deployment).
+    - Appendix: glossary of every technical term used (plain-language definitions), and "the 25 terms examiners ask about", each in one line.
+    - Verify per the rules above: numbers match sources or `D:\mm-dev\tmp\` scripts, grep finds no invented phone number or URL, UNVERIFIED items listed, the table of contents matches the real headings.
+    - _Requirements: 7.1, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 7.11, 7.12, 7.13, 7.14, 7.15, 7.16_
+
 ## Notes
 
-- Tasks 1 and 2 are completed; task 3 is the only open task. No task has sub-tasks and nothing is optional.
+- Tasks 1, 2 and 3 are completed; task 4 is the only open task. Task 4 is not optional.
+- Sub-tasks 4.1, 4.2 and 4.3 append to the same file, so they are in separate waves and run in order.
 - Do not run this workflow's task as implementation of any code change.
 
 ## Task Dependency Graph
 
 ```json
-{"waves":[{"id":0,"tasks":["1"]},{"id":1,"tasks":["2"]},{"id":2,"tasks":["3"]}]}
+{"waves":[{"id":0,"tasks":["1"]},{"id":1,"tasks":["2"]},{"id":2,"tasks":["3"]},{"id":3,"tasks":["4.1"]},{"id":4,"tasks":["4.2"]},{"id":5,"tasks":["4.3"]}]}
 ```

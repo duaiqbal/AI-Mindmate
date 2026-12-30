@@ -13,6 +13,11 @@ Phase B (authentication, persistence, consent, rate limiting, data rights) is im
 - **Evidence**: A code location, a commit hash, or a fresh test run output.
 - **Viva_Pack**: `mindmate/docs/defense/MindMate_AI_Viva_Preparation_Pack.md`.
 - **UNVERIFIED**: Marker for any claim without Evidence.
+- **Defense_Guide**: `mindmate/docs/defense/MindMate_AI_Complete_Defense_Guide.md`, written in three parts for the two students, Aleesha Iftikhar and Tooba Iqbal (University of Haripur FYP).
+- **Module_Section**: One numbered module section of the Defense_Guide (modules 2 to 19) that follows the nine-part structure in Requirement 7.
+- **Master_Tech_Doc**: `mindmate/docs/defense/MindMate_AI_Master_Technical_Documentation.md`.
+- **Question_Bank**: `mindmate/docs/defense/MindMate_AI_Viva_Question_Bank.md`.
+- **Scratch_Script**: A calculation script stored under `D:\mm-dev\tmp\`, never in the repository.
 
 ## Requirements
 
@@ -92,3 +97,26 @@ Phase B (authentication, persistence, consent, rate limiting, data rights) is im
 6. IF a number in the Viva_Pack does not appear in its cited source, THEN THE Doc_Updater SHALL correct the number or remove it.
 7. THE Doc_Updater SHALL leave the who-did-what section of the Viva_Pack as an unfilled template.
 8. THE Doc_Updater SHALL change no code, leave Roman Urdu content unchanged, and make no commit.
+
+### Requirement 7: Complete Defense Guide: every module explained for the students
+
+**User Story:** As one of the two students defending MindMate AI, I want one guide that explains every module in plain language with a worked example, so that I can explain and defend every part myself.
+
+#### Acceptance Criteria
+
+1. THE Doc_Updater SHALL create the Defense_Guide in three parts, appended in order: part 1 (header, section 0, section 1, modules 2 to 5), part 2 (modules 6 to 13), part 3 (modules 14 to 20 and the appendix).
+2. THE Defense_Guide header SHALL contain a how-to-use note, a reading order for the last week before the viva, and a table of contents for all three parts.
+3. THE Defense_Guide SHALL contain section 0 "MindMate in one page" (problem, users, what MindMate is and is not, the thin slice, what is human-authored) and section 1 "A message from start to finish" (one real message traced through every stage with the file at each stage, the crisis path, and the fallback path).
+4. THE Doc_Updater SHALL write each Module_Section with these nine parts in this order: (1) what it is in two sentences, (2) why it exists, (3) how it works step by step with real file and function names, (4) the maths or logic with one small worked example, (5) key design decisions and rejected alternatives with the decision record number, (6) how it is tested with real test file names, (7) limitations, (8) three likely viva questions with short answers and the Question_Bank number where one exists, (9) "Roman Urdu mein samjhein" in 4 to 6 plain sentences.
+5. WHEN a Module_Section contains a worked example, THE Doc_Updater SHALL compute the example by hand and recompute it in a Scratch_Script before writing the numbers.
+6. THE Doc_Updater SHALL mark each "Roman Urdu mein samjhein" part PENDING HUMAN REVIEW.
+7. WHEN the Doc_Updater writes a fact, THE Doc_Updater SHALL verify the fact in the code, the tests, git history, decision records 0001 to 0007, the evaluation reports, or the existing Defense_Docs before writing the fact.
+8. IF the Doc_Updater cannot verify a fact, THEN THE Doc_Updater SHALL mark the fact UNVERIFIED.
+9. THE Doc_Updater SHALL write no invented dataset, licence, metric, helpline, phone number, URL, or free-tier limit in the Defense_Guide.
+10. THE Defense_Guide SHALL link to the Master_Tech_Doc and the Question_Bank for detail and SHALL NOT duplicate the Master_Tech_Doc.
+11. THE Defense_Guide SHALL use short sentences, avoid em-dash chains, use tables only where a table helps, and keep each Module_Section to between 1 and 2 pages.
+12. THE Defense_Guide SHALL contain modules 2 to 5 in part 1, modules 6 to 13 in part 2, and modules 14 to 20 in part 3, using the module names given in tasks 4.1, 4.2, and 4.3.
+13. THE Defense_Guide part 3 SHALL end with an appendix containing a glossary of every technical term used and a list of the 25 terms examiners ask about, each in one line.
+14. WHEN the Doc_Updater finishes a part, THE Doc_Updater SHALL confirm that every number in the part appears in its cited source or in a Scratch_Script output, SHALL grep the Defense_Guide to confirm no phone number or URL was invented, and SHALL list the UNVERIFIED items.
+15. THE Doc_Updater SHALL set TEMP and TMP to `D:\mm-dev\tmp`, read large documents in sections by grep and line ranges, run no tests, builds, or servers, write nothing to the C: drive, and make no commit.
+16. THE Doc_Updater SHALL change no code and no file other than the Defense_Guide and the Scratch_Scripts.
