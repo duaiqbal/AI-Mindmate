@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 
 import i18n from "../i18n";
 import { server } from "../mocks/server";
+import { MotionProvider } from "../motion/MotionProvider";
 import { ChatScreen } from "./ChatScreen";
 import { ChatSessionProvider } from "./session";
 
@@ -47,14 +48,64 @@ function renderChat() {
   const qc = new QueryClient();
   return render(
     <QueryClientProvider client={qc}>
-      <ChatSessionProvider>
-        <ChatScreen />
-      </ChatSessionProvider>
+      <MotionProvider>
+        <ChatSessionProvider>
+          <ChatScreen />
+        </ChatSessionProvider>
+      </MotionProvider>
     </QueryClientProvider>,
   );
 }
 
 describe("ChatScreen", () => {
+  it("renders user and assistant messages with times, a named log and Why this reply? on replies only", async () => {
+    server.use(
+      openerHandler(OPENER),
+      http.post("*/v1/chat", () =>
+        HttpResponse.json({ ...chatReply("a reply", "discuss"), strategy: "support" }),
+      ),
+    );
+    const { container } = renderChat();
+    await screen.findByText(OPENER);
+    const log = screen.getByRole("log", { name: "Conversation" });
+    expect(log).toHaveAttribute("aria-live", "polite");
+    // The opener has no time and no explanation.
+    expect(screen.queryByRole("button", { name: "Why this reply?" })).not.toBeInTheDocument();
+    expect(container.querySelectorAll("time")).toHaveLength(0);
+
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "my words" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await screen.findByText("a reply");
+
+    const mine = screen.getByText("my words").closest("li") as HTMLElement;
+    const theirs = screen.getByText("a reply").closest("li") as HTMLElement;
+    expect(mine.querySelector("time")).not.toBeNull();
+    expect(theirs.querySelector("time")).not.toBeNull();
+    expect(mine).toHaveTextContent(/^You, .*:/);
+    expect(theirs).toHaveTextContent(/MindMate, .*:/);
+    expect(mine.querySelector("p")).toHaveClass("whitespace-pre-wrap", "break-words");
+    expect(screen.getAllByRole("button", { name: "Why this reply?" })).toHaveLength(1);
+    expect(theirs.querySelector("button")).toHaveAttribute("aria-expanded", "false");
+    expect(container.innerHTML).not.toMatch(/\bbg-surface\b|\bborder-sand\b|\btext-accent\b/);
+  });
+
+  it("shows the thinking status while a reply is pending", async () => {
+    server.use(
+      openerHandler(null),
+      http.post("*/v1/chat", async () => {
+        await new Promise((r) => setTimeout(r, 150));
+        return HttpResponse.json(chatReply("late", null));
+      }),
+    );
+    renderChat();
+    await screen.findByText(/Start with anything/);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "hi" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("MindMate is thinking…");
+    await screen.findByText("late");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
   it("shows the opener as the first assistant message", async () => {
     server.use(openerHandler(OPENER));
     renderChat();

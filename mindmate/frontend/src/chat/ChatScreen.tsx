@@ -3,9 +3,12 @@ import { useTranslation } from "react-i18next";
 
 import { useOpener } from "../api/hooks";
 import type { UiLanguage } from "../api/types";
+import { AssistantMessage } from "./AssistantMessage";
 import { Composer } from "./Composer";
 import { MessageBubble } from "./MessageBubble";
 import { useChatSession } from "./session";
+import { Thinking } from "./Thinking";
+import { WhyThisReply } from "./WhyThisReply";
 
 function prefersReducedMotion(): boolean {
   return (
@@ -22,7 +25,7 @@ export function ChatScreen() {
   const session = useChatSession();
   const { turns, draft, setDraft, sending, failed, frozenOpener } = session;
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
-  const logRef = useRef<HTMLDivElement | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
 
   const started = turns.length > 0;
   const opener = useOpener(language, !started);
@@ -34,7 +37,7 @@ export function ChatScreen() {
 
   // Follow the newest message.
   useEffect(() => {
-    const el = logRef.current;
+    const el = scrollRef.current;
     if (!el) return;
     if (!prefersReducedMotion() && typeof el.scrollTo === "function") {
       el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
@@ -51,64 +54,57 @@ export function ChatScreen() {
   }, [sending]);
 
   return (
-    <section className="mx-auto flex h-[calc(100dvh-9rem)] min-h-96 max-w-2xl flex-col">
+    <section className="mx-auto flex h-[calc(100dvh-9rem)] min-h-96 max-w-[68ch] flex-col">
       <h1 className="text-xl font-semibold text-ink">{t("chat.title")}</h1>
       <p className="mb-3 text-sm text-ink-muted">{t("chat.disclaimer")}</p>
 
-      <div
-        ref={logRef}
-        role="log"
-        aria-live="polite"
-        aria-label={t("chat.log")}
-        className="min-h-0 flex-1 overflow-y-auto pb-3"
-      >
-        <ul className="space-y-3">
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto pb-3">
+        <ul role="log" aria-live="polite" aria-label={t("chat.log")} className="space-y-5">
           {showEmptyState && (
             <li className="px-2 py-6 text-center text-ink-muted">{t("chat.empty")}</li>
           )}
-          {openerText && <MessageBubble role="assistant">{openerText}</MessageBubble>}
-          {turns.map((m) => (
-            <MessageBubble key={m.id} role={m.role}>
-              {m.text}
-            </MessageBubble>
-          ))}
-          {sending && (
-            <li className="flex justify-start">
-              <div
-                role="status"
-                className="rounded-2xl rounded-bl-sm border border-sand bg-surface px-4 py-2 text-ink-muted"
+          {openerText && <AssistantMessage>{openerText}</AssistantMessage>}
+          {turns.map((turn) =>
+            turn.role === "user" ? (
+              <MessageBubble key={turn.id} at={turn.at}>
+                {turn.text}
+              </MessageBubble>
+            ) : (
+              <AssistantMessage
+                key={turn.id}
+                at={turn.at}
+                footer={turn.reply ? <WhyThisReply reply={turn.reply} /> : null}
               >
-                {t("chat.thinking")}
-              </div>
-            </li>
-          )}
-          {failed && !sending && (
-            <li className="flex justify-start">
-              <div
-                role="alert"
-                className="max-w-[85%] rounded-2xl rounded-bl-sm border border-accent bg-surface px-4 py-2 text-accent"
-              >
-                <p>
-                  <span aria-hidden="true" className="font-bold">
-                    ! 
-                  </span>
-                  {failed.rateLimited
-                    ? failed.retryAfter
-                      ? t("chat.rateLimitedWait", { seconds: failed.retryAfter })
-                      : t("chat.rateLimited")
-                    : t("chat.error")}
-                </p>
-                <button
-                  type="button"
-                  onClick={onRetry}
-                  className="mt-2 rounded-lg border border-accent px-3 py-1 text-sm font-medium text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-                >
-                  {t("chat.retry")}
-                </button>
-              </div>
-            </li>
+                {turn.text}
+              </AssistantMessage>
+            ),
           )}
         </ul>
+        {sending && <Thinking />}
+        {failed && !sending && (
+          <div
+            role="alert"
+            className="mt-3 max-w-[85%] rounded-2xl rounded-bl-sm border border-clay bg-clay-tint px-4 py-2 text-clay"
+          >
+            <p>
+              <span aria-hidden="true" className="font-bold">
+                ! 
+              </span>
+              {failed.rateLimited
+                ? failed.retryAfter
+                  ? t("chat.rateLimitedWait", { seconds: failed.retryAfter })
+                  : t("chat.rateLimited")
+                : t("chat.error")}
+            </p>
+            <button
+              type="button"
+              onClick={onRetry}
+              className="mt-2 rounded-lg border border-clay px-3 py-1 text-sm font-medium text-clay focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              {t("chat.retry")}
+            </button>
+          </div>
+        )}
       </div>
 
       <Composer

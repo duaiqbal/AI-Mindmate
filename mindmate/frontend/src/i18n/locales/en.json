@@ -65,7 +65,28 @@
     "loading": "Loading...",
     "devBanner": "Development mode: no login"
   },
-  "chat": { "title": "Chat", "placeholder": "Write a message…", "send": "Send", "disclaimer": "Reflections are offered as questions, and you can always say they're wrong.", "error": "I could not reach MindMate right now. Please try again in a moment.", "thinking": "MindMate is thinking…", "retry": "Try again", "empty": "Start with anything on your mind: an idea, a question, something from your day.", "counter": "{{used}} of {{max}} characters", "you": "You", "mindmate": "MindMate", "log": "Conversation", "inputLabel": "Your message", "rateLimited": "You are sending messages quickly. Please wait a little, then try again. Your message is kept.", "rateLimitedWait": "You are sending messages quickly. Please wait about {{seconds}} seconds, then try again. Your message is kept." },
+  "chat": { "title": "Chat", "placeholder": "Write a message…", "send": "Send", "disclaimer": "Reflections are offered as questions, and you can always say they're wrong.", "error": "I could not reach MindMate right now. Please try again in a moment.", "thinking": "MindMate is thinking…", "slow": "Still thinking. On a slow connection this can take up to a minute.", "retry": "Try again", "empty": "Start with anything on your mind: an idea, a question, something from your day.", "counter": "{{used}} of {{max}} characters", "you": "You", "mindmate": "MindMate", "log": "Conversation", "inputLabel": "Your message", "rateLimited": "You are sending messages quickly. Please wait a little, then try again. Your message is kept.", "rateLimitedWait": "You are sending messages quickly. Please wait about {{seconds}} seconds, then try again. Your message is kept." },
+  "why": {
+    "toggle": "Why this reply?",
+    "strategy": {
+      "reflect": "Your message sounded like it might be hard to carry, so MindMate reflected it back gently and asked instead of telling.",
+      "support": "Your message sounded steady, so MindMate kept the reply light and supportive.",
+      "clarify": "MindMate wasn't sure it understood, so it asked instead of guessing."
+    },
+    "act": {
+      "discuss": "It answered and kept the conversation going.",
+      "reflect": "It put your words back to you, so you can see if they fit.",
+      "summarize": "You've been on this topic for a while, so it summed up what you've said.",
+      "ask_one_question": "It asked one short question to understand you better.",
+      "offer_guidance": "You asked for ideas, so it offered a few to consider. They're suggestions, not instructions.",
+      "challenge_gently": "It noticed an \"always\" or \"never\" and gently offered another way to look at it.",
+      "clarify": "It asked what you meant, because your message could be read more than one way."
+    },
+    "feeling": "Possible feeling: {{feeling}}. This is a guess, not a fact, and only you can say if it's right.",
+    "feelings": { "joy": "good", "sadness": "low", "fear_anxiety": "worried", "anger": "frustrated", "neutral": "okay" },
+    "fallback": "This reply is a ready-made one. MindMate uses these when a fresh reply isn't available or doesn't pass its checks.",
+    "rules": { "footer": "MindMate never diagnoses. If this reading is off, just say so in your next message." }
+  },
   "mood": { "scale": { "1": "Very low", "2": "Low", "3": "Okay", "4": "Good", "5": "Very good" } },
   "checkin": { "title": "Check-in", "intro": "A quick note of how you are, only if you want to.", "prompt": "How's your mood right now?", "scaleHint": "1 is very low, 5 is very good.", "noteLabel": "Add a note (optional)", "save": "Save check-in", "saving": "Saving…", "chooseFirst": "Choose a point on the scale first.", "saved": "Saved at {{time}}.", "error": "That didn't save. Your choice and note are still here.", "todayTitle": "Today", "todayEmpty": "Nothing saved today.", "todayLoading": "Loading today's check-ins…", "todayError": "Today's check-ins didn't load." },
   "dashboard": { "title": "Dashboard", "trend": "Your mood trend", "empty": "No mood entries yet.", "loading": "Loading your mood trend...", "error": "We could not load your mood trend. Please try again.", "window": "Last {{days}} days", "pointSummary": "{{day}}: average mood {{average}} ({{count}} entries)" },

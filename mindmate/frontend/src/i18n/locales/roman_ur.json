@@ -1,6 +1,6 @@
 {
   "app": { "title": "MindMate", "tagline": "Sochne ke liye aik jagah." },
-  "_review": "PENDING HUMAN REVIEW: Roman Urdu strings for keys nav.talk, nav.checkIn, nav.patterns, nav.trends, nav.memory, shell.*, patterns.*, checkin.*, mood.scale.*, help.*, insight.*, auth.* were drafted by the developer and need a native-speaker review.",
+  "_review": "PENDING HUMAN REVIEW: Roman Urdu strings for keys nav.talk, nav.checkIn, nav.patterns, nav.trends, nav.memory, shell.*, patterns.*, checkin.*, mood.scale.*, help.*, insight.*, auth.*, why.*, chat.slow were drafted by the developer and need a native-speaker review.",
   "nav": { "chat": "Baat cheet", "mood": "Mood", "dashboard": "Dashboard", "memory": "Meri yaaddasht", "settings": "Settings", "talk": "Baat karein", "checkIn": "Check-in", "patterns": "Rujhanat", "trends": "Trends" },
   "shell": { "skip": "Content par jayein", "helpNow": "Abhi madad", "settings": "Settings", "navLabel": "Main menu", "devNotice": "Developer mode: sign-in nahi, sirf test data. Asal istemal ke liye nahi.", "declinedTitle": "Koi baat nahi", "declinedBody": "MindMate ko kaam karne ke liye aap ki razamandi chahiye. Aap jab chahein apna iraada badal sakte hain.", "declinedBack": "Wapas jayein" },
   "patterns": {
@@ -66,7 +66,28 @@
     "loading": "Load ho raha hai...",
     "devBanner": "Development mode: login nahi hai"
   },
-  "chat": { "title": "Baat cheet", "placeholder": "Apna paigham likhein…", "send": "Bhejein", "disclaimer": "Baatein sawal ke taur par di jaati hain, aap kabhi bhi keh sakte hain ke wo ghalat hain.", "error": "Abhi MindMate se rabta nahi ho saka. Thori der baad dobara koshish karein.", "thinking": "MindMate soch raha hai…", "retry": "Dobara koshish karein", "empty": "Jo bhi zehen mein ho wahan se shuru karein: koi khayal, koi sawal, ya aap ke din ki koi baat.", "counter": "{{used}} / {{max}} huroof", "you": "Aap", "mindmate": "MindMate", "log": "Guftagu", "inputLabel": "Aap ka paigham", "rateLimited": "Aap bohat tezi se paigham bhej rahe hain. Thora intezar karein, phir dobara koshish karein. Aap ka paigham mehfooz hai.", "rateLimitedWait": "Aap bohat tezi se paigham bhej rahe hain. Taqreeban {{seconds}} second intezar karein, phir dobara koshish karein. Aap ka paigham mehfooz hai." },
+  "chat": { "title": "Baat cheet", "placeholder": "Apna paigham likhein…", "send": "Bhejein", "disclaimer": "Baatein sawal ke taur par di jaati hain, aap kabhi bhi keh sakte hain ke wo ghalat hain.", "error": "Abhi MindMate se rabta nahi ho saka. Thori der baad dobara koshish karein.", "thinking": "MindMate soch raha hai…", "slow": "Abhi soch raha hai. Slow connection par aik minute tak lag sakta hai.", "retry": "Dobara koshish karein", "empty": "Jo bhi zehen mein ho wahan se shuru karein: koi khayal, koi sawal, ya aap ke din ki koi baat.", "counter": "{{used}} / {{max}} huroof", "you": "Aap", "mindmate": "MindMate", "log": "Guftagu", "inputLabel": "Aap ka paigham", "rateLimited": "Aap bohat tezi se paigham bhej rahe hain. Thora intezar karein, phir dobara koshish karein. Aap ka paigham mehfooz hai.", "rateLimitedWait": "Aap bohat tezi se paigham bhej rahe hain. Taqreeban {{seconds}} second intezar karein, phir dobara koshish karein. Aap ka paigham mehfooz hai." },
+  "why": {
+    "toggle": "Ye jawab kyun?",
+    "strategy": {
+      "reflect": "Aap ki baat kuch bhaari si lagi, is liye MindMate ne narmi se aap ki baat aap ko wapas sunayi aur batane ke bajaye poocha.",
+      "support": "Aap ki baat itminan wali lagi, is liye MindMate ne jawab halka aur saath dene wala rakha.",
+      "clarify": "MindMate ko yaqeen nahi tha ke wo theek samjha, is liye andaza lagane ke bajaye poocha."
+    },
+    "act": {
+      "discuss": "Is ne jawab diya aur baat aage barhayi.",
+      "reflect": "Is ne aap ke alfaaz aap ko wapas sunaye, taake aap dekh sakein ke wo theek baithte hain ya nahi.",
+      "summarize": "Aap kaafi der se is topic par baat kar rahe hain, is liye is ne aap ki baaton ka khulasa kiya.",
+      "ask_one_question": "Aap ko behtar samajhne ke liye is ne aik chhota sa sawal poocha.",
+      "offer_guidance": "Aap ne ideas maange, is liye is ne sochne ke liye kuch diye. Ye sirf suggestions hain, hukum nahi.",
+      "challenge_gently": "Is ne \"hamesha\" ya \"kabhi nahi\" jaisi baat notice ki aur narmi se doosra pehlu dikhaya.",
+      "clarify": "Is ne poocha ke aap ka matlab kya tha, kyunke aap ki baat aik se zyada tarah samjhi ja sakti thi."
+    },
+    "feeling": "Mumkin hai aap {{feeling}} mehsoos kar rahe hon. Ye sirf andaza hai, haqeeqat nahi, aur sahi hai ya nahi ye sirf aap bata sakte hain.",
+    "feelings": { "joy": "khush", "sadness": "udaas", "fear_anxiety": "pareshan", "anger": "gusse mein", "neutral": "theek" },
+    "fallback": "Ye pehle se likha hua jawab hai. Jab naya jawab mojood na ho ya MindMate ki checks se na guzre, tab ye diya jata hai.",
+    "rules": { "footer": "MindMate kabhi diagnosis nahi karta. Agar ye andaza ghalat hai to agle message mein bata dein." }
+  },
   "mood": { "scale": { "1": "Bohat low", "2": "Low", "3": "Theek thaak", "4": "Acha", "5": "Bohat acha" } },
   "checkin": { "title": "Check-in", "intro": "Apni halat ka chhota sa note, sirf agar aap chahein.", "prompt": "Is waqt mood kaisa hai?", "scaleHint": "1 ka matlab bohat low, 5 ka matlab bohat acha.", "noteLabel": "Note likhein (zaroori nahi)", "save": "Check-in save karein", "saving": "Save ho raha hai…", "chooseFirst": "Pehle scale par koi point chunein.", "saved": "{{time}} par save ho gaya.", "error": "Ye save nahi hua. Aap ka intikhab aur note yahin mojood hain.", "todayTitle": "Aaj", "todayEmpty": "Aaj abhi kuch save nahi hua.", "todayLoading": "Aaj ke check-ins load ho rahe hain…", "todayError": "Aaj ke check-ins load nahi huay." },
   "dashboard": { "title": "Dashboard", "trend": "Aap ka mood trend", "empty": "Abhi koi mood entry nahi.", "loading": "Aap ka mood trend load ho raha hai...", "error": "Mood trend load nahi ho saka. Dobara koshish karein.", "window": "Pichhle {{days}} din", "pointSummary": "{{day}}: ausat mood {{average}} ({{count}} entries)" },

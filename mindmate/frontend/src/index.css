@@ -219,3 +219,19 @@ body {
 html[dir="rtl"] body {
   text-align: right;
 }
+
+/* Thinking indicator: the mark breathes slowly; it holds still for people who ask for less motion. */
+@keyframes mm-breathe {
+  0%, 100% { opacity: 0.45; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+.mm-breathe {
+  animation: mm-breathe 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-breathe {
+    animation: none;
+  }
+}

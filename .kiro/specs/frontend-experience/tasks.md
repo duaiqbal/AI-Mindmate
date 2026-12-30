@@ -225,7 +225,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
 - [ ] 6. Talk screen redesign
   _Model: Sonnet 5.5; crisis container (task 6.4): Opus 5.5, Supervised_
 
-  - [-] 6.1 Chat session and composer
+  - [x] 6.1 Chat session and composer
     - Read: design "Screens / 4. Talk", requirements R18.1-R18.10, R18.18
     - Create `src/chat/session.tsx` (provider: conversation state, turns, draft, conversation_id, corrections; persists across route changes in memory; clears on sign-out and account deletion). Rewrite `src/chat/Composer.tsx`: auto-growing textarea, Enter sends / Shift+Enter newline, 4000-char limit counter shown near limit, disabled while sending, draft kept on error. Update chat hook to pass dismissed_insights from session.corrections.
     - Files: `src/chat/session.tsx`, `src/chat/Composer.tsx`
@@ -233,7 +233,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/chat/session.test.tsx src/chat/Composer.test.tsx`
     - _Requirements: 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 18.8, 18.9, 18.10, 18.18_
 
-  - [~] 6.2 Message bubbles, assistant message and "Why this reply?"
+  - [x] 6.2 Message bubbles, assistant message and "Why this reply?"
     - Read: design "Screens / 4. Talk", "Screens / 5. Why this reply?", requirements R18.11, R19
     - Rewrite `src/chat/MessageBubble.tsx` for user messages. Create `src/chat/AssistantMessage.tsx`: open text block, MindMate mark, timestamp, messageEntry animation, long-word wrap. Create `src/chat/WhyThisReply.tsx` and `src/chat/explain.ts`: Disclosure with plain-language explanation from strategy, dialogue_act, possible feelings (marked unconfirmed), fallback flag. No raw labels, no nuances, no confidence values. Skips unknown strategy/act values.
     - Files: `src/chat/MessageBubble.tsx`, `src/chat/AssistantMessage.tsx`, `src/chat/WhyThisReply.tsx`, `src/chat/explain.ts`
@@ -241,7 +241,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/chat/WhyThisReply.test.tsx && node_modules\.bin\tsc.cmd -b`
     - _Requirements: 18.11, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7_
 
-  - [~] 6.3 Insight card in chat
+  - [-] 6.3 Insight card in chat
     - Read: design "Screens / 4. Talk", requirements R18.12, R18.13
     - In `src/chat/ChatScreen.tsx`: render InsightCard (from task 5.1) under assistant messages when insights is non-empty. After correction: card disappears, confirmation shown, aria-live announcement, focus management. Never show on crisis replies (is_crisis true). Rewrite the full ChatScreen with the new components from tasks 6.1 and 6.2.
     - Files: `src/chat/ChatScreen.tsx`

@@ -11,7 +11,7 @@ import {
 
 import { ApiError } from "../api/client";
 import { useSendChat } from "../api/hooks";
-import type { HistoryTurnOut } from "../api/types";
+import type { ChatReply, HistoryTurnOut } from "../api/types";
 import { AuthContext } from "../auth/context";
 
 export const MAX_CHARS = 4000;
@@ -22,6 +22,10 @@ export interface Turn {
   role: "user" | "assistant";
   text: string;
   act: string | null;
+  /** When the turn was added (ms since epoch). */
+  at: number;
+  /** The full reply, for assistant turns that came from the server. */
+  reply: ChatReply | null;
 }
 
 export interface FailedSend {
@@ -112,14 +116,14 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
     if (!text || mutation.isPending) return;
     const started = turns.length > 0;
     const head = started ? frozenOpener : opener;
-    const openerTurn: Turn[] = head ? [{ id: 0, role: "assistant", text: head, act: null }] : [];
+    const openerTurn: Turn[] = head ? [{ id: 0, role: "assistant", text: head, act: null, at: 0, reply: null }] : [];
     const history = toHistory([...openerTurn, ...turns]);
     const gen = generation.current;
     const id = nextId.current++;
 
     if (!started) setFrozenOpener(opener);
     setFailed(null);
-    setTurns((l) => [...l, { id, role: "user", text, act: null }]);
+    setTurns((l) => [...l, { id, role: "user", text, act: null, at: Date.now(), reply: null }]);
     setDraft("");
 
     mutate(
@@ -140,6 +144,8 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
               role: "assistant",
               text: reply.reply,
               act: reply.dialogue_act ?? null,
+              at: Date.now(),
+              reply,
             },
           ]);
         },
