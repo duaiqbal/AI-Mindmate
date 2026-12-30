@@ -134,7 +134,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/mocks/handlers.test.ts`
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9_
 
-  - [~] 2.4 Contract check and dist/budget checks
+  - [-] 2.4 Contract check and dist/budget checks
     - Read: design "Mocks and the contract check / Contract check", requirements R11
     - Create `mindmate/backend/tools/export_api_contract.py`. Run it once to generate `src/api/contract/openapi.json`. Create `src/api/contract/validate.ts`. Create `src/api/contract/contract.test.ts`. Create `mindmate/backend/tests/test_api_contract_snapshot.py`. Create `mindmate/frontend/scripts/check-dist.mjs` (no SAMPLE text, no mockServiceWorker.js in dist/). Create `mindmate/frontend/scripts/check-budget.mjs` with `perf-budget.json`.
     - Files: `mindmate/backend/tools/export_api_contract.py`, `mindmate/backend/tests/test_api_contract_snapshot.py`, `src/api/contract/openapi.json`, `src/api/contract/validate.ts`, `src/api/contract/contract.test.ts`, `mindmate/frontend/scripts/check-dist.mjs`, `mindmate/frontend/scripts/check-budget.mjs`, `mindmate/frontend/perf-budget.json`
@@ -142,7 +142,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `node_modules\.bin\vitest.cmd run src/api/contract/contract.test.ts && mindmate\backend\.venv\Scripts\python.exe -m pytest mindmate/backend/tests/test_api_contract_snapshot.py -q -p no:cacheprovider --basetemp=D:\mm-dev\pytest-tmp\t24`
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 11.9_
 
-- [ ] 3. Backend crisis-resources fix
+- [x] 3. Backend crisis-resources fix
   _Model: Opus 5.5. Supervised: review every diff before accepting. This task touches the safety path._
 
   - [x] 3.1 Repository, migration and crisis route
@@ -161,7 +161,7 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
     - Verify: `mindmate\backend\.venv\Scripts\python.exe -m pytest tests/test_chat_crisis_payload.py tests/test_no_invented_contacts.py -q -p no:cacheprovider --basetemp=D:\mm-dev\pytest-tmp\t32`
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8, 13.9_
 
-  - [~] 3.3 Mood entries route and trend limits
+  - [x] 3.3 Mood entries route and trend limits
     - Read: design "Backend changes / Mood entries and trend limits", requirements R14
     - Add `GET /v1/mood/entries` to `app/api/mood.py` returning today's entries for the authenticated user. Expose `mk_min_n` and `mk_alpha` from the loaded policy in the `trend` object of `GET /v1/mood/trends`. Update schemas and contract snapshot.
     - Files: `app/api/mood.py`, `app/api/schemas.py`, `src/api/contract/openapi.json`

@@ -11,12 +11,15 @@ export const ENDPOINTS = {
   CHAT: "/v1/chat",
 
   /** POST – get an opening message from the server. */
-  OPENERS: "/v1/openers",
+  OPENERS: "/v1/chat/opener",
 
   /** GET/POST/DELETE – consent records. */
   CONSENT: "/v1/consent",
 
-  /** POST – create a mood entry. GET is via MOOD_ENTRIES. */
+  /** POST – create a mood entry. */
+  MOOD: "/v1/mood",
+
+  /** GET – today's mood entries. */
   MOOD_ENTRIES: "/v1/mood/entries",
 
   /** GET – daily average trend data. */

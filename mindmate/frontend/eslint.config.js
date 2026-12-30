@@ -18,4 +18,9 @@ export default tseslint.config(
     files: ["**/*.test.{ts,tsx}", "**/mocks/**", "vite.config.ts"],
     languageOptions: { globals: { ...globals.node } },
   },
+  {
+    // Node scripts; page.evaluate callbacks in the harness use browser globals.
+    files: ["scripts/**/*.mjs"],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
 );

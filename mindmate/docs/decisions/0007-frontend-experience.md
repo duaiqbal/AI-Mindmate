@@ -44,3 +44,17 @@ None. All four packages confirmed on npm with the commands:
 
 - Fraunces as an alternative to Literata — left open for the owner.
 - Variable vs. static font files — static chosen for smaller transfer size (70 692 B vs. 92 844 B).
+
+## Bundle sizes at task 2.4 (no code splitting yet)
+
+Measured with `node scripts/check-budget.mjs` after `vite build` (production). Raw bytes, 1 kB = 1000 B.
+
+| Item | Today | Budget (`perf-budget.json`) | Status |
+|---|---|---|---|
+| Entry JS (one chunk, 217.89 kB gzip) | 722,492 | 100,000 | over |
+| Initial JS | 722,492 | 300,000 | over |
+| Largest JS chunk | 722,492 | 500,000 | over |
+| CSS (5.84 kB gzip) | 24,384 | 30,000 | ok |
+| Fonts (4 files) | 70,692 | 75,000 | ok |
+
+`check-budget.mjs` only warns until route and chart splitting (task 10.2); `--strict` makes it fail. Production builds drop `mockServiceWorker.js` (plugin in `vite.config.ts`, production mode only) and `scripts/check-dist.mjs` passes. Screenshot-mode builds keep the worker and fail the dist check on purpose.

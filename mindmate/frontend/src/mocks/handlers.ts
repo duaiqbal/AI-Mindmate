@@ -114,6 +114,8 @@ export const handlers = [
       analyses: [],
       moods: [],
       memory: [],
+      evidence_items: [],
+      insight_corrections: [],
     }),
   ),
 

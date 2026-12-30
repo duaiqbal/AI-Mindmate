@@ -1,0 +1,9 @@
+{
+  "_note": "Raw bytes, 1 kB = 1000 B. Code splitting (task 10.2) must bring the build inside these limits; check-budget only warns until then (use --strict to fail).",
+  "entryJsBytes": 100000,
+  "initialJsBytes": 300000,
+  "cssBytes": 30000,
+  "maxChunkBytes": 500000,
+  "fontFiles": 4,
+  "fontBytes": 75000
+}
