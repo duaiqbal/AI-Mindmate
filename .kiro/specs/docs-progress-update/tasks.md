@@ -120,14 +120,30 @@ One task updates the defense docs and the master plan to match the code, git his
     - Verify per the rules above: numbers match sources or `D:\mm-dev\tmp\` scripts, grep finds no invented phone number or URL, UNVERIFIED items listed, the table of contents matches the real headings.
     - _Requirements: 7.1, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 7.11, 7.12, 7.13, 7.14, 7.15, 7.16_
 
+- [x] 5. Export the defense documents to PDF
+  - Goal: the owner wants every defense document as a readable PDF for the viva. Sources in `mindmate/docs/defense/`: `MindMate_AI_Complete_Defense_Guide.md`, `MindMate_AI_Viva_Preparation_Pack.md`, `MindMate_AI_Viva_Question_Bank.md`, `MindMate_AI_Master_Technical_Documentation.md`, `MindMate_AI_Architecture_Diagrams.md`, `MindMate_AI_Implementation_Roadmap.md`. Output: `mindmate/docs/defense/pdf/<same name>.pdf`, plus one combined `MindMate_AI_Defense_Documents_All.pdf` in the reading order Guide, Viva Pack, Question Bank, Diagrams, Master Technical Documentation, Roadmap, each starting on a new page.
+  - Tooling (free, offline): a Node script `mindmate/frontend/scripts/docs-to-pdf.mjs` using the already installed `playwright` with the Chromium headless shell in `D:\mm-dev\ms-playwright` (`PLAYWRIGHT_BROWSERS_PATH`).
+  - Dependencies: add two devDependencies with exact pins confirmed on npm, with one-line reasons in `mindmate/docs/decisions/0007-frontend-experience.md`: `marked` (Markdown to HTML) and `mermaid` (render the Mermaid diagrams as SVG inside the page before printing). They must never be imported by `src/`. The production bundle must stay unchanged (`check:dist` and `check:budget --strict` still pass) and `npm audit` must stay at 0.
+  - Page design: A4, margins about 18 mm. A cover page per document (title, "MindMate AI, Final Year Project, University of Haripur", the two students Aleesha Iftikhar and Tooba Iqbal, the date of export, the commit hash). A clickable table of contents built from the headings. Page numbers in the footer and the document title in the header. Readable body type: embed the already installed fonts from `@fontsource/literata` for headings and `@fontsource/atkinson-hyperlegible-next` for body via local file URLs, not a web font host. Tables with borders and repeated header rows. Code blocks in a monospace font with wrapping. Images from `mindmate/docs/defense/screens/` resolved from relative paths and scaled to the page width. Mermaid diagrams rendered as pictures (wait for rendering to finish before printing; if one fails, print its source in a box with a note and report it). Colours from the Sukoon palette in print-safe form (dark text on white).
+  - Laptop safety: one browser, one page at a time, documents converted one after another, an overall timeout, always close the browser on every exit path. Output logs go to `D:\mm-dev\tmp\`. Write nothing to C:, never use npx, start no dev server. Set `TEMP`, `TMP`, `npm_config_cache` and `PLAYWRIGHT_BROWSERS_PATH=D:\mm-dev\ms-playwright` first.
+  - Add an npm script `docs:pdf`. Commit the PDFs (they are the deliverable) unless one is larger than 25 MB; report sizes.
+  - Verification:
+    - Each PDF exists, has more than one page, and the page count is reported.
+    - The cover and table of contents are present: open the first two pages of one PDF as images and look at them.
+    - At least one Mermaid diagram page is checked as an image and shows a rendered diagram.
+    - `npm audit` reports 0.
+    - `node scripts/check-dist.mjs` and `node scripts/check-budget.mjs --strict` still pass after `vite build`.
+    - eslint on `scripts` is clean.
+  - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9, 8.10, 8.11, 8.12, 8.13, 8.14, 8.15, 8.16, 8.17, 8.18, 8.19, 8.20, 8.21, 8.22, 8.23, 8.24, 8.25, 8.26, 8.27, 8.28_
+
 ## Notes
 
-- Tasks 1, 2 and 3 are completed; task 4 is the only open task. Task 4 is not optional.
+- Tasks 1 to 4 are completed; task 5 is the only open task. Task 5 is not optional and has no sub-tasks.
 - Sub-tasks 4.1, 4.2 and 4.3 append to the same file, so they are in separate waves and run in order.
 - Do not run this workflow's task as implementation of any code change.
 
 ## Task Dependency Graph
 
 ```json
-{"waves":[{"id":0,"tasks":["1"]},{"id":1,"tasks":["2"]},{"id":2,"tasks":["3"]},{"id":3,"tasks":["4.1"]},{"id":4,"tasks":["4.2"]},{"id":5,"tasks":["4.3"]}]}
+{"waves":[{"id":0,"tasks":["1"]},{"id":1,"tasks":["2"]},{"id":2,"tasks":["3"]},{"id":3,"tasks":["4.1"]},{"id":4,"tasks":["4.2"]},{"id":5,"tasks":["4.3"]},{"id":6,"tasks":["5"]}]}
 ```

@@ -120,3 +120,46 @@ Phase B (authentication, persistence, consent, rate limiting, data rights) is im
 14. WHEN the Doc_Updater finishes a part, THE Doc_Updater SHALL confirm that every number in the part appears in its cited source or in a Scratch_Script output, SHALL grep the Defense_Guide to confirm no phone number or URL was invented, and SHALL list the UNVERIFIED items.
 15. THE Doc_Updater SHALL set TEMP and TMP to `D:\mm-dev\tmp`, read large documents in sections by grep and line ranges, run no tests, builds, or servers, write nothing to the C: drive, and make no commit.
 16. THE Doc_Updater SHALL change no code and no file other than the Defense_Guide and the Scratch_Scripts.
+
+### Requirement 8: Defense documents as PDF
+
+**User Story:** As a project owner, I want every defense document as a readable PDF, so that I can read and present the documents at the viva without a Markdown viewer.
+
+Glossary additions for this requirement:
+
+- **PDF_Exporter**: The Node script `mindmate/frontend/scripts/docs-to-pdf.mjs`, run by the npm script `docs:pdf`.
+- **Source_Docs**: The six Markdown files `MindMate_AI_Complete_Defense_Guide.md`, `MindMate_AI_Viva_Preparation_Pack.md`, `MindMate_AI_Viva_Question_Bank.md`, `MindMate_AI_Master_Technical_Documentation.md`, `MindMate_AI_Architecture_Diagrams.md`, and `MindMate_AI_Implementation_Roadmap.md` in `mindmate/docs/defense/`.
+- **Combined_PDF**: `mindmate/docs/defense/pdf/MindMate_AI_Defense_Documents_All.pdf`.
+- **Headless_Browser**: The Chromium headless shell installed under `D:\mm-dev\ms-playwright` and located through `PLAYWRIGHT_BROWSERS_PATH`.
+- **Tmp_Dir**: `D:\mm-dev\tmp\`.
+
+#### Acceptance Criteria
+
+1. WHEN the PDF_Exporter runs, THE PDF_Exporter SHALL write one PDF per Source_Doc to `mindmate/docs/defense/pdf/` using the Source_Doc file name with the extension `.pdf`.
+2. WHEN the PDF_Exporter runs, THE PDF_Exporter SHALL write the Combined_PDF with the documents in this order: Complete Defense Guide, Viva Preparation Pack, Viva Question Bank, Architecture Diagrams, Master Technical Documentation, Implementation Roadmap.
+3. THE Combined_PDF SHALL start each document on a new page.
+4. THE PDF_Exporter SHALL use A4 pages with margins of 18 mm, plus or minus 2 mm.
+5. THE PDF_Exporter SHALL start each PDF with a cover page that shows the document title, "MindMate AI, Final Year Project, University of Haripur", the names Aleesha Iftikhar and Tooba Iqbal, the date of export, and the git commit hash.
+6. THE PDF_Exporter SHALL place after the cover page a table of contents whose entries are built from the document headings and link to the heading pages.
+7. THE PDF_Exporter SHALL print the page number in the footer and the document title in the header of each content page.
+8. THE PDF_Exporter SHALL load the heading font from `@fontsource/literata` and the body font from `@fontsource/atkinson-hyperlegible-next` through local file URLs.
+9. THE PDF_Exporter SHALL render tables with visible borders and repeat the header row on each page the table spans.
+10. THE PDF_Exporter SHALL render code blocks in a monospace font with line wrapping.
+11. WHEN a Source_Doc references an image by relative path, THE PDF_Exporter SHALL resolve the path against the Source_Doc directory and scale the image to at most the printable page width.
+12. WHEN a Source_Doc contains a Mermaid code block, THE PDF_Exporter SHALL render the diagram as an SVG picture and wait until rendering has finished before printing.
+13. IF a Mermaid diagram fails to render, THEN THE PDF_Exporter SHALL print the diagram source in a bordered box with a note that rendering failed and SHALL list the failed diagram in its final report.
+14. THE PDF_Exporter SHALL use dark text on a white background with colours taken from the Sukoon palette in a print-safe form.
+15. THE PDF_Exporter SHALL use one Headless_Browser instance, process one page at a time, and convert the documents one after another.
+16. WHEN the PDF_Exporter exits, THE PDF_Exporter SHALL close the Headless_Browser on every exit path, including errors and the overall timeout.
+17. IF the overall run exceeds the configured timeout, THEN THE PDF_Exporter SHALL stop, close the Headless_Browser, and exit with a non-zero code.
+18. THE PDF_Exporter SHALL write its logs to the Tmp_Dir and SHALL write no file to the C: drive.
+19. THE frontend project SHALL declare `marked` and `mermaid` as devDependencies with exact version pins confirmed on npm, and decision record `mindmate/docs/decisions/0007-frontend-experience.md` SHALL give a one-line reason for each.
+20. THE frontend source under `mindmate/frontend/src/` SHALL contain no import of `marked`, `mermaid`, or the PDF_Exporter.
+21. WHEN `vite build` runs after the change, THE production bundle SHALL pass `scripts/check-dist.mjs` and `scripts/check-budget.mjs --strict` with the same results as before the change.
+22. WHEN `npm audit` runs after the change, THE audit result SHALL report 0 vulnerabilities.
+23. THE frontend `package.json` SHALL contain an npm script named `docs:pdf` that runs the PDF_Exporter.
+24. THE Doc_Updater SHALL commit the generated PDFs unless a PDF is larger than 25 MB, and SHALL report the size of every PDF.
+25. WHEN the export finishes, THE Doc_Updater SHALL report the page count of every PDF and SHALL confirm that each PDF has more than one page.
+26. THE Doc_Updater SHALL confirm the cover page and the table of contents by viewing the first two pages of one PDF as images, and SHALL confirm a rendered Mermaid diagram by viewing at least one diagram page as an image.
+27. THE PDF_Exporter SHALL start no dev server and SHALL be run without npx.
+28. THE Doc_Updater SHALL change no file under `mindmate/frontend/src/` and no Source_Doc content for this requirement.

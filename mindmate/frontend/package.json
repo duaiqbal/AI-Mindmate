@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "screenshots": "node scripts/screenshots.mjs",
+    "docs:pdf": "node scripts/docs-to-pdf.mjs",
     "check:dist": "node scripts/check-dist.mjs",
     "check:budget": "node scripts/check-budget.mjs --strict"
   },
@@ -38,6 +39,8 @@
     "globals": "16.5.0",
     "jsdom": "31.0.0",
     "lucide-react": "1.97.0",
+    "marked": "18.4.5",
+    "mermaid": "13.0.0",
     "msw": "3.0.3",
     "playwright": "1.66.1",
     "tailwindcss": "4.3.4",
@@ -48,7 +51,8 @@
   },
   "overrides": {
     "cross-spawn": "7.1.1",
-    "parse5": "8.1.1"
+    "parse5": "8.1.1",
+    "js-yaml": "4.3.3"
   },
   "msw": {
     "workerDirectory": [

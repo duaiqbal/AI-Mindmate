@@ -26,7 +26,15 @@ One monolithic JS chunk â€” the design spec lists this as problem P3. Code-
 | `lucide-react` | `1.97.0` | ISC | Approved 20-icon set, one consistent 24 px grid, tree-shakeable per icon via `src/ui/icons.ts` |
 | `playwright` | `1.66.1` | Apache-2.0 | Screenshot harness only â€” renders each screen to PNG for visual review without the owner running the app |
 
-All four are `devDependencies`. None ship to production in the main bundle (font CSS is imported in `src/theme/fonts.ts`; playwright is a test tool; lucide icons are tree-shaken via `src/ui/icons.ts`).
+Added later for the defense PDF export (task 5 of `docs-progress-update`), all `devDependencies`, used only by `scripts/docs-to-pdf.mjs` and never imported by `src/`:
+
+| Package | Version | Reason |
+|---|---|---|
+| `marked` | `18.4.5` | Converts the defense Markdown files to HTML before printing to PDF |
+| `mermaid` | `13.0.0` | Renders the Mermaid diagrams in the defense documents to SVG inside the page before printing |
+| `js-yaml` (npm `overrides`) | `4.3.3` | Transitive via `eslint` > `@eslint/eslintrc` (declared `^4.3.2`). Versions `>=4.0.0 <4.3.3` are flagged by GHSA-2xrw-5p2q-h55j (uncontrolled resource consumption), and 4.3.3 is the first patched release, so `npm audit` stays at 0 |
+
+All four packages above the PDF table are `devDependencies`. None ship to production in the main bundle (font CSS is imported in `src/theme/fonts.ts`; playwright is a test tool; lucide icons are tree-shaken via `src/ui/icons.ts`).
 
 ### Version notes
 
